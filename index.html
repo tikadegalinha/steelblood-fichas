@@ -231,6 +231,8 @@ textarea.t{min-height:110px;resize:vertical}
 .cena-img img{display:block;width:100%;max-height:420px;object-fit:contain}
 .bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;max-height:52vh;overflow:auto}
 .bib-it{position:relative}
+.bib-gen{position:absolute;top:4px;left:4px;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--card);font-style:normal;font-weight:800;font-size:17px;line-height:1;pointer-events:none}
+.bib-gen.f{color:#b0306a}.bib-gen.m{color:#2a5db0}
 .bib-it>button:first-child{all:unset;cursor:pointer;display:block;width:100%;border:2px solid var(--ink);background:#000;box-sizing:border-box}
 .bib-it img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .bib-it span{display:block;background:var(--card);padding:4px 6px;font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1691,8 +1693,10 @@ function retratoAuto(n,aleatorio){ const B=BIB.pronta||[]; if(!B.length) return 
   if(!l.length&&n.tipo==='Construto') l=pref(tag('golem'));
   if(!l.length&&n.tipo==='Elemental') l=pref(tag('elemental'));
   if(!l.length){ const cs=RET_TIPO[n.tipo]||(n.grupo==='fera'?['Fera']:['NPC']); l=pref(cri.filter(x=>cs.includes(x.cat))); }
+  /* gênero: retrato do mesmo gênero; sem nenhum, uma criatura neutra; senão o que houver */
+  if(n.genero&&l.length){ const g=l.filter(x=>x.genero===n.genero); if(g.length) l=g; else { const neu=l.filter(x=>!x.genero&&x.cat!=='NPC'); if(neu.length) l=neu; } }
   const x=bibSorteia(l,sem); return x?'biblioteca/'+x.arquivo:null; }
-function aplicarRetratoAuto(n,old){ if(!n||!n.c) return n; const trocouArq=old&&old.arq!==n.arq;
+function aplicarRetratoAuto(n,old){ if(!n||!n.c) return n; const trocouArq=old&&(old.arq!==n.arq||(old.genero||'')!==(n.genero||''));
   if(n.c.retrato&&!(n.retAuto&&trocouArq)) return n; if(n.semRetrato) return n;
   const r=retratoAuto(n); if(r){ n.c.retrato=r; n.retAuto=true; } return n; }
 bibCarregar();
@@ -2246,17 +2250,28 @@ const NM_S=['an','ar','el','en','ia','ius','or','os','ra','ric','ta','wen','dor'
 const SOBRE=['da Ponte','do Vale Cinzento','Mão-de-Ferro','Corvo','Sangue-Frio','das Brumas','Martelo','Lâmina-Rubra','Pé-Ligeiro','do Porto Velho','Olho-de-Falcão','Três-Dedos','de Pedra Alta','Meia-Noite','Cinzabarba','do Moinho'];
 const NM_MON={goblin:['Gritz','Snag','Bolk','Zib','Nokk','Ruzz','Pikko','Skriv'],orc:['Grashnak','Urgoth','Mazruk','Thrak','Drogga','Bolgra'],ogro:['Brumm','Gorg','Ugg','Mamute'],troll:['Grolm','Velho Musgo','Skarn'],dragao:['Ignavar','Vermitrax','Sylvaris','Ashkarion','Morgrath'],demonio:['Azhrel','Malthus','Vexaris','Nyx-Tharun'],vampiro:['Conde Valek','Dama Severine','Lorde Casimir','Mirela Noctis'],fantasma:['A Dama de Cinza','O Menino do Poço','Sir Aldric, o Esquecido'],golem:['Sentinela de Basalto','Guardião Rúnico','Colosso de Ferro'],elemental:['Fagulha','Brasa Viva','Vórtice','Pedregulho'],esqueleto:['Soldado Ossudo','Arqueiro Descarnado'],zumbi:['Morto Faminto','Lavrador Caído']};
 const EPI=['Presa-Cinzenta','Velho Garra','Olho-Branco','Sombra das Árvores','Pele-de-Cinza','Rei do Vale','Dente-Quebrado','Cicatriz','Fome-de-Inverno','Uivo Longo','Rabo-Torto','Mancha Negra'];
-function gerarNome(n){ const k=n.arq, A=ARQ[k]||{};
-  if(NM_MON[k]&&Math.random()<.75) return rnd(NM_MON[k]);
+/* gênero: 'f', 'm' ou '' (criaturas sem gênero definido) */
+const NM_SF=['ia','ra','ta','wen','rah','ina','ana','ara','ilda','ise','ela','eth','enna','isa','ira'];
+const NM_SM=['an','ar','el','en','ius','or','os','ric','dor','mir','nus','lin','do','ego','eu','ério','ondo','ard','ek'];
+const NM_MON_F={goblin:['Zib','Pikko','Nixa','Skriva'],orc:['Drogga','Bolgra','Shazra','Urza'],ogro:['Grenda','Mamute'],troll:['Velha Musgo','Skarna'],demonio:['Lilitharys','Vexaris','Nyx-Tharun'],vampiro:['Dama Severine','Mirela Noctis','Condessa Ilvra'],fantasma:['A Dama de Cinza','A Noiva do Lago','Lady Morwen, a Esquecida']};
+const GEN_NEUTRO=['golem','elemental','dragao','esqueleto','troll','custom'];
+const GEN_NOME={f:'Feminino',m:'Masculino'};
+function generoAuto(arq){ const A=ARQ[arq]||{}; if(A.grupo==='fera'||GEN_NEUTRO.includes(arq)) return ''; return Math.random()<.5?'f':'m'; }
+function gerarNome(n){ const k=n.arq, A=ARQ[k]||{}, g=n.genero||'';
+  if(NM_MON[k]&&Math.random()<.75){ const fem=NM_MON_F[k]||[];
+    if(g==='f'&&fem.length) return rnd(fem);
+    if(g==='m'){ const l=NM_MON[k].filter(x=>!fem.includes(x)); if(l.length) return rnd(l); }
+    return rnd(NM_MON[k]); }
   if(A.grupo==='fera') return `${A.nome} ${rnd(EPI)}`;
-  const nm=rnd(NM_P)+rnd(NM_S); return Math.random()<.55?`${nm} ${rnd(SOBRE)}`:nm; }
+  const nm=rnd(NM_P)+rnd(g==='f'?NM_SF:g==='m'?NM_SM:NM_S); const sob=g==='f'?SOBRE.filter(s=>s!=='Cinzabarba'):SOBRE;
+  return Math.random()<.55?`${nm} ${rnd(sob)}`:nm; }
 const NARR_H=[['nome','Nome'],['idade','Idade'],['aparencia','Aparência'],['personalidade','Personalidade'],['ocupacao','Ocupação'],['historia','História'],['motivacao','Motivação'],['objetivos','Objetivos'],['medos','Medos'],['segredos','Segredos'],['relacao','Relação com os jogadores'],['frases','Frases características'],['social','Comportamento social'],['combate','Comportamento em combate'],['recompensas','Possíveis recompensas'],['tesouros','Tesouros e equipamentos'],['ganchos','Ganchos de aventura']];
 const NARR_F=[['nome','Nome'],['habitat','Habitat'],['comportamento','Comportamento'],['alimentacao','Alimentação'],['territorialidade','Territorialidade'],['ataque','Forma de ataque'],['fraquezas','Fraquezas'],['instintos','Instintos'],['domesticacao','Possibilidade de domesticação'],['materiais','Materiais e recompensas'],['ganchos','Ganchos de aventura']];
 const SECRETAS=['segredos'];
 const narrModo=n=>{ const A=ARQ[n.arq]||{}; return A.narr||(A.grupo==='humanoide'?'humano':'fera'); };
 const NG={
  idade:n=>{ const A=ARQ[n.arq]||{}; if(n.arq==='vampiro') return `${120+Math.floor(Math.random()*480)} anos (aparenta uns 30)`; if(n.arq==='dragao') return `${300+Math.floor(Math.random()*900)} anos`; if(['fantasma','demonio'].includes(n.arq)) return 'Desconhecida: já perdeu a conta dos séculos'; if(A.grupo==='monstro') return `${12+Math.floor(Math.random()*30)} anos`; return `${17+Math.floor(Math.random()*50)} anos`; },
- aparencia:n=>`${rnd(['Baixo','Alto','De estatura mediana','Corpulento','Esguio','Forte e largo'])}, com ${rnd(['uma cicatriz que corta a sobrancelha','olhos de cores diferentes','tatuagens nos braços','cabelo grisalho preso em trança','um dente de ouro','mãos calejadas','um olhar cansado','sardas e cabelo ruivo','um brinco de osso','a pele queimada de sol','a cabeça raspada','um tapa-olho de couro'])}. Usa ${rnd(['roupas remendadas','uma capa de viagem gasta','um uniforme impecável','joias discretas','um avental de couro','vestes cerimoniais','uma armadura arranhada','um chapéu de abas largas'])}.`,
+ aparencia:n=>`${rnd(n.genero==='f'?['Baixa','Alta','De estatura mediana','Corpulenta','Esguia','Forte e larga']:['Baixo','Alto','De estatura mediana','Corpulento','Esguio','Forte e largo'])}, com ${rnd(['uma cicatriz que corta a sobrancelha','olhos de cores diferentes','tatuagens nos braços','cabelo grisalho preso em trança','um dente de ouro','mãos calejadas','um olhar cansado','sardas e cabelo ruivo','um brinco de osso','a pele queimada de sol','a cabeça raspada','um tapa-olho de couro'])}. Usa ${rnd(['roupas remendadas','uma capa de viagem gasta','um uniforme impecável','joias discretas','um avental de couro','vestes cerimoniais','uma armadura arranhada','um chapéu de abas largas'])}.`,
  personalidade:n=>{ const t=['desconfiado','generoso','arrogante','leal','sarcástico','medroso','curioso','gentil','ganancioso','impulsivo','calculista','supersticioso','orgulhoso','bem-humorado','melancólico','fanático','teimoso','paciente']; const a=rnd(t); let b=rnd(t); while(b===a) b=rnd(t);
    return `${a[0].toUpperCase()+a.slice(1)} e ${b}. ${rnd(['Fala alto demais.','Coleciona moedas estrangeiras.','Nunca olha nos olhos de ninguém.','Repete ditados antigos.','Ri de nervoso.','Exagera em todas as histórias.','Anota tudo num caderninho.','Morde o lábio quando mente.'])}`; },
  ocupacao:n=>{ const A=ARQ[n.arq]||{}; return (A.ocup?rnd(A.ocup):FUNCOES[n.funcao]?.nome||'Andarilho').replace(/^./,x=>x.toUpperCase())+'.'; },
@@ -2285,7 +2300,7 @@ function gerarNarr(n,sec){ if(sec==='nome') return n.nome; const f=NG[sec]; retu
 function narrTodas(n,keep){ const S=narrModo(n)==='humano'?NARR_H:NARR_F; n.narr=n.narr||{}; for(const [k] of S){ if(k==='nome') continue; if(keep&&keep[k]&&n.narr[k]) continue; n.narr[k]=gerarNarr(n,k); } }
 
 /* ---------- gerar uma ficha ---------- */
-let G={modo:'rapido',cat:'inimigo',arq:'soldado',nivel:1,funcao:'guerreiro',dif:'normal',regra:'auto',jog:4,niv:1,adv:{nome:'',conceito:'',attrs:{for:'',agi:'',int:''},pv:'',pm:'',def:'',mov:'',orc:'',nHabs:'',elems:[],danos:[],resist:[],imune:[],fraco:[],tam:'',voo:'auto',itens:[],comp:'',ignorar:false,custom:''},ultimo:null};
+let G={modo:'rapido',cat:'inimigo',arq:'soldado',nivel:1,funcao:'guerreiro',dif:'normal',regra:'auto',jog:4,niv:1,adv:{nome:'',conceito:'',attrs:{for:'',agi:'',int:''},pv:'',pm:'',def:'',mov:'',orc:'',nHabs:'',elems:[],danos:[],resist:[],imune:[],fraco:[],tam:'',voo:'auto',genero:'',itens:[],comp:'',ignorar:false,custom:''},ultimo:null};
 try{ const g=JSON.parse(localStorage.getItem('steelblood.gen')||'null'); if(g) Object.assign(G,g,{adv:{...G.adv,...(g.adv||{})}}); }catch(e){}
 function saveG(){ try{ localStorage.setItem('steelblood.gen',JSON.stringify(G)); }catch(e){} }
 function regraDe(o){ if(o.regra==='pj'||o.regra==='livre') return o.regra; const A=ARQ[o.arq]||{}; if(A.regra==='livre') return 'livre'; return DIFS[o.dif].i>=6?'livre':'pj'; }
@@ -2302,6 +2317,7 @@ function gerarNpc(o,base){ if(!ARQ[o.arq]){ const l=CAT_ARQ[o.cat]||[]; o={...o,
   n.atkCustom=old?.atkCustom||[];
   const elem=(adv.elems&&adv.elems[0])||A.elem; if(A.nat&&o.arq==='elemental'&&elem){ n.natTipo=ELEM_DANO[elem]; }
   const opts={...o,elem,elems:adv.elems||[],resist:n.resist,orc:adv.orc,attrs:adv.attrs,nHabs:adv.nHabs,itensFixos:adv.itens||[]};
+  n.genero=locks.nome&&old?(old.genero||''):adv.genero==='f'||adv.genero==='m'?adv.genero:adv.genero==='-'?'':generoAuto(o.arq);
   n.nome=locks.nome&&old?old.nome:(adv.nome&&adv.nome.trim()?adv.nome.trim():gerarNome(n));
   n.conceito=adv.conceito&&adv.conceito.trim()?adv.conceito.trim():`${A.nome==='Criatura personalizada'?'Criatura':A.nome} · ${FUNCOES[o.funcao].nome.toLowerCase()}`;
   let c=n.regra==='pj'?montarPJ(n,opts):montarLivre(n,opts);
@@ -2390,7 +2406,8 @@ SCREENS.gerador=function(){ const A=ARQ[G.arq]||ARQ.custom, regra=G.adv.ignorar?
    <div><label class="f" for="gorc">Orçamento (moedas)</label><input class="t" id="gorc" type="number" inputmode="numeric" placeholder="auto" value="${esc(a.orc)}" onchange="G.adv.orc=this.value;saveG()"></div>
    <div><label class="f" for="gnh">Habilidades extras</label><input class="t" id="gnh" type="number" inputmode="numeric" placeholder="${regra==='pj'?'pelas regras':'auto'}" ${regra==='pj'?'disabled':''} value="${esc(a.nHabs)}" onchange="G.adv.nHabs=this.value;saveG()"></div>
    <div><label class="f" for="gtam">Tamanho</label><select class="t" id="gtam" onchange="G.adv.tam=this.value;saveG()"><option value="">Do arquétipo</option>${Object.entries(TAMS).map(([k,t])=>`<option value="${k}" ${a.tam===k?'selected':''}>${t.nome}</option>`).join('')}</select></div>
-   <div><label class="f" for="gvoo">Voo</label><select class="t" id="gvoo" onchange="G.adv.voo=this.value;saveG()">${[['auto','Do arquétipo'],['sim','Voa'],['nao','Não voa']].map(([v,l])=>`<option value="${v}" ${a.voo===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div><label class="f" for="gvoo">Voo</label><select class="t" id="gvoo" onchange="G.adv.voo=this.value;saveG()">${[['auto','Do arquétipo'],['sim','Voa'],['nao','Não voa']].map(([v,l])=>`<option value="${v}" ${a.voo===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label class="f" for="ggen">Gênero</label><select class="t" id="ggen" onchange="G.adv.genero=this.value;saveG()">${[['','Sortear'],['f','Feminino'],['m','Masculino'],['-','Sem gênero']].map(([v,l])=>`<option value="${v}" ${(a.genero||'')===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
    <label class="f">Elementos mágicos permitidos</label>${chipsMulti(ELEMS,a.elems,"gTog.bind(null,'elems')")}
    <label class="f">Tipos de dano</label>${chipsMulti(DANOS,a.danos,"gTog.bind(null,'danos')")}
    <label class="f">Resistências</label>${chipsMulti(DANOS,a.resist,"gTog.bind(null,'resist')")}
@@ -2489,21 +2506,22 @@ function npcRetratoArquivo(id){ const inp=document.createElement('input'); inp.t
     img.onload=()=>{ const W=240,H=300, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); const sc=Math.max(W/img.width,H/img.height); g.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);
       URL.revokeObjectURL(url); npcRetratoPor(id,cv.toDataURL('image/jpeg',.8)); toast('Retrato atualizado'); };
     img.onerror=()=>toast('Não deu para abrir essa imagem'); img.src=url; }; inp.click(); }
-function npcRetratoBib(id){ const n=npcById(id); const sug=RET_TIPO[n&&n.tipo]; bibEscolher({cat:sug?sug[0]:'Todas',voltar:`npcRetrato('${id}')`,pick:src=>npcRetratoPor(id,src)}); }
+function npcRetratoBib(id){ const n=npcById(id); const sug=RET_TIPO[n&&n.tipo]; bibEscolher({cat:sug?sug[0]:'Todas',gen:(n&&n.genero)||'',voltar:`npcRetrato('${id}')`,pick:src=>npcRetratoPor(id,src)}); }
 /* seletor de ilustrações da biblioteca: categorias, busca e crédito */
-let BSEL={cat:'Todas',q:''};
-function bibEscolher(o){ window._bsel=o; BSEL={cat:o.cat||'Todas',q:''};
+let BSEL={cat:'Todas',q:'',gen:''};
+function bibEscolher(o){ window._bsel=o; BSEL={cat:o.cat||'Todas',q:'',gen:o.gen||''};
   modal(`<h2>${ic('folder')} Biblioteca de imagens</h2><input class="t" id="bselq" placeholder="Buscar: lobo, mago, dragão…" oninput="BSEL.q=this.value;bibEscolherLista()" aria-label="Buscar na biblioteca">
-  <div class="scroller" id="bselc" style="margin-top:8px"></div><div id="bsell" style="margin-top:8px"><p class="loading">Carregando imagens…</p></div>
+  <div class="scroller" id="bselc" style="margin-top:8px"></div><div class="scroller" id="bselg" style="margin-top:6px"></div><div id="bsell" style="margin-top:8px"><p class="loading">Carregando imagens…</p></div>
   <p class="small muted" style="margin-top:8px">${BIB_CREDITO}</p>
   <div class="row" style="margin-top:6px">${o.voltar?`<button class="btn ghost" onclick="${o.voltar}">Voltar</button>`:`<button class="btn ghost" onclick="closeModal()">Fechar</button>`}</div>`);
   bibCarregar().then(bibEscolherLista); }
 function bibEscolherLista(){ const el=$('#bsell'), ch=$('#bselc'); if(!el) return; const tudo=(BIB.pronta||[]).filter(x=>BIB_CRIATURAS.includes(x.cat));
   const sem=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); const q=sem(BSEL.q.trim());
   ch.innerHTML=['Todas',...BIB_CRIATURAS].map(k=>`<button class="chip ${BSEL.cat===k?'on':''}" onclick="BSEL.cat='${k}';bibEscolherLista()">${k}</button>`).join('');
-  const l=tudo.filter(x=>(BSEL.cat==='Todas'||x.cat===BSEL.cat)&&(!q||sem(x.nome+' '+(x.tags||[]).join(' ')).includes(q)));
+  const cg=$('#bselg'); if(cg) cg.innerHTML=[['','Todos'],['f','♀ Feminino'],['m','♂ Masculino']].map(([v,t])=>`<button class="chip ${BSEL.gen===v?'on':''}" onclick="BSEL.gen='${v}';bibEscolherLista()">${t}</button>`).join('');
+  const l=tudo.filter(x=>(BSEL.cat==='Todas'||x.cat===BSEL.cat)&&(!BSEL.gen||x.genero===BSEL.gen)&&(!q||sem(x.nome+' '+(x.tags||[]).join(' ')+' '+(GEN_NOME[x.genero]||'')).includes(q)));
   window._bselL=l;
-  el.innerHTML=l.length?`<div class="bib-grid">${l.map((x,i)=>`<div class="bib-it"><button onclick="window._bsel.pick('biblioteca/'+window._bselL[${i}].arquivo)" aria-label="Usar ${esc(x.nome)}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button></div>`).join('')}</div>`
+  el.innerHTML=l.length?`<div class="bib-grid">${l.map((x,i)=>`<div class="bib-it"><button onclick="window._bsel.pick('biblioteca/'+window._bselL[${i}].arquivo)" aria-label="Usar ${esc(x.nome)}${x.genero?' ('+GEN_NOME[x.genero].toLowerCase()+')':''}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button>${x.genero?`<i class="bib-gen ${x.genero}" aria-hidden="true">${x.genero==='f'?'♀':'♂'}</i>`:''}</div>`).join('')}</div>`
     :`<p class="muted">${tudo.length?'Nada encontrado com essa busca.':'A biblioteca não carregou. Confira a internet e tente de novo.'}</p>`; }
 function npcSalvar(id){ const n=npcById(id);
   modal(`<h2>${ic('folder')} Salvar no bestiário</h2><label class="f">Pasta</label><div class="chips" id="pchips">${BEST.pastas.map(p=>`<button class="chip ${n.pasta===p?'on':''}" onclick="document.querySelectorAll('#pchips .chip').forEach(x=>x.classList.remove('on'));this.classList.add('on');$('#pnew').value=''" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
@@ -2563,6 +2581,7 @@ SCREENS.npcEdit=function(){ if(!ED||ED.id!==view.id){ const n=npcById(view.id); 
    ${inp('ednm','Nome',n.nome,"n.nome=this.value;n.c.nome=this.value")}${inp('edcc','Conceito',n.conceito,"n.conceito=this.value;n.c.conceito=this.value")}
    <div class="f2"><div><label class="f" for="edcat">Categoria</label><select class="t" id="edcat" onchange="ED.cat=this.value">${Object.entries(CATS).map(([k,[l]])=>`<option value="${k}" ${n.cat===k?'selected':''}>${l}</option>`).join('')}</select></div>
    <div><label class="f" for="edtp">Tipo</label><select class="t" id="edtp" onchange="ED.tipo=this.value">${TIPOS.map(t=>`<option ${n.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div><label class="f" for="edgn">Gênero</label><select class="t" id="edgn" onchange="ED.genero=this.value">${[['','Não definido'],['f','Feminino'],['m','Masculino']].map(([v,l])=>`<option value="${v}" ${(n.genero||'')===v?'selected':''}>${l}</option>`).join('')}</select></div>
    ${inp('edlv','Nível',c.nivel,"n.c.nivel=Math.max(0,+this.value||0)",'number')}
    <div><label class="f" for="edrg">Regras</label><select class="t" id="edrg" onchange="ED.regra=this.value;render()"><option value="pj" ${n.regra==='pj'?'selected':''}>Regras de personagem (PJ)</option><option value="livre" ${n.regra==='livre'?'selected':''}>Personalizadas (ignorar limites)</option></select></div>
    <div><label class="f" for="eddf">Dificuldade</label><select class="t" id="eddf" onchange="ED.dif=this.value">${DIF_K.map(k=>`<option value="${k}" ${n.dif===k?'selected':''}>${DIFS[k].nome}</option>`).join('')}</select></div>
@@ -2603,7 +2622,8 @@ function edSalvar(){ const n=npcById(view.id); if(!n||!ED) return; ED.nome=(ED.n
   if(ED.ov){ for(const k of Object.keys(ED.ov)) if(ED.ov[k]==null||isNaN(ED.ov[k])) delete ED.ov[k]; if(!Object.keys(ED.ov).length) ED.ov=null; }
   if(ED.regra==='pj'&&n.regra!=='pj') ED.foraAuto=[]; if(ED.regra==='livre'&&!(ED.foraAuto||[]).length) ED.foraAuto=['Valores definidos pelo mestre'];
   ED.origem=n.origem==='gerada'?'gerada':ED.origem; ED.editada=true; ED.upd=Date.now(); const st=npcStats(ED); ED.c.pv=Math.min(ED.c.pv||st.pvMax,st.pvMax); ED.c.pm=Math.min(ED.c.pm||st.pmMax,st.pmMax);
-  Object.keys(n).forEach(k=>delete n[k]); Object.assign(n,ED); ED=null; saveBest(); abrirNpc(n.id,view.back); toast('Ficha salva'); }
+  const antes={arq:n.arq,genero:n.genero};
+  Object.keys(n).forEach(k=>delete n[k]); Object.assign(n,ED); ED=null; if((antes.genero||'')!==(n.genero||'')) aplicarRetratoAuto(n,antes); saveBest(); abrirNpc(n.id,view.back); toast('Ficha salva'); }
 
 /* ---------- bestiário pessoal ---------- */
 let BF={q:'',nivel:'',tipo:'',dif:'',cat:'',pasta:'',fav:false,ord:'recentes'};
@@ -2673,7 +2693,7 @@ function encSugerir(depois){ const e=encAtual(), b=$('#esug'); if(b){ b.disabled
     e.itens=melhor||[]; if(typeof depois==='function') depois(e); saveBest(); render(); toast('Encontro sugerido. Ajuste o que quiser.'); }catch(err){ console.error(err); toast('Não deu para montar o encontro'); render(); } },40); }
 function encQtd(i,d){ const e=encAtual(); const it=e.itens[i]; if(!it) return; it.qtd=clamp((it.qtd||1)+d,0,20); if(!it.qtd) e.itens.splice(i,1); saveBest(); render(); }
 function encForca(i,d){ const e=encAtual(), it=e.itens[i], n=npcById(it.id); if(!n||n.origem==='manual'){ toast('Fichas manuais não podem ser geradas de novo'); return; }
-  const o=JSON.parse(JSON.stringify(n.gerOpts||{arq:n.arq,cat:n.cat,nivel:n.c.nivel,funcao:n.funcao,dif:n.dif,regra:'auto',adv:{attrs:{}}})); o.dif=DIF_K[clamp(DIFS[n.dif].i+d,0,8)]; o.adv=o.adv||{attrs:{}}; o.adv.nome=n.nome;
+  const o=JSON.parse(JSON.stringify(n.gerOpts||{arq:n.arq,cat:n.cat,nivel:n.c.nivel,funcao:n.funcao,dif:n.dif,regra:'auto',adv:{attrs:{}}})); o.dif=DIF_K[clamp(DIFS[n.dif].i+d,0,8)]; o.adv=o.adv||{attrs:{}}; o.adv.nome=n.nome; o.adv.genero=n.genero||'-';
   const x=gerarNpc(o); x.gerOpts=o; if(n.c.retrato){ x.c.retrato=n.c.retrato; x.retAuto=n.retAuto; } BEST.npcs.unshift(x); it.id=x.id; saveBest(); render(); toast(`${x.nome}: ${DIFS[x.dif].nome}`); }
 function encTrocar(i){ const e=encAtual(), it=e.itens[i], n=npcById(it.id); const pool=encPool(e).filter(k=>k!==n?.arq); const arq=rnd(pool.length?pool:Object.keys(ARQ));
   const x=encGerarCriatura(arq,n?n.dif:'normal',e.niv,it.aliado?'aliado':undefined); it.id=x.id; saveBest(); render(); toast(`Trocado por ${x.nome}`); }
