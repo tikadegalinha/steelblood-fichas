@@ -722,7 +722,7 @@ function render(){
   renderNav();
 }
 function setTab(t){ view.tab=t; render(); window.scrollTo(0,0); }
-function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados).</p>`; }
+function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados). ${BIB_CREDITO}</p>`; }
 
 function portraitHTML(c){ return c.retrato?`<img src="${c.retrato}" alt="">`:`<div class="emblem">${esc((c.nome||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?')}</div>`; }
 function newChar(){
@@ -809,7 +809,8 @@ function fichaTab(c,d){
 function gauge(k,l,v,max){ const pct=max?Math.max(0,Math.min(100,v/max*100)):0;
   return `<div class="gauge ${k}"><div class="top"><span class="lbl">${ic(k==='pv'?'heart':'mana')}${l}${k==='pv'&&v<=0?' · à beira da morte':''}</span><span><b>${v}</b> <span class="muted">/ ${max}</span></span></div><div class="track"><div class="fill" style="width:${pct}%;${pct===0?'border:0':''}"></div></div>
   <div class="steps">${[-10,-5,-1,1,5,10].map(x=>`<button class="${x<0?'neg':'pos'}" onclick="bump('${k}',${x})" aria-label="${x>0?'Somar':'Tirar'} ${Math.abs(x)} de ${l}">${x>0?'+':''}${x}</button>`).join('')}</div></div>`; }
-function pickPortrait(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+function pickPortrait(){ modal(`<h2>${ic('camera')} Retrato</h2><div style="display:grid;gap:8px"><button class="btn full" onclick="closeModal();pickPortraitArquivo()">${ic('image')} Escolher imagem do aparelho</button><button class="btn ghost full" onclick="bibEscolher({cat:'NPC',voltar:'pickPortrait()',pick:src=>{ cur().retrato=src; save(); closeModal(); render(); toast('Retrato atualizado'); }})">${ic('folder')} Da biblioteca de ilustrações</button><button class="btn ghost full" onclick="closeModal()">Cancelar</button></div>`); }
+function pickPortraitArquivo(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
   inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const img=new Image(); const url=URL.createObjectURL(f);
     img.onload=()=>{ const W=240,H=300, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
       const sc=Math.max(W/img.width,H/img.height); const w=img.width*sc,h=img.height*sc; g.drawImage(img,(W-w)/2,(H-h)/2,w,h);
@@ -1670,9 +1671,30 @@ function cenaPlate(m,mestre){ const s=NET.cena&&NET.cena.mesa===m.id?NET.cena:nu
   ${mestre?`<div class="row wrap" style="margin-top:8px"><button class="btn sm" onclick="openBiblioteca()">Trocar imagem</button><button class="btn ghost sm" onclick="netCall('cena',view.mesa,null).catch(()=>{})">Parar de mostrar</button></div>`:''}</div>`; }
 function cenaFull(){ const s=NET.cena; if(!s) return; modal(`<h2>${esc(s.titulo||'Cena')}</h2><img src="${esc(s.img||s.src)}" alt="${esc(s.titulo||'')}" style="width:100%;display:block;border:3px solid #000"><button class="btn full" style="margin-top:10px" onclick="closeModal()">Fechar</button>`); }
 let BIB={tab:'pronta',cat:'Todas',pronta:null,minhas:null};
-const BIB_CATS=['Mapa','NPC','Monstro','Cena','Item'];
+const BIB_CATS=['Mapa','NPC','Monstro','Fera','Morto-vivo','Sobrenatural','Cena','Item'];
+const BIB_CRIATURAS=['NPC','Monstro','Fera','Morto-vivo','Sobrenatural'];
+const BIB_CREDITO='Ilustrações das criaturas: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite e outros), licença <a href="https://creativecommons.org/licenses/by/3.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 3.0</a>, adaptadas (cores e fundo).';
+function bibCarregar(){ if(BIB.pronta) return Promise.resolve(BIB.pronta); if(BIB._p) return BIB._p;
+  BIB._p=fetch('biblioteca/biblioteca.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>{ BIB.pronta=Array.isArray(j)?j:[]; BIB._p=null; return BIB.pronta; }); return BIB._p; }
+/* escolhe uma ilustração da biblioteca que combine com a criatura (arquétipo, elemento, tipo) */
+const RET_ELEM={Fogo:'fire-silhouette',Ar:'tornado',Terra:'rock-golem',Água:'ice-golem',Gelo:'ice-golem',Luz:'angel-wings',Trevas:'evil-eyes',Eletricidade:'spark-spirit',Raio:'spark-spirit'};
+const RET_TIPO={Fera:['Fera'],'Morto-vivo':['Morto-vivo'],Youkai:['Sobrenatural','Monstro'],Construto:['Monstro'],Elemental:['Sobrenatural'],Monstro:['Monstro'],Humano:['NPC'],'Semi-humano':['NPC']};
+function bibSorteia(l,semente){ if(!l.length) return null; let h=0; for(const ch of String(semente||Math.random())) h=(h*31+ch.charCodeAt(0))>>>0; return l[h%l.length]; }
+function retratoAuto(n,aleatorio){ const B=BIB.pronta||[]; if(!B.length) return null; const cri=B.filter(x=>BIB_CRIATURAS.includes(x.cat)); const sem=aleatorio?Math.random():n.id;
+  const elem=n.elem||(n.gerOpts&&n.gerOpts.adv&&n.gerOpts.adv.elems&&n.gerOpts.adv.elems[0])||(ARQ[n.arq]&&ARQ[n.arq].elem);
+  let l=[];
+  if(n.arq==='elemental'&&elem&&RET_ELEM[elem]) l=cri.filter(x=>x.arquivo.endsWith('/'+RET_ELEM[elem]+'.svg'));
+  if(!l.length&&n.arq&&n.arq!=='custom') l=cri.filter(x=>(x.tags||[]).includes(n.arq));
+  if(!l.length&&n.tipo==='Construto') l=cri.filter(x=>(x.tags||[]).includes('golem'));
+  if(!l.length&&n.tipo==='Elemental') l=cri.filter(x=>(x.tags||[]).includes('elemental'));
+  if(!l.length){ const cs=RET_TIPO[n.tipo]||(n.grupo==='fera'?['Fera']:['NPC']); l=cri.filter(x=>cs.includes(x.cat)); }
+  const x=bibSorteia(l,sem); return x?'biblioteca/'+x.arquivo:null; }
+function aplicarRetratoAuto(n,old){ if(!n||!n.c) return n; const trocouArq=old&&old.arq!==n.arq;
+  if(n.c.retrato&&!(n.retAuto&&trocouArq)) return n; if(n.semRetrato) return n;
+  const r=retratoAuto(n); if(r){ n.c.retrato=r; n.retAuto=true; } return n; }
+bibCarregar();
 function openBiblioteca(){ BIB.cat='Todas'; drawBib();
-  if(!BIB.pronta) fetch('biblioteca/biblioteca.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>{ BIB.pronta=Array.isArray(j)?j:[]; if($('#bib')) drawBib(); });
+  if(!BIB.pronta) bibCarregar().then(()=>{ if($('#bib')) drawBib(); });
   netCall('minhasImagens').then(l=>{ BIB.minhas=l; if($('#bib')) drawBib(); }).catch(()=>{ BIB.minhas=BIB.minhas||[]; }); }
 function drawBib(){ const lista=BIB.tab==='pronta'?(BIB.pronta||[]).map(x=>({id:x.arquivo,nome:x.nome,cat:x.cat,src:'biblioteca/'+x.arquivo})):(BIB.minhas||[]).map(x=>({id:x.id,nome:x.nome,cat:x.cat,src:x.img,minha:1}));
   const cats=['Todas',...new Set(lista.map(x=>x.cat).filter(Boolean))]; const vis=lista.filter(x=>BIB.cat==='Todas'||x.cat===BIB.cat);
@@ -1775,9 +1797,9 @@ Object.assign(ICO,{
 });
 let UI={view:'lista',ord:'recentes',nivel:'',mesa:'',q:''}; try{ Object.assign(UI,JSON.parse(localStorage.getItem('steelblood.ui')||'{}')); }catch(e){} UI.q='';
 function saveUI(){ try{ const {q,...r}=UI; localStorage.setItem('steelblood.ui',JSON.stringify(r)); }catch(e){} }
-const SCREENS={}; const WIDE=['list','mestre','bestiario','compendio','encontro'];
+const SCREENS={}; const WIDE=['list','mestre','bestiario','compendio','encontro','aventura'];
 const NAV=[['herois','Heróis','user'],['mesas','Mesas','swords'],['compendio','Compêndio','book'],['dados','Dados','d6'],['mestre','Mestre','crown'],['config','Ajustes','gear']];
-function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)) return 'mesas'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro'].includes(s)) return 'mestre'; return ''; }
+function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)) return 'mesas'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return 'mestre'; return ''; }
 function renderNav(){ const g=$('#gnav'); if(!g) return; const on=navSec();
   g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>${view.screen==='list'?`<button class="fab" onclick="newChar()" aria-label="Novo personagem">${ic('plus')}</button>`:view.screen==='mestre'?`<button class="fab" onclick="abrirGerador()" aria-label="Gerar ficha">${ic('plus')}</button>`:''}`; }
 function nav(k){ closeModal(); if(k==='config'){ ajustesBox(); return; }
@@ -2023,7 +2045,7 @@ const ARQ={
  elemental:{nome:'Elemental',grupo:'monstro',tipo:'Elemental',cat:'invocacao',funcao:'guerreiro',regra:'livre',attr:{for:3,agi:3,int:2},nat:[['Golpe elemental','Fogo']],habs:['Mente de Ferro','Resistência a Dano'],elem:'Fogo',comp:'Leal ao líder',dom:'Obedece a quem o invocou até o fim da cena.',mat:['essência elemental'],hab:['planos elementais','vulcões, rios, ventos ou rochas'],dieta:'não se alimenta'},
  custom:{nome:'Criatura personalizada',grupo:'monstro',tipo:'Monstro',cat:'custom',funcao:'equilibrado',regra:'livre',attr:{for:2,agi:2,int:2},nat:[['Ataque','Contusão']],habs:[],comp:'Imprevisível',dom:'Você decide.',mat:['partes da criatura'],hab:['onde a história precisar']}};
 const ELEM_DANO={Fogo:'Fogo',Água:'Frio',Ar:'Elétrico',Terra:'Contusão',Luz:'Luz',Trevas:'Trevas'};
-const AMBIENTES={floresta:['Floresta',['lobo','urso','javali','aranha','bandido','goblin','arqueiro','tigre']],montanha:['Montanha',['aguia','ogro','troll','urso','dragao','golem','orc']],cidade:['Cidade',['guarda','soldado','assassino','bandido','mercenario','nobre','vampiro','mago']],masmorra:['Masmorra',['esqueleto','zumbi','goblin','orc','aranha','fantasma','golem','necromante']],pantano:['Pântano',['crocodilo','cobra','zumbi','troll','aranha','necromante']],estrada:['Estrada',['bandido','mercenario','lobo','soldado','arqueiro','orc']],planicie:['Planície',['leao','cavalo','javali','orc','goblin','bandido','soldado']],cripta:['Ruínas e criptas',['esqueleto','zumbi','fantasma','vampiro','necromante','demonio']],selva:['Selva',['tigre','cobra','aranha','crocodilo','goblin']],vulcao:['Vulcão',['elemental','dragao','demonio','golem']]};
+const AMBIENTES={floresta:['Floresta',['lobo','urso','javali','aranha','bandido','goblin','arqueiro','tigre']],montanha:['Montanha',['aguia','ogro','troll','urso','dragao','golem','orc']],cidade:['Cidade',['guarda','soldado','assassino','bandido','mercenario','nobre','vampiro','mago']],masmorra:['Masmorra',['esqueleto','zumbi','goblin','orc','aranha','fantasma','golem','necromante']],pantano:['Pântano',['crocodilo','cobra','zumbi','troll','aranha','necromante']],estrada:['Estrada',['bandido','mercenario','lobo','soldado','arqueiro','orc']],planicie:['Planície',['leao','cavalo','javali','orc','goblin','bandido','soldado']],cripta:['Ruínas e criptas',['esqueleto','zumbi','fantasma','vampiro','necromante','demonio']],selva:['Selva',['tigre','cobra','aranha','crocodilo','goblin']],vulcao:['Vulcão',['elemental','dragao','demonio','golem']],deserto:['Deserto',['cobra','aranha','bandido','elemental','mercenario','leao']],neve:['Neve e gelo',['lobo','urso','troll','ogro','orc','golem']],costa:['Costa e mar',['crocodilo','bandido','mercenario','fantasma','soldado']],caverna:['Caverna',['aranha','goblin','orc','troll','golem','esqueleto']],castelo:['Castelo',['soldado','cavaleiro','guarda','vampiro','fantasma','mago','assassino']]};
 
 /* ---------- utilidades ---------- */
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -2162,10 +2184,10 @@ function ameacaHTML(r,jog,niv){ if(!r) return `<p class="muted">Adicione inimigo
 const BKEY='steelblood.bestiario.v1';
 let BEST={npcs:[],pastas:['Geral'],encontros:[],enc:null};
 try{ const r=localStorage.getItem(BKEY); if(r) Object.assign(BEST,JSON.parse(r)); }catch(e){}
-if(!Array.isArray(BEST.npcs)) BEST.npcs=[]; if(!Array.isArray(BEST.pastas)||!BEST.pastas.length) BEST.pastas=['Geral']; if(!Array.isArray(BEST.encontros)) BEST.encontros=[];
+if(!Array.isArray(BEST.npcs)) BEST.npcs=[]; if(!Array.isArray(BEST.pastas)||!BEST.pastas.length) BEST.pastas=['Geral']; if(!Array.isArray(BEST.encontros)) BEST.encontros=[]; if(!Array.isArray(BEST.aventuras)) BEST.aventuras=[];
 function saveBest(){ try{ localStorage.setItem(BKEY,JSON.stringify(BEST)); }catch(e){ toast('Sem espaço no aparelho para salvar o bestiário'); } try{ window.SB&&SB.onBest&&SB.onBest(); }catch(e){} }
 const npcById=id=>BEST.npcs.find(x=>x.id===id);
-function limparSoltos(){ const usados=new Set([...(BEST.enc?.itens||[]).map(i=>i.id),...BEST.encontros.flatMap(e=>(e.itens||[]).map(i=>i.id)),...(store.combate?.parts||[]).map(p=>p.npcId).filter(Boolean),G.ultimo]);
+function limparSoltos(){ const usados=new Set([...(BEST.enc?.itens||[]).map(i=>i.id),...[BEST.aventura,...(BEST.aventuras||[])].filter(Boolean).flatMap(a=>avNpcIds(a)),...BEST.encontros.flatMap(e=>(e.itens||[]).map(i=>i.id)),...(store.combate?.parts||[]).map(p=>p.npcId).filter(Boolean),G.ultimo]);
   const antes=BEST.npcs.length; BEST.npcs=BEST.npcs.filter(n=>n.salvo||usados.has(n.id)||(Date.now()-(n.criadoEm||0))<864e5); if(BEST.npcs.length!==antes) saveBest(); }
 
 /* ---------- estatísticas e ataques do NPC ---------- */
@@ -2297,6 +2319,7 @@ function gerarNpc(o,base){ if(!ARQ[o.arq]){ const l=CAT_ARQ[o.cat]||[]; o={...o,
   n.estrategia=locks.estrategia&&old?old.estrategia:`${FUNCOES[o.funcao].estr} ${COMP_TXT[n.comp]||''}`.trim();
   const keep={}; if(old) for(const k of Object.keys(locks)) if(k.startsWith('narr:')) keep[k.slice(5)]=true;
   n.narr=old?{...old.narr}:{}; if(old&&narrModo(old)!==narrModo(n)) n.narr={}; narrTodas(n,keep);
+  if(elem) n.elem=elem; else delete n.elem; aplicarRetratoAuto(n,old&&{...old,arq:old.arq+(old.elem!==n.elem?'*':'')});
   return n; }
 
 /* =====================================================================
@@ -2314,6 +2337,7 @@ SCREENS.mestre=function(){ limparSoltos(); const salvos=BEST.npcs.filter(n=>n.sa
    <button class="tile big" onclick="abrirGerador()">${ic('bolt')}<b>Gerador de fichas</b><small>Rápido, avançado ou manual</small></button>
    <button class="tile big" onclick="abrirBestiario()">${ic('folder')}<b>Bestiário pessoal</b><small>${salvos.length} ${salvos.length===1?'criatura salva':'criaturas salvas'}</small></button>
    <button class="tile big" onclick="abrirEncontro()">${ic('map')}<b>Gerador de encontros</b><small>${enc?`${BEST.enc.itens.reduce((s,i)=>s+(i.qtd||1),0)} criaturas no encontro atual`:'Monte e avalie a dificuldade'}</small></button>
+   <button class="tile big" onclick="abrirAventura()">${ic('book')}<b>Gerador de aventuras</b><small>${BEST.aventuras.length?`${BEST.aventuras.length} ${BEST.aventuras.length===1?'aventura salva':'aventuras salvas'}`:'Gancho, vilão, cenas e tesouro'}</small></button>
    <button class="tile big" onclick="openCombat()">${ic('swords')}<b>Combate</b><small>${(store.combate.parts||[]).length?`${store.combate.parts.length} na ordem`:'Iniciativa e dano'}</small></button></div>
   <h2 style="font-size:1.6rem;margin:22px 0 4px">Categorias</h2><div class="rule"></div>
   <div class="tiles">${Object.entries(CATS).map(([k,[l,i,d]])=>`<button class="tile" onclick="abrirBestiario({cat:'${k}'})">${ic(i)}<b>${l}</b><small>${cnt(k)?`${cnt(k)} no bestiário`:d}</small></button>`).join('')}</div>
@@ -2391,8 +2415,8 @@ function npcManual(){ const nome=($('#mnn')?.value||'').trim()||'Criatura sem no
 
 /* ---------- ficha do NPC ---------- */
 function abrirNpc(id,de){ const n=npcById(id); if(!n){ toast('Ficha não encontrada'); return; } view={screen:'npc',id,back:de||'bestiario',bAmeaca:{jog:G.jog||4,niv:clamp(n.c.nivel||1,1,10)}}; render(); scrollTo(0,0); }
-function npcVoltar(){ const b=view.back; if(b==='combat'){ openCombat(); return; } if(b==='encontro'){ abrirEncontro(); return; } if(b==='gerador'){ abrirGerador(); return; } if(b==='mestre'){ nav('mestre'); return; } if(b&&b.startsWith('mesa:')){ openMesa(b.slice(5)); return; } abrirBestiario(); }
-const VOLTAR_NOME={combat:'Combate',encontro:'Encontro',gerador:'Gerador',mestre:'Mestre',bestiario:'Bestiário'};
+function npcVoltar(){ const b=view.back; if(b==='combat'){ openCombat(); return; } if(b==='encontro'){ abrirEncontro(); return; } if(b==='aventura'){ abrirAventura(); return; } if(b==='gerador'){ abrirGerador(); return; } if(b==='mestre'){ nav('mestre'); return; } if(b&&b.startsWith('mesa:')){ openMesa(b.slice(5)); return; } abrirBestiario(); }
+const VOLTAR_NOME={combat:'Combate',encontro:'Encontro',aventura:'Aventura',gerador:'Gerador',mestre:'Mestre',bestiario:'Bestiário'};
 function lockBtn(n,k,rotulo){ const on=!!(n.locks&&n.locks[k]); return `<button class="lockb ${on?'on':''}" onclick="npcLock('${n.id}','${k}')" aria-pressed="${on}" aria-label="${on?'Desbloquear':'Bloquear'} ${rotulo}" title="${on?'Bloqueado: mantém ao gerar de novo':'Bloquear ao gerar de novo'}">${ic(on?'lock':'unlock')}</button>`; }
 function npcLock(id,k){ const n=npcById(id); n.locks=n.locks||{}; n.locks[k]=!n.locks[k]; saveBest(); render(); }
 SCREENS.npc=function(){ const n=npcById(view.id); if(!n) return `${BAR('','',['Voltar','npcVoltar()'])}<div class="plate empty-state">${ic('skull')}<p>Esta ficha não existe mais.</p></div>`;
@@ -2453,16 +2477,31 @@ function npcRegenNarr(id){ const n=npcById(id); const keep={}; for(const k of Ob
 function npcRegen(id){ const n=npcById(id); const o=n.gerOpts||{arq:n.arq,cat:n.cat,nivel:n.c.nivel,funcao:n.funcao,dif:n.dif,regra:n.regra,adv:{attrs:{}}};
   try{ const novo=gerarNpc(o,n); Object.assign(n,novo); n.upd=Date.now(); saveBest(); sfx('dado'); render(); toast('Ficha gerada de novo'+(Object.values(n.locks||{}).some(Boolean)?' (campos bloqueados mantidos)':'')); }catch(e){ console.error(e); toast('Não deu para gerar de novo'); } }
 function npcRetrato(id){ const n=npcById(id);
-  modal(`<h2>${ic('camera')} Retrato</h2><div style="display:grid;gap:8px"><button class="btn full" onclick="npcRetratoArquivo('${id}')">${ic('image')} Escolher imagem do aparelho</button><button class="btn ghost full" onclick="npcRetratoBib('${id}')">${ic('folder')} Da biblioteca do mestre (NPCs e monstros)</button>${n.c.retrato?`<button class="btn ghost full" onclick="npcById('${id}').c.retrato=null;saveBest();closeModal();render()">Tirar retrato</button>`:''}<button class="btn ghost full" onclick="closeModal()">Cancelar</button></div>`); }
+  modal(`<h2>${ic('camera')} Retrato</h2><div style="display:grid;gap:8px"><button class="btn full" onclick="npcRetratoArquivo('${id}')">${ic('image')} Escolher imagem do aparelho</button><button class="btn ghost full" onclick="npcRetratoBib('${id}')">${ic('folder')} Da biblioteca (NPCs, feras, monstros…)</button><button class="btn ghost full" onclick="npcRetratoAuto('${id}')">${ic('d6')} Escolher automaticamente</button>${n.c.retrato?`<button class="btn ghost full" onclick="npcRetratoPor('${id}',null)">Tirar retrato</button>`:''}<button class="btn ghost full" onclick="closeModal()">Cancelar</button></div>`); }
+function npcRetratoPor(id,src,auto){ const n=npcById(id); if(!n) return; n.c.retrato=src; n.retAuto=!!auto; if(src) delete n.semRetrato; else n.semRetrato=true; n.upd=Date.now(); saveBest(); closeModal(); render(); }
+function npcRetratoAuto(id){ bibCarregar().then(()=>{ const n=npcById(id); if(!n) return; const atual=n.c.retrato; let r=null; for(let i=0;i<8;i++){ r=retratoAuto(n,true); if(r!==atual) break; }
+  if(!r){ toast('Não achei uma imagem para esta ficha'); return; } npcRetratoPor(id,r,true); toast('Retrato escolhido'); }); }
 function npcRetratoArquivo(id){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
   inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const img=new Image(), url=URL.createObjectURL(f);
     img.onload=()=>{ const W=240,H=300, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); const sc=Math.max(W/img.width,H/img.height); g.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);
-      const n=npcById(id); n.c.retrato=cv.toDataURL('image/jpeg',.8); URL.revokeObjectURL(url); n.upd=Date.now(); saveBest(); closeModal(); render(); toast('Retrato atualizado'); };
+      URL.revokeObjectURL(url); npcRetratoPor(id,cv.toDataURL('image/jpeg',.8)); toast('Retrato atualizado'); };
     img.onerror=()=>toast('Não deu para abrir essa imagem'); img.src=url; }; inp.click(); }
-function npcRetratoBib(id){ modal(`<h2>Biblioteca</h2><div id="nbib"><p class="loading">Carregando imagens…</p></div><div class="row" style="margin-top:10px"><button class="btn ghost" onclick="npcRetrato('${id}')">Voltar</button></div>`);
-  const draw=()=>{ const l=(BIB.pronta||[]).filter(x=>['NPC','Monstro'].includes(x.cat)); const el=$('#nbib'); if(!el) return;
-    el.innerHTML=l.length?`<div class="bib-grid">${l.map(x=>`<div class="bib-it"><button onclick="const n=npcById('${id}');n.c.retrato='biblioteca/${esc(x.arquivo)}';n.upd=Date.now();saveBest();closeModal();render()"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button></div>`).join('')}</div>`:'<p class="muted">Nenhuma imagem de NPC ou monstro na biblioteca.</p>'; };
-  if(BIB.pronta) draw(); else fetch('biblioteca/biblioteca.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>{ BIB.pronta=Array.isArray(j)?j:[]; draw(); }); }
+function npcRetratoBib(id){ const n=npcById(id); const sug=RET_TIPO[n&&n.tipo]; bibEscolher({cat:sug?sug[0]:'Todas',voltar:`npcRetrato('${id}')`,pick:src=>npcRetratoPor(id,src)}); }
+/* seletor de ilustrações da biblioteca: categorias, busca e crédito */
+let BSEL={cat:'Todas',q:''};
+function bibEscolher(o){ window._bsel=o; BSEL={cat:o.cat||'Todas',q:''};
+  modal(`<h2>${ic('folder')} Biblioteca de imagens</h2><input class="t" id="bselq" placeholder="Buscar: lobo, mago, dragão…" oninput="BSEL.q=this.value;bibEscolherLista()" aria-label="Buscar na biblioteca">
+  <div class="scroller" id="bselc" style="margin-top:8px"></div><div id="bsell" style="margin-top:8px"><p class="loading">Carregando imagens…</p></div>
+  <p class="small muted" style="margin-top:8px">${BIB_CREDITO}</p>
+  <div class="row" style="margin-top:6px">${o.voltar?`<button class="btn ghost" onclick="${o.voltar}">Voltar</button>`:`<button class="btn ghost" onclick="closeModal()">Fechar</button>`}</div>`);
+  bibCarregar().then(bibEscolherLista); }
+function bibEscolherLista(){ const el=$('#bsell'), ch=$('#bselc'); if(!el) return; const tudo=(BIB.pronta||[]).filter(x=>BIB_CRIATURAS.includes(x.cat));
+  const sem=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); const q=sem(BSEL.q.trim());
+  ch.innerHTML=['Todas',...BIB_CRIATURAS].map(k=>`<button class="chip ${BSEL.cat===k?'on':''}" onclick="BSEL.cat='${k}';bibEscolherLista()">${k}</button>`).join('');
+  const l=tudo.filter(x=>(BSEL.cat==='Todas'||x.cat===BSEL.cat)&&(!q||sem(x.nome+' '+(x.tags||[]).join(' ')).includes(q)));
+  window._bselL=l;
+  el.innerHTML=l.length?`<div class="bib-grid">${l.map((x,i)=>`<div class="bib-it"><button onclick="window._bsel.pick('biblioteca/'+window._bselL[${i}].arquivo)" aria-label="Usar ${esc(x.nome)}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button></div>`).join('')}</div>`
+    :`<p class="muted">${tudo.length?'Nada encontrado com essa busca.':'A biblioteca não carregou. Confira a internet e tente de novo.'}</p>`; }
 function npcSalvar(id){ const n=npcById(id);
   modal(`<h2>${ic('folder')} Salvar no bestiário</h2><label class="f">Pasta</label><div class="chips" id="pchips">${BEST.pastas.map(p=>`<button class="chip ${n.pasta===p?'on':''}" onclick="document.querySelectorAll('#pchips .chip').forEach(x=>x.classList.remove('on'));this.classList.add('on');$('#pnew').value=''" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
   <label class="f" for="pnew">Ou crie uma pasta</label><input class="t" id="pnew" placeholder="Ex.: Campanha do Norte" maxlength="40">
@@ -2616,7 +2655,7 @@ function encAddAsk(id){ const n=npcById(id); modal(`<h2>${ic('map')} Adicionar a
 function encGerarCriatura(arq,dif,niv,cat,funcao){ const A=ARQ[arq]; const o={arq,cat:cat||A.cat,nivel:A.regra==='pj'&&DIFS[dif].i<6?clamp(niv,1,10):niv,funcao:funcao||A.funcao,dif,regra:'auto',adv:{attrs:{}}}; const n=gerarNpc(o); n.gerOpts=o; BEST.npcs.unshift(n); return n; }
 function encPool(e){ let pool=[...(AMBIENTES[e.amb]||AMBIENTES.floresta)[1]]; if(e.grupos.length){ const f=pool.filter(k=>e.grupos.includes(ARQ[k].grupo)||e.grupos.includes(ARQ[k].tipo)); pool=f.length?f:Object.keys(ARQ).filter(k=>k!=='custom'&&(e.grupos.includes(ARQ[k].grupo)||e.grupos.includes(ARQ[k].tipo))); }
   return pool.filter(k=>!['campones','comerciante','nobre','ferreiro','cavalo'].includes(k)); }
-function encSugerir(){ const e=encAtual(), b=$('#esug'); if(b){ b.disabled=true; b.innerHTML='<span class="loading">Montando o encontro…</span>'; }
+function encSugerir(depois){ const e=encAtual(), b=$('#esug'); if(b){ b.disabled=true; b.innerHTML='<span class="loading">Montando o encontro…</span>'; }
   setTimeout(()=>{ try{ const pool=encPool(e); if(!pool.length){ toast('Nenhuma criatura combina com esse ambiente e esses tipos'); render(); return; }
     const alvo=DIFS[e.dif].i, jog=e.jog, niv=e.niv; let qtd=e.qtd!==''&&e.qtd!=null?clamp(+e.qtd,1,20):Math.max(1,jog-(e.chefe?1:0));
     const tentar=(difMin)=>{ const itens=[]; if(e.chefe){ const arq=rnd(pool.filter(k=>['dragao','demonio','vampiro','necromante','troll','ogro','orc','mercenario','barbaro','urso','tigre','leao','golem'].includes(k)).concat(pool).slice(0,6)); const ch=encGerarCriatura(arq,DIF_K[clamp(alvo+2,5,8)],niv,'chefe','chefe'); itens.push({id:ch.id,qtd:1,aliado:false}); }
@@ -2628,11 +2667,11 @@ function encSugerir(){ const e=encAtual(), b=$('#esug'); if(b){ b.disabled=true;
     for(let k=0;k<7;k++){ const itens=tentar(dm); const r=avaliarEncontro(itens,jog,niv); const dist=r?Math.abs(DIFS[r.key].i-alvo):99;
       if(dist<best){ best=dist; if(melhor) melhor.forEach(i=>{ BEST.npcs=BEST.npcs.filter(n=>n.id!==i.id||n.salvo); }); melhor=itens; } else itens.forEach(i=>{ BEST.npcs=BEST.npcs.filter(n=>n.id!==i.id||n.salvo); });
       if(dist===0) break; if(r&&DIFS[r.key].i<alvo){ if(dm<8) dm++; else qtd++; } else { if(dm>0) dm--; else if(qtd>1) qtd--; } }
-    e.itens=melhor||[]; saveBest(); render(); toast('Encontro sugerido. Ajuste o que quiser.'); }catch(err){ console.error(err); toast('Não deu para montar o encontro'); render(); } },40); }
+    e.itens=melhor||[]; if(typeof depois==='function') depois(e); saveBest(); render(); toast('Encontro sugerido. Ajuste o que quiser.'); }catch(err){ console.error(err); toast('Não deu para montar o encontro'); render(); } },40); }
 function encQtd(i,d){ const e=encAtual(); const it=e.itens[i]; if(!it) return; it.qtd=clamp((it.qtd||1)+d,0,20); if(!it.qtd) e.itens.splice(i,1); saveBest(); render(); }
 function encForca(i,d){ const e=encAtual(), it=e.itens[i], n=npcById(it.id); if(!n||n.origem==='manual'){ toast('Fichas manuais não podem ser geradas de novo'); return; }
   const o=JSON.parse(JSON.stringify(n.gerOpts||{arq:n.arq,cat:n.cat,nivel:n.c.nivel,funcao:n.funcao,dif:n.dif,regra:'auto',adv:{attrs:{}}})); o.dif=DIF_K[clamp(DIFS[n.dif].i+d,0,8)]; o.adv=o.adv||{attrs:{}}; o.adv.nome=n.nome;
-  const x=gerarNpc(o); x.gerOpts=o; BEST.npcs.unshift(x); it.id=x.id; saveBest(); render(); toast(`${x.nome}: ${DIFS[x.dif].nome}`); }
+  const x=gerarNpc(o); x.gerOpts=o; if(n.c.retrato){ x.c.retrato=n.c.retrato; x.retAuto=n.retAuto; } BEST.npcs.unshift(x); it.id=x.id; saveBest(); render(); toast(`${x.nome}: ${DIFS[x.dif].nome}`); }
 function encTrocar(i){ const e=encAtual(), it=e.itens[i], n=npcById(it.id); const pool=encPool(e).filter(k=>k!==n?.arq); const arq=rnd(pool.length?pool:Object.keys(ARQ));
   const x=encGerarCriatura(arq,n?n.dif:'normal',e.niv,it.aliado?'aliado':undefined); it.id=x.id; saveBest(); render(); toast(`Trocado por ${x.nome}`); }
 function encDoBestiario(){ const l=BEST.npcs.filter(n=>n.salvo); if(!l.length){ toast('Seu bestiário está vazio'); return; }
@@ -2640,8 +2679,8 @@ function encDoBestiario(){ const l=BEST.npcs.filter(n=>n.salvo); if(!l.length){ 
 function encSalvar(){ const e=encAtual(); if(!e.itens.length){ toast('O encontro está vazio'); return; }
   modal(`<h2>Salvar encontro</h2><input class="t" id="esn" placeholder="Ex.: Emboscada na estrada" maxlength="60"><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" id="esok">Salvar</button></div>`); setTimeout(()=>$('#esn')?.focus(),50);
   $('#esok').onclick=()=>{ const nome=$('#esn').value.trim()||'Encontro sem nome'; e.itens.forEach(i=>{ const n=npcById(i.id); if(n&&!n.salvo){ n.salvo=true; n.pasta='Encontros'; } }); if(!BEST.pastas.includes('Encontros')) BEST.pastas.push('Encontros');
-    BEST.encontros.unshift({id:uid(),nome,em:Date.now(),cfg:{jog:e.jog,niv:e.niv,dif:e.dif,amb:e.amb},itens:JSON.parse(JSON.stringify(e.itens))}); saveBest(); closeModal(); render(); toast('Encontro salvo (criaturas na pasta Encontros)'); }; }
-function encCarregar(id){ const s=BEST.encontros.find(x=>x.id===id); if(!s) return; const e=encAtual(); Object.assign(e,s.cfg||{}); e.itens=JSON.parse(JSON.stringify(s.itens)).filter(i=>npcById(i.id)); saveBest(); render(); toast(`${s.nome} carregado`); }
+    BEST.encontros.unshift({id:uid(),nome,em:Date.now(),cfg:{jog:e.jog,niv:e.niv,dif:e.dif,amb:e.amb,cena:e.cena||null},itens:JSON.parse(JSON.stringify(e.itens))}); saveBest(); closeModal(); render(); toast('Encontro salvo (criaturas na pasta Encontros)'); }; }
+function encCarregar(id){ const s=BEST.encontros.find(x=>x.id===id); if(!s) return; const e=encAtual(); e.cena=null; Object.assign(e,JSON.parse(JSON.stringify(s.cfg||{}))); e.itens=JSON.parse(JSON.stringify(s.itens)).filter(i=>npcById(i.id)); saveBest(); render(); toast(`${s.nome} carregado`); }
 function encApagar(id){ confirmBox('Apagar encontro','O encontro salvo sai da lista. As criaturas continuam no bestiário.','Apagar',()=>{ BEST.encontros=BEST.encontros.filter(x=>x.id!==id); saveBest(); render(); }); }
 function encIniciar(){ const e=encAtual(), its=e.itens.filter(i=>npcById(i.id)); if(!its.length){ toast('Adicione criaturas ao encontro'); return; } const cb=CB();
   const go=()=>{ if(e.mesa&&NET.mesas.some(m=>m.id===e.mesa&&m.papel==='mestre')){ if(cb.mesa&&cb.mesa!==e.mesa&&cb.parts.length){ toast('Há um combate aberto em outra mesa. Encerre-o antes.'); return; } cb.mesa=e.mesa; cb.mesaNome=(NET.mesas.find(m=>m.id===e.mesa)||{}).nome; }
@@ -2659,8 +2698,11 @@ SCREENS.encontro=function(){ const e=encAtual(), r=avaliarEncontro(e.itens,e.jog
    <label class="f">Tipos de criatura <span class="muted small">(nenhum: todos do ambiente)</span></label><div class="chips">${[['humanoide','Humanoides'],['fera','Feras'],['monstro','Monstros'],['Morto-vivo','Mortos-vivos'],['Youkai','Youkais'],['Construto','Construtos']].map(([k,l])=>`<button class="chip ${e.grupos.includes(k)?'on':''}" onclick="encGrupo('${k}')">${l}</button>`).join('')}</div>
    <label class="checkrow"><input type="checkbox" ${e.chefe?'checked':''} onchange="BEST.enc.chefe=this.checked;saveBest()"> Com um chefe</label>
    <label class="checkrow"><input type="checkbox" ${e.aliados?'checked':''} onchange="BEST.enc.aliados=this.checked;saveBest()"> Com um aliado dos heróis</label>
-   <button class="btn red full" id="esug" style="min-height:52px;margin-top:8px" onclick="encSugerir()">${ic('d6')} Sugerir composição</button>
-   <p class="small muted" style="margin:6px 0 0">A sugestão troca a lista atual. As criaturas geradas ficam guardadas por 1 dia, ou para sempre se você salvar o encontro.</p></div>
+   <div class="row wrap" style="margin-top:8px;gap:8px"><button class="btn red" id="esug" style="min-height:52px;flex:2;min-width:200px" onclick="encSugerir()">${ic('d6')} Sugerir composição</button><button class="btn" style="min-height:52px;flex:1;min-width:160px" onclick="encAleatorio()">${ic('d6')} Encontro aleatório</button></div>
+   <p class="small muted" style="margin:6px 0 0">A sugestão troca a lista atual. "Encontro aleatório" sorteia ambiente, dificuldade, criaturas e a cena. As criaturas geradas ficam guardadas por 1 dia, ou para sempre se você salvar o encontro.</p></div>
+  <div class="plate"><div class="sech"><h2 style="margin:0">${ic('scroll')} Cena do encontro</h2>${e.cena?`<button class="btn ghost sm" onclick="encCena()">${ic('refresh')} Sortear tudo</button>`:''}</div>
+   ${e.cena?cenaHTML(e.cena,'encCena')+`<p class="small muted" style="margin:6px 0 0">Ideias do app para dar vida à luta (não são regras do Manual). Toque em ${ic('refresh')} para trocar só uma parte.</p>`
+     :`<p class="muted small" style="margin-top:0">Terreno, clima, motivo dos inimigos, como a luta começa, uma reviravolta e o tesouro.</p><button class="btn full" onclick="encCena()">${ic('d6')} Gerar a cena</button>`}</div>
   <div class="plate"><div class="sech"><h2 style="margin:0">${ic('skull')} Composição</h2><span class="small muted">${e.itens.reduce((s,i)=>s+(i.qtd||1),0)} no total</span></div>
    ${e.itens.length?e.itens.map((it,i)=>{ const n=npcById(it.id); if(!n) return `<div class="rowline"><div class="grow muted">Ficha removida</div><button class="btn ghost sm" onclick="BEST.enc.itens.splice(${i},1);saveBest();render()">✕</button></div>`; const st=npcStats(n);
      return `<div class="rowline" style="flex-wrap:wrap"><button style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;flex:1;min-width:200px" onclick="abrirNpc('${n.id}','encontro')"><span class="npcmini">${npcEmblem(n)}</span><span class="grow"><b>${esc(n.nome)}</b>${it.aliado?' <span class="badge ok">Aliado</span>':''}<span class="small muted" style="display:block">Nv ${n.c.nivel} · ${esc(DIFS[n.dif]?.nome||'')} · ${ic('heart')}${st.pvMax} · ${ic('shield')}${st.def}</span></span></button>
@@ -2674,6 +2716,158 @@ SCREENS.encontro=function(){ const e=encAtual(), r=avaliarEncontro(e.itens,e.jog
   ${BEST.encontros.length?`<div class="plate"><h2>${ic('folder')} Encontros salvos</h2>${BEST.encontros.map(s=>`<div class="rowline"><div class="grow"><b>${esc(s.nome)}</b><div class="small muted">${s.itens.reduce((a,i)=>a+(i.qtd||1),0)} criaturas · ${new Date(s.em).toLocaleDateString('pt-BR')}</div></div><button class="btn sm" onclick="encCarregar('${s.id}')">Carregar</button><button class="btn ghost sm" onclick="encApagar('${s.id}')" aria-label="Apagar">✕</button></div>`).join('')}</div>`:''}
   ${credit()}`; };
 function encGrupo(k){ const e=encAtual(); e.grupos=e.grupos.includes(k)?e.grupos.filter(x=>x!==k):[...e.grupos,k]; saveBest(); render(); }
+
+/* ---------- cena do encontro: terreno, motivo, reviravolta e tesouro (conteúdo do app, não oficial) ---------- */
+const CENA_TERRENO={
+ floresta:['Clareira cercada de árvores grossas: dá cobertura para quem se esconder atrás dos troncos.','Trilha estreita entre espinheiros. Sair dela custa movimento dobrado.','Riacho raso no meio do caminho; as pedras escorregam.','Árvore caída bloqueando a passagem, boa para se abrigar.','Mata fechada com neblina baixa: só se vê a poucos metros.'],
+ montanha:['Trilha à beira de um precipício. Quem for empurrado precisa se segurar.','Ponte de corda sobre um desfiladeiro.','Platô rochoso cheio de pedras soltas.','Entrada de uma caverna com o vento uivando.','Encosta íngreme: quem estiver mais alto tem vantagem de posição.'],
+ cidade:['Beco estreito com caixotes e roupas no varal.','Praça do mercado lotada de barracas e gente correndo.','Telhados de casas coladas, com saltos entre eles.','Taverna cheia, com mesas para virar e um lustre pendurado.','Docas com pilhas de carga e guindastes rangendo.'],
+ masmorra:['Corredor longo com nichos nas paredes.','Sala com pilares e um poço no centro.','Ponte de pedra sobre um abismo escuro.','Câmara alagada até os joelhos.','Salão com portas para três lados e uma grade que pode descer.'],
+ pantano:['Ilhotas de terra firme no meio da lama.','Passarela de tábuas podres sobre a água.','Árvores retorcidas com raízes expostas e névoa.','Cabana de palafitas meio afundada.','Lodaçal que prende os pés de quem pisar errado.'],
+ estrada:['Curva da estrada com mato alto dos dois lados.','Ponte de madeira sobre um rio.','Encruzilhada com uma placa quebrada e uma forca vazia.','Carroça tombada no meio do caminho.','Estalagem de beira de estrada com estábulo.'],
+ planicie:['Campo aberto com capim alto: pouca cobertura.','Colina solitária com ruínas de uma torre.','Plantação de trigo pronta para a colheita.','Acampamento abandonado com fogueira ainda quente.','Leito seco de rio com barrancos.'],
+ cripta:['Capela em ruínas com bancos quebrados.','Corredor de túmulos abertos nas paredes.','Mausoléu com uma porta de pedra pesada.','Cemitério sob a lua, com lápides tortas.','Sala de sacrifícios com um altar manchado.'],
+ selva:['Clareira com ruínas cobertas de cipó.','Rio de águas escuras com cipós sobre ele.','Copa das árvores com plataformas de galhos.','Cachoeira barulhenta que abafa os sons.','Trilha aberta a facão, cheia de raízes.'],
+ vulcao:['Ponte de pedra sobre um rio de lava.','Caverna quente com gêiseres de vapor.','Encosta coberta de cinza que esconde fendas.','Câmara de obsidiana que reflete as chamas.','Cratera com pedras flutuando no calor.'],
+ deserto:['Dunas altas que escondem quem está do outro lado.','Oásis com poucas palmeiras e água rasa.','Ruínas de um templo meio enterrado.','Desfiladeiro de pedra vermelha.','Tempestade de areia chegando no horizonte.'],
+ neve:['Lago congelado com rachaduras no gelo.','Passagem entre montes de neve funda.','Floresta de pinheiros com galhos pesados de neve.','Caverna de gelo com estalactites afiadas.','Planície branca sob uma nevasca.'],
+ costa:['Praia com rochas e a maré subindo.','Convés de um navio balançando.','Píer de madeira com redes e barris.','Gruta marinha que inunda com as ondas.','Farol abandonado no alto do penhasco.'],
+ caverna:['Galeria com estalagmites que servem de cobertura.','Fenda estreita onde só passa um por vez.','Lago subterrâneo escuro.','Câmara com cogumelos que brilham fraco.','Túnel em declive com cascalho solto.'],
+ castelo:['Salão do trono com tapeçarias e colunas.','Muralha com ameias e uma escada em caracol.','Pátio com fonte e estátuas.','Biblioteca com estantes altas e escadas móveis.','Masmorra do castelo com celas abertas.']};
+const CENA_PERIGO=['Nenhum perigo extra: o terreno já basta.','Chão escorregadio: quem correr pode cair.','Fogo se espalhando aos poucos.','Pouca luz: atacar à distância fica difícil.','Desabamento: a cada rodada, algo pode cair do teto.','Água subindo devagar.','Gás ou fumaça que arde nos olhos.','Armadilha escondida no caminho principal.','Animais assustados que atrapalham todo mundo.','Barulho alto que impede ouvir as ordens.'];
+const CENA_CLIMA=['Manhã clara','Meio-dia de calor forte','Fim de tarde com sol baixo','Noite sem lua','Noite de lua cheia','Chuva fina','Tempestade com raios','Neblina densa','Vento forte','Frio cortante'];
+const CENA_MOTIVO=['Estão com fome e veem os heróis como comida.','Defendem o território ou o ninho.','Foram pagos para matar ou capturar alguém do grupo.','Querem roubar algo que os heróis carregam.','Fogem de algo pior e estão desesperados.','Guardam a entrada de um lugar importante.','Obedecem a um mestre que observa de longe.','Confundiram os heróis com outras pessoas.','Buscam vingança por algo que os heróis (ou alguém parecido) fizeram.','Estão sob um feitiço ou maldição e não controlam os próprios atos.','Escoltam um prisioneiro e não querem testemunhas.','Testam a força dos heróis para um chefe maior.'];
+const CENA_INICIO=['Emboscada: os inimigos agem primeiro, a menos que alguém perceba antes.','Encontro de frente: os dois lados se veem ao mesmo tempo.','Os heróis chegam primeiro e podem preparar uma armadilha.','Começa como conversa tensa e pode virar briga.','Os inimigos estão ocupados com outra coisa e não notaram o grupo.','Um grito de socorro chama os heróis para a cena.','Os heróis caem numa armadilha antes de verem os inimigos.','Os inimigos chegam em ondas: metade agora, o resto em 2 rodadas.'];
+const CENA_TATICA=['Concentram ataques em quem parecer mais fraco.','Tentam cercar o grupo pelos dois lados.','Mantêm distância e atiram de cobertura.','Protegem o líder a qualquer custo.','Fogem quando metade cair.','Tentam pegar um refém.','Usam o terreno: derrubam, empurram, isolam.','Lutam até o fim, sem medo.'];
+const CENA_COMPLICA=['Um inocente está no meio da luta.','Chegam reforços na terceira rodada (de qualquer lado).','O objetivo dos inimigos não é lutar: é escapar com algo.','Um dos inimigos quer se render e tem informação útil.','O chão começa a ceder.','Um terceiro grupo aparece e ataca todo mundo.','O líder inimigo conhece um dos heróis.','Há um prazo: algo terrível acontece em 5 rodadas.','Os inimigos são mais do que pareciam: alguns estavam escondidos.','Nenhuma: luta direta.'];
+const CENA_TESOURO=['Bolsa com {m} moedas.','{m} moedas e um mapa rasgado com um X.','Uma arma de boa qualidade e {m} moedas.','Poção de cura e {m} moedas.','Carta lacrada com um segredo.','Joia valendo {m} moedas.','Chave de algum lugar importante.','Partes das criaturas, que um alquimista compra por {m} moedas.','Um item com um encantamento simples.','Nada de valor, mas uma pista para a próxima aventura.'];
+const CENA_CAMPOS=[['terreno','Terreno','map'],['perigo','Perigo do lugar','fire'],['clima','Hora e clima','hourglass'],['motivo','Por que lutam','skull'],['inicio','Como começa','swords'],['tatica','Tática dos inimigos','crown'],['complicacao','Reviravolta','refresh'],['tesouro','Tesouro','coin']];
+function cenaSorteia(campo,amb,niv,dif){ const n=clamp(+niv||1,1,10), mult=dif?Math.max(.5,DIFS[dif].orc):1;
+  const moedas=()=>Math.round((40+Math.random()*80)*n*mult/10)*10;
+  switch(campo){ case 'terreno': return rnd(CENA_TERRENO[amb]||CENA_TERRENO.floresta); case 'perigo': return rnd(CENA_PERIGO); case 'clima': return rnd(CENA_CLIMA);
+    case 'motivo': return rnd(CENA_MOTIVO); case 'inicio': return rnd(CENA_INICIO); case 'tatica': return rnd(CENA_TATICA); case 'complicacao': return rnd(CENA_COMPLICA);
+    case 'tesouro': return rnd(CENA_TESOURO).replace(/\{m\}/g,moedas()); } return ''; }
+function cenaNova(amb,niv,dif){ const c={}; for(const [k] of CENA_CAMPOS) c[k]=cenaSorteia(k,amb,niv,dif); return c; }
+function encCena(campo){ const e=encAtual(); if(!campo||!e.cena) e.cena=cenaNova(e.amb,e.niv,e.dif); else e.cena[campo]=cenaSorteia(campo,e.amb,e.niv,e.dif); saveBest(); render(); }
+function encAleatorio(){ const e=encAtual(); const amb=Object.keys(AMBIENTES); e.amb=rnd(amb); e.dif=rnd(['facil','normal','normal','normal','dificil','dificil','elite']); e.grupos=[]; e.chefe=Math.random()<.25; e.aliados=Math.random()<.15; e.qtd='';
+  e.cena=cenaNova(e.amb,e.niv,e.dif); saveBest(); render(); encSugerir(); }
+function cenaHTML(c,regen){ return CENA_CAMPOS.map(([k,l,i])=>c[k]?`<div class="rowline" style="align-items:flex-start"><div class="grow"><b class="small" style="text-transform:uppercase;letter-spacing:.04em">${l}</b><div>${esc(c[k])}</div></div>${regen?`<button class="lockb" onclick="${regen}('${k}')" aria-label="Sortear outro: ${l}" title="Sortear outro">${ic('refresh')}</button>`:''}</div>`:'').join(''); }
+function cenaTexto(c){ return CENA_CAMPOS.filter(([k])=>c[k]).map(([k,l])=>`${l}: ${c[k]}`).join('\n'); }
+
+/* =====================================================================
+   Gerador de aventuras (conteúdo do app, não oficial)
+   Guarda índices dos textos e o contexto; o texto final é montado na hora,
+   assim trocar o vilão atualiza o nome em todas as partes.
+   ===================================================================== */
+const AV_TONS={heroica:['Heroica',['orc','dragao','bandido','ogro','troll','mercenario','barbaro']],sombria:['Sombria',['necromante','vampiro','demonio','assassino','cavaleiro']],misterio:['Mistério',['mago','nobre','sacerdote','assassino','fantasma']],intriga:['Intriga',['nobre','comerciante','sacerdote','assassino','cavaleiro','mago']],horror:['Horror',['vampiro','necromante','demonio','fantasma']],leve:['Leve',['goblin','bandido','mago','ogro','comerciante']]};
+const AV_CONTRAT=['campones','comerciante','nobre','sacerdote','guarda','ferreiro','curandeiro','mago','cavaleiro'];
+const AV_PESSOA=['a filha do moleiro','um aprendiz de mago','o herdeiro da baronesa','a curandeira da vila','um mensageiro real','uma criança que vê espíritos','o velho guardião do farol','a cartógrafa da guilda'];
+const AV_OBJETO=['uma coroa de ferro antiga','um mapa das estrelas','o selo do conselho','uma espada partida em três','um livro de magias proibido','o coração de um golem','um ovo de dragão','um cálice de prata benzido','a chave da cripta real','um amuleto que fala'];
+const AV_ALVO=['a vila de Pedra Rasa','uma fazenda de cavalos','o templo da colina','a ponte do pedágio','o mosteiro da serra','a mina de cobre','o porto dos pescadores','a feira de outono'];
+const AV_VILA=['Pedra Rasa','Vau do Salgueiro','Três Moinhos','Brasa Fria','Porto Cinzento','Colina do Sino','Fonte Velha','Ermo Dourado','Passo do Lobo','Água Turva'];
+const AV_LUGAR=['a Torre','o Forte','o Mosteiro','a Mina','o Templo','a Mansão','o Acampamento','o Farol','as Ruínas','a Caverna','a Cripta','a Fortaleza'];
+const AV_SUFIXO=['do Corvo','da Névoa','das Cinzas','de Ferro Velho','dos Sussurros','da Serpente','do Rei Caído','de Sangue Seco','da Lua Partida','do Eco'];
+const AV_PREFIXO=['O Segredo','A Sombra sobre','O Resgate','A Maldição','O Preço','Sangue','A Queda','O Chamado','Os Ecos','A Última Noite'];
+const avDe=s=>s.replace(/^(o|a|os|as) /i,m=>({o:'do ',a:'da ',os:'dos ',as:'das '}[m.trim().toLowerCase()]));
+const avEm=s=>s.replace(/^(o|a|os|as) /i,m=>({o:'no ',a:'na ',os:'nos ',as:'nas '}[m.trim().toLowerCase()]));
+const avCap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const AV_GANCHO=[x=>`${x.C} procura os heróis numa taverna de ${x.vila}, com pressa e pouco dinheiro, e conta o que aconteceu.`,x=>`Um cartaz na praça de ${x.vila} oferece recompensa a quem resolver o problema. Quem pagou o cartaz foi ${x.C}.`,x=>`Os heróis chegam a ${x.vila} e encontram tudo em pânico. ${x.C} pede ajuda no meio da confusão.`,x=>`Um mensageiro ferido entrega uma carta de ${x.C} e desmaia antes de explicar.`,x=>`${x.C} viu os heróis numa briga e decide contratar o grupo na hora.`,x=>`Todos os heróis sonham com ${x.L} na mesma noite. De manhã, ${x.C} bate à porta.`,x=>`Um velho amigo dos heróis apresenta ${x.C}, que precisa de gente de confiança.`];
+const AV_OBJETIVO=[x=>`Resgatar ${x.P}, levado(a) por ${x.V} para ${x.L}.`,x=>`Recuperar ${x.O}, roubado por ${x.V} e escondido ${avEm(x.L)}.`,x=>`Impedir que ${x.V} complete um ritual ${avEm(x.L)} na próxima lua cheia.`,x=>`Escoltar ${x.P} em segurança, com ${x.V} no encalço.`,x=>`Descobrir quem está por trás dos ataques a ${x.A}. É ${x.V}, que se esconde ${avEm(x.L)}.`,x=>`Destruir ${x.O} antes que ${x.V} o use.`,x=>`Proteger ${x.A} de um ataque de ${x.V} em três dias.`];
+const AV_REVIR=[x=>`${x.C} mentiu: trabalha para ${x.V} e quer os heróis longe de casa.`,x=>`${x.V} também é vítima: está sendo controlado(a) por alguém maior, que observa de longe.`,x=>`${avCap(x.P)} não foi levado(a) à força: fugiu por vontade própria e não quer voltar.`,x=>`${avCap(x.O)} é falso. O verdadeiro está com ${x.C}.`,x=>`Um guarda de ${x.vila} é espião de ${x.V}.`,x=>`${x.V} quer impedir algo ainda pior, e os heróis estão atrapalhando.`,x=>`Um grupo rival quer a mesma coisa e chega ${avEm(x.L)} primeiro.`,x=>`${x.V} é parente de ${x.C}.`];
+const AV_PISTA=[x=>`Pegadas e um símbolo pintado nas pedras levam até ${x.L}.`,x=>`Um diário mostra que ${x.V} esteve em ${x.vila} há um mês.`,x=>`O ferreiro de ${x.vila} vendeu armas para estranhos encapuzados.`,x=>`Um mapa no templo mostra uma passagem secreta para ${x.L}.`,x=>`Os animais da região fogem sempre na mesma direção.`,x=>`Uma testemunha viu ${x.V} conversando com alguém importante de ${x.vila}.`,x=>`Moedas antigas com um brasão esquecido aparecem no mercado.`,x=>`Um prisioneiro sabe a senha da porta principal ${avDe(x.L)}.`,x=>`${x.V} tem medo de alguma coisa: fogo, luz ou um nome antigo.`];
+const AV_COMPLICA=['Uma tempestade isola a região por dois dias.','A guarda local não confia nos heróis e atrapalha.','Um caçador de recompensas também quer o prêmio.','Um dos heróis é acusado de um crime que não cometeu.','O caminho mais curto passa por território de feras.','Há um prazo: na próxima lua cheia será tarde demais.','Uma doença se espalha pela vila e assusta todo mundo.','Alguém importante tenta comprar os heróis para desistirem.'];
+const AV_SUCESSO=[x=>`${x.C} paga ${x.M} moedas e o grupo ganha um aliado em ${x.vila}.`,x=>`os heróis recebem ${x.M} moedas e a gratidão da vila: hospedagem e comida grátis sempre que voltarem.`,x=>`${x.M} moedas, e a fama do grupo cresce: novos pedidos de ajuda chegam.`];
+const AV_FRACASSO=[x=>`${x.V} fica mais forte e volta numa próxima aventura com mais seguidores.`,x=>`${x.vila} sofre as consequências e os moradores culpam os heróis.`,x=>`${x.V} foge com o que queria. Os heróis passam a ser caçados por seus capangas.`];
+const AV_CENAS={
+ abertura:['Abertura','user',[x=>`Conversa com ${x.C}: o que aconteceu, quanto paga e o que não está contando.`,x=>`Chegada a ${x.vila}: os moradores estão com medo e falam pouco. Quem se abrir dá a primeira pista.`,x=>`Uma noite na taverna termina com uma briga, e quem começou trabalha para ${x.V}.`]],
+ investigacao:['Investigação','eye',[x=>`Procurar pistas no lugar do último ataque. ${x.pista}`,x=>`Seguir os rastros pela região. ${x.pista}`,x=>`Interrogar uma testemunha assustada. ${x.pista}`,x=>`Pesquisar em arquivos antigos ou com um sábio local. ${x.pista}`]],
+ social:['Conversa','hand',[x=>`Negociar passagem com um chefe local desconfiado.`,x=>`Um festival em ${x.vila} onde os heróis precisam achar alguém sem chamar atenção.`,x=>`Convencer um capanga de ${x.V} a trocar de lado.`,x=>`Pedir ajuda a quem não gosta dos heróis.`]],
+ exploracao:['Exploração','map',[x=>`A viagem até ${x.L}: ${x.terreno}`,x=>`Achar a entrada escondida ${avDe(x.L)}.`,x=>`Armadilhas antigas protegem o caminho ${avDe(x.L)}.`,x=>`Uma travessia difícil, sem perder o rumo nem os mantimentos. ${x.terreno}`]],
+ combate:['Combate','swords',[x=>`Emboscada de capangas de ${x.V} no caminho.`,x=>`Guardiões na entrada ${avDe(x.L)}.`,x=>`Feras atraídas pelo barulho atacam o acampamento.`,x=>`Uma patrulha inimiga encontra o grupo de surpresa.`]],
+ climax:['Clímax','crown',[x=>`Confronto final com ${x.V} ${avEm(x.L)}. ${x.revir}`,x=>`${x.V} espera os heróis no coração ${avDe(x.L)}, com reféns por perto.`,x=>`Corrida contra o tempo: ${x.V} está quase vencendo quando os heróis chegam ${avEm(x.L)}.`]]};
+const AV_ORDEM={3:['abertura','combate','climax'],5:['abertura','investigacao','combate','exploracao','climax'],7:['abertura','investigacao','combate','social','exploracao','combate','climax']};
+const AV_SECOES=[['gancho','Gancho','scroll'],['objetivo','Objetivo','star'],['reviravolta','Reviravolta','refresh'],['pistas','Pistas e segredos','eye'],['complicacao','Complicação','fire'],['desfecho','Desfecho','book'],['tesouro','Tesouro','chest']];
+const ri=a=>Math.floor(Math.random()*a.length);
+const avPega=(a,i)=>a[((i||0)%a.length+a.length)%a.length];
+function avCfg(){ if(!BEST.avCfg) BEST.avCfg={tom:'heroica',tam:5,niv:G.niv||1,jog:G.jog||4,amb:''}; return BEST.avCfg; }
+function avNpcIds(a){ return [a.vilaoId,a.contratId].filter(Boolean); }
+function avAmb(cfg){ return cfg.amb&&AMBIENTES[cfg.amb]?cfg.amb:rnd(Object.keys(AMBIENTES)); }
+function avNpc(arq,dif,niv,cat){ const A=ARQ[arq]; const o={arq,cat,nivel:A.regra==='pj'&&DIFS[dif].i<6?clamp(niv,1,10):niv,funcao:cat==='chefe'?'chefe':A.funcao,dif,regra:'auto',adv:{attrs:{}}}; const n=gerarNpc(o); n.gerOpts=o; BEST.npcs.unshift(n); return n; }
+function avSoltaNpc(id){ BEST.npcs=BEST.npcs.filter(n=>n.id!==id||n.salvo); }
+function avNovoVilao(a){ if(a.vilaoId) avSoltaNpc(a.vilaoId); const v=avNpc(rnd(AV_TONS[a.tom][1]),a.niv>=5?'chefe':'minichefe',a.niv,'chefe'); a.vilaoId=v.id; a.vNome=v.nome; a.vArq=v.arq; }
+function avNovoContrat(a){ if(a.contratId) avSoltaNpc(a.contratId); const c=avNpc(rnd(AV_CONTRAT),'normal',a.niv,'npc'); a.contratId=c.id; a.cNome=c.nome; a.cArq=c.arq; }
+function avCenas(a){ return (AV_ORDEM[a.tam]||AV_ORDEM[5]).map(t=>({t,i:ri(AV_CENAS[t][2]),pista:ri(AV_PISTA),terreno:ri(CENA_TERRENO[a.amb]||CENA_TERRENO.floresta)})); }
+function avMoedas(a){ return Math.round((200+Math.random()*200)*(1+(a.niv-1)*.35)/10)*10; }
+function avNova(){ const cfg=avCfg(); const a={id:uid(),em:Date.now(),tom:AV_TONS[cfg.tom]?cfg.tom:'heroica',tam:+cfg.tam||5,niv:clamp(+cfg.niv||1,1,10),jog:clamp(+cfg.jog||4,1,10)};
+  a.amb=avAmb(cfg); a.ctx={P:rnd(AV_PESSOA),O:rnd(AV_OBJETO),A:rnd(AV_ALVO),vila:rnd(AV_VILA),L:rnd(AV_LUGAR)+' '+rnd(AV_SUFIXO)};
+  a.idx={titulo:ri(AV_PREFIXO),gancho:ri(AV_GANCHO),objetivo:ri(AV_OBJETIVO),reviravolta:ri(AV_REVIR),pistas:[],complicacao:ri(AV_COMPLICA),sucesso:ri(AV_SUCESSO),fracasso:ri(AV_FRACASSO)};
+  const ps=new Set(); while(ps.size<3) ps.add(ri(AV_PISTA)); a.idx.pistas=[...ps];
+  a.moedas=avMoedas(a); a.tesouro=cenaSorteia('tesouro',a.amb,a.niv,'elite');
+  avNovoVilao(a); avNovoContrat(a); a.cenas=avCenas(a); return a; }
+function avX(a){ const v=npcById(a.vilaoId), c=npcById(a.contratId); if(v) a.vNome=v.nome; if(c) a.cNome=c.nome;
+  const x={...a.ctx,V:a.vNome||'o vilão',C:a.cNome||'quem contratou',M:a.moedas,amb:(AMBIENTES[a.amb]||AMBIENTES.floresta)[0]}; x.Lc=avCap(x.L);
+  x.revir=avPega(AV_REVIR,a.idx.reviravolta)(x); return x; }
+function avTexto(a,secao,x){ x=x||avX(a); const I=a.idx;
+  switch(secao){ case 'titulo': return `${avPega(AV_PREFIXO,I.titulo)} ${avDe(x.L)}`; case 'gancho': return avPega(AV_GANCHO,I.gancho)(x); case 'objetivo': return avPega(AV_OBJETIVO,I.objetivo)(x);
+    case 'reviravolta': return x.revir; case 'pistas': return I.pistas.map(i=>'• '+avPega(AV_PISTA,i)(x)).join('\n'); case 'complicacao': return avPega(AV_COMPLICA,I.complicacao);
+    case 'desfecho': return `Se vencerem: ${avPega(AV_SUCESSO,I.sucesso)(x)}\nSe falharem: ${avPega(AV_FRACASSO,I.fracasso)(x)}`; case 'tesouro': return `${a.tesouro} Além da recompensa de ${a.moedas} moedas.`; } return ''; }
+function avCenaTexto(a,s,x){ x=x||avX(a); const C=AV_CENAS[s.t]; return avPega(C[2],s.i)({...x,pista:avPega(AV_PISTA,s.pista)(x),terreno:avPega(CENA_TERRENO[a.amb]||CENA_TERRENO.floresta,s.terreno)}); }
+function abrirAventura(){ view={screen:'aventura'}; render(); scrollTo(0,0); }
+function avGerar(){ const old=BEST.aventura; if(old&&!old.salva) avNpcIds(old).forEach(avSoltaNpc); BEST.aventura=avNova(); saveBest(); sfx('dado'); render(); }
+function avTrocar(secao){ const a=BEST.aventura; if(!a) return; const I=a.idx;
+  if(secao==='titulo') I.titulo=ri(AV_PREFIXO);
+  else if(secao==='local'){ a.ctx.L=rnd(AV_LUGAR)+' '+rnd(AV_SUFIXO); }
+  else if(secao==='pistas'){ const ps=new Set(); while(ps.size<3) ps.add(ri(AV_PISTA)); I.pistas=[...ps]; }
+  else if(secao==='desfecho'){ I.sucesso=ri(AV_SUCESSO); I.fracasso=ri(AV_FRACASSO); a.moedas=avMoedas(a); }
+  else if(secao==='tesouro') a.tesouro=cenaSorteia('tesouro',a.amb,a.niv,'elite');
+  else if(secao==='vilao') avNovoVilao(a);
+  else if(secao==='contrat') avNovoContrat(a);
+  else if(secao==='gancho'){ I.gancho=ri(AV_GANCHO); a.ctx.vila=rnd(AV_VILA); }
+  else if(secao==='objetivo'){ I.objetivo=ri(AV_OBJETIVO); a.ctx.P=rnd(AV_PESSOA); a.ctx.O=rnd(AV_OBJETO); a.ctx.A=rnd(AV_ALVO); }
+  else if(secao==='cenas') a.cenas=avCenas(a);
+  else if(/^cena\d+$/.test(secao)){ const s=a.cenas[+secao.slice(4)]; if(s){ s.i=ri(AV_CENAS[s.t][2]); s.pista=ri(AV_PISTA); s.terreno=ri(CENA_TERRENO[a.amb]||CENA_TERRENO.floresta); } }
+  else if(I[secao]!=null&&!Array.isArray(I[secao])){ const tab={reviravolta:AV_REVIR,complicacao:AV_COMPLICA}[secao]; if(tab) I[secao]=ri(tab); }
+  if(a.salva){ a.titulo=avTexto(a,'titulo'); const k=BEST.aventuras.findIndex(s=>s.id===a.id); if(k>=0) BEST.aventuras[k]=JSON.parse(JSON.stringify(a)); }
+  saveBest(); render(); }
+function avTextoTodo(a){ const x=avX(a); const v=npcById(a.vilaoId), c=npcById(a.contratId);
+  return [avTexto(a,'titulo',x).toUpperCase(),`Tom: ${AV_TONS[a.tom][0]} · ${x.amb} · ${a.jog} jogadores, nível ${a.niv}`,'',
+    `Vilão: ${x.V}${v?` (${ARQ[v.arq]?.nome||''}, ${DIFS[v.dif]?.nome||''})`:''}`,`Quem contrata: ${x.C}${c?` (${ARQ[c.arq]?.nome||''})`:''}`,`Locais: ${x.vila}; ${x.Lc}`,'',
+    ...AV_SECOES.flatMap(([k,l])=>[`${l.toUpperCase()}`,avTexto(a,k,x),'']),
+    'CENAS',...a.cenas.map((s,i)=>`${i+1}. ${AV_CENAS[s.t][0]}: ${avCenaTexto(a,s,x)}`)].join('\n'); }
+function avCopiar(){ const a=BEST.aventura; if(a) copyText(avTextoTodo(a),'Aventura copiada'); }
+function avSalvar(){ const a=BEST.aventura; if(!a) return; a.salva=true; a.titulo=avTexto(a,'titulo');
+  avNpcIds(a).forEach(id=>{ const n=npcById(id); if(n&&!n.salvo){ n.salvo=true; n.pasta='Aventuras'; } }); if(!BEST.pastas.includes('Aventuras')) BEST.pastas.push('Aventuras');
+  const k=BEST.aventuras.findIndex(s=>s.id===a.id); const copia=JSON.parse(JSON.stringify(a)); if(k>=0) BEST.aventuras[k]=copia; else BEST.aventuras.unshift(copia);
+  saveBest(); render(); toast('Aventura salva (vilão e contratante na pasta Aventuras)'); }
+function avAbrir(id){ const s=BEST.aventuras.find(x=>x.id===id); if(!s) return; const old=BEST.aventura; if(old&&!old.salva) avNpcIds(old).forEach(avSoltaNpc); BEST.aventura=JSON.parse(JSON.stringify(s)); saveBest(); render(); scrollTo(0,0); }
+function avApagar(id){ confirmBox('Apagar aventura','A aventura sai da lista. O vilão e o contratante continuam no bestiário.','Apagar',()=>{ BEST.aventuras=BEST.aventuras.filter(x=>x.id!==id); if(BEST.aventura&&BEST.aventura.id===id) BEST.aventura.salva=false; saveBest(); render(); }); }
+function avEncontro(k){ const a=BEST.aventura; if(!a) return; const s=a.cenas[k]; if(!s) return; const e=encAtual(); const clim=s.t==='climax';
+  Object.assign(e,{jog:a.jog,niv:a.niv,amb:a.amb,dif:clim?'normal':rnd(['normal','dificil']),grupos:[],chefe:false,aliados:false,qtd:clim?Math.max(1,a.jog-2):'',itens:[],mesa:e.mesa||''});
+  e.cena=cenaNova(a.amb,a.niv,e.dif); e.cena.motivo=clim?`Protegem ${a.vNome}, que comanda a luta.`:`Trabalham para ${a.vNome}.`; e.cena.terreno=avPega(CENA_TERRENO[a.amb]||CENA_TERRENO.floresta,s.terreno);
+  saveBest(); abrirEncontro(); encSugerir(clim&&npcById(a.vilaoId)?(en=>{ en.itens.unshift({id:a.vilaoId,qtd:1,aliado:false}); }):null); }
+SCREENS.aventura=function(){ const cfg=avCfg(), a=BEST.aventura; const x=a?avX(a):null;
+  const sel=(id,l,k,opts)=>`<div><label class="f" for="${id}">${l}</label><select class="t" id="${id}" onchange="BEST.avCfg.${k}=this.value;saveBest()">${opts.map(([v,t])=>`<option value="${v}" ${String(cfg[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></div>`;
+  const num=(id,l,k,min,max)=>`<div><label class="f" for="${id}">${l}</label><input class="t" id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(cfg[k])}" onchange="BEST.avCfg.${k}=clamp(+this.value||${min},${min},${max});saveBest()"></div>`;
+  const troca=(s,l)=>`<button class="lockb" onclick="avTrocar('${s}')" aria-label="Sortear outro: ${l}" title="Sortear outro">${ic('refresh')}</button>`;
+  const npcBox=(id,papel,s)=>{ const n=npcById(id); return n?npcRow(n,'aventura',troca(s,papel)):`<div class="rowline"><div class="grow"><b>${esc(papel==='Vilão'?a.vNome:a.cNome)}</b><div class="small muted">Ficha removida do bestiário</div></div>${troca(s,papel)}</div>`; };
+  return `${BAR('','',['Mestre',"nav('mestre')"])}
+  <h1 class="step-title">${ic('book')}Gerador de aventuras</h1><div class="rule"></div>
+  <div class="plate"><h2>${ic('gear')} Configurar</h2>
+   <div class="f2 w4">${sel('avt','Tom','tom',Object.entries(AV_TONS).map(([k,[l]])=>[k,l]))}${sel('avs','Tamanho','tam',[[3,'Curta (3 cenas)'],[5,'Média (5 cenas)'],[7,'Longa (7 cenas)']])}${num('avj','Jogadores','jog',1,10)}${num('avn','Nível médio','niv',1,10)}</div>
+   ${sel('ava','Ambiente','amb',[['','Sortear'],...Object.entries(AMBIENTES).map(([k,[l]])=>[k,l])])}
+   <button class="btn red full" style="min-height:52px;margin-top:10px" onclick="avGerar()">${ic('d6')} ${a?'Gerar outra aventura':'Gerar aventura'}</button>
+   <p class="small muted" style="margin:6px 0 0">Ideias do app para a sua mesa (não são regras do Manual). O vilão e quem contrata viram fichas de verdade, com retrato. Toque em ${ic('refresh')} para trocar só uma parte.</p></div>
+  ${a?`<div class="plate"><div class="sech"><h2 style="margin:0;font-size:1.7rem">${esc(avTexto(a,'titulo',x))}</h2>${troca('titulo','Título')}</div>
+    <div class="row wrap" style="gap:6px;margin:4px 0 8px"><span class="badge">${esc(AV_TONS[a.tom][0])}</span><span class="badge">${esc(x.amb)}</span><span class="badge">${a.jog} jogadores · nível ${a.niv}</span><span class="badge">${a.cenas.length} cenas</span>${a.salva?'<span class="badge ok">Salva</span>':''}</div>
+    <div class="row wrap" style="gap:8px"><button class="btn" onclick="avSalvar()">${a.salva?'Salvar alterações':'Salvar aventura'}</button><button class="btn ghost" onclick="avCopiar()">${ic('copy')} Copiar texto</button></div></div>
+   <div class="plate"><h2>${ic('user')} Personagens</h2><p class="small muted" style="margin:0 0 4px">Vilão</p>${npcBox(a.vilaoId,'Vilão','vilao')}<p class="small muted" style="margin:10px 0 4px">Quem contrata os heróis</p>${npcBox(a.contratId,'Contratante','contrat')}</div>
+   <div class="plate"><h2>${ic('map')} Locais</h2><div class="rowline"><div class="grow"><b>${esc(x.vila)}</b><div class="small muted">Vila onde tudo começa</div></div></div><div class="rowline"><div class="grow"><b>${esc(x.Lc)}</b><div class="small muted">Covil de ${esc(x.V)} · ${esc(x.amb)}</div></div>${troca('local','Covil')}</div></div>
+   ${AV_SECOES.map(([k,l,i])=>`<div class="plate"><div class="sech"><h2 style="margin:0">${ic(i)} ${l}</h2>${troca(k,l)}</div><p style="margin:6px 0 0;white-space:pre-line">${esc(avTexto(a,k,x))}</p></div>`).join('')}
+   <div class="plate"><div class="sech"><h2 style="margin:0">${ic('scroll')} Cenas</h2><button class="btn ghost sm" onclick="avTrocar('cenas')">${ic('refresh')} Sortear todas</button></div>
+    ${a.cenas.map((s,k)=>{ const C=AV_CENAS[s.t]; const luta=s.t==='combate'||s.t==='climax'; return `<div class="rowline" style="align-items:flex-start;flex-wrap:wrap"><div class="grow" style="min-width:200px"><b>${k+1}. ${ic(C[1])} ${C[0]}</b><div>${esc(avCenaTexto(a,s,x))}</div>${luta?`<button class="btn sm red" style="margin-top:6px" onclick="avEncontro(${k})">${ic('swords')} Montar encontro</button>`:''}</div>${troca('cena'+k,'Cena '+(k+1))}</div>`; }).join('')}</div>`
+  :`<div class="empty-state">${ic('book')}<p class="muted">Escolha o tom e o tamanho e toque em Gerar aventura. Sai um roteiro com gancho, vilão, locais, cenas, reviravolta e tesouro.</p></div>`}
+  ${BEST.aventuras.length?`<div class="plate"><h2>${ic('folder')} Aventuras salvas</h2>${BEST.aventuras.map(s=>`<div class="rowline"><div class="grow"><b>${esc(s.titulo||'Aventura')}</b><div class="small muted">${esc(AV_TONS[s.tom]?.[0]||'')} · ${(s.cenas||[]).length} cenas · ${new Date(s.em).toLocaleDateString('pt-BR')}</div></div><button class="btn sm" onclick="avAbrir('${s.id}')">Abrir</button><button class="btn ghost sm" onclick="avApagar('${s.id}')" aria-label="Apagar">✕</button></div>`).join('')}</div>`:''}
+  ${credit()}`; };
 
 /* ---------- integração com mesa e combate ---------- */
 function mesaNpcsPlate(mid){ const l=BEST.npcs.filter(n=>(n.mesas||[]).includes(mid));
@@ -2696,7 +2890,7 @@ window.sbBack=function(){ if($('#modal').innerHTML){ closeModal(); return true; 
   if(view.screen==='mesa'){ openMesas(); return true; }
   if(view.screen==='npc'){ npcVoltar(); return true; }
   if(view.screen==='npcEdit'){ ED=null; abrirNpc(view.id,view.back); return true; }
-  if(['gerador','bestiario','encontro'].includes(view.screen)){ nav('mestre'); return true; }
+  if(['gerador','bestiario','encontro','aventura'].includes(view.screen)){ nav('mestre'); return true; }
   if(['compendio','dados','mestre','mesas'].includes(view.screen)){ nav('herois'); return true; }
   if(view.screen!=='list'){ back(); return true; } return false; };
 migrate();
@@ -2771,7 +2965,7 @@ try{
         F.setDoc(F.doc(db,'users',uid,'bestiario',n.id),{j:JSON.stringify(n),upd:n.upd,nome:n.nome||''}).catch(bErro); } }
     for(const id of bKnown) if(!ids.has(id)){ bSent.delete(id); F.deleteDoc(F.doc(db,'users',uid,'bestiario',id)).catch(bErro); }
     bKnown=ids;
-    const mj=JSON.stringify({pastas:BEST.pastas,encontros:BEST.encontros});
+    const mj=JSON.stringify({pastas:BEST.pastas,encontros:BEST.encontros,aventuras:BEST.aventuras||[]});
     if(mj!==bMetaSent){ bMetaSent=mj; BEST.metaUpd=Date.now(); mudou=true; F.setDoc(F.doc(db,'users',uid,'bestiario','_meta'),{j:mj,upd:BEST.metaUpd}).catch(bErro); }
     if(mudou) try{ localStorage.setItem(BKEY,JSON.stringify(BEST)); }catch(e){} }
   function bErro(e){ warn(e); if(e&&e.code==='permission-denied'){ NET.bestNuvem='erro'; } }
@@ -2779,7 +2973,7 @@ try{
     unsub.push(F.onSnapshot(F.collection(db,'users',uid,'bestiario'),snap=>{ let mexeu=false;
       for(const ch of snap.docChanges()){ const id=ch.doc.id; if(ch.doc.metadata.hasPendingWrites) continue;
         if(id==='_meta'){ if(ch.type==='removed') continue; const d=ch.doc.data(); bMetaSent=d.j;
-          if((d.upd||0)>(BEST.metaUpd||0)){ try{ const m=JSON.parse(d.j); if(Array.isArray(m.pastas)&&m.pastas.length) BEST.pastas=m.pastas; if(Array.isArray(m.encontros)) BEST.encontros=m.encontros; BEST.metaUpd=d.upd; mexeu=true; }catch(e){} }
+          if((d.upd||0)>(BEST.metaUpd||0)){ try{ const m=JSON.parse(d.j); if(Array.isArray(m.pastas)&&m.pastas.length) BEST.pastas=m.pastas; if(Array.isArray(m.encontros)) BEST.encontros=m.encontros; if(Array.isArray(m.aventuras)) BEST.aventuras=m.aventuras; BEST.metaUpd=d.upd; mexeu=true; }catch(e){} }
           else bMetaSent=null; continue; }
         if(ch.type==='removed'){ const i=BEST.npcs.findIndex(n=>n.id===id); if(i>=0&&bSent.has(id)){ BEST.npcs.splice(i,1); bSent.delete(id); bKnown.delete(id); mexeu=true; } continue; }
         let n; try{ n=JSON.parse(ch.doc.data().j); }catch(e){ continue; } if(!n||!n.id) continue;
@@ -2788,7 +2982,7 @@ try{
         else if(bBody(l)===rj) bSent.set(id,rj);
         else if((n.upd||0)>(l.upd||0)){ for(const k of Object.keys(l)) delete l[k]; Object.assign(l,n); bSent.set(id,rj); mexeu=true; } }
       NET.bestNuvem='ok';
-      if(mexeu){ try{ localStorage.setItem(BKEY,JSON.stringify(BEST)); }catch(e){} if(['bestiario','mestre','encontro','npc'].includes(view.screen)&&!ED) softRender(); }
+      if(mexeu){ try{ localStorage.setItem(BKEY,JSON.stringify(BEST)); }catch(e){} if(['bestiario','mestre','encontro','npc','aventura'].includes(view.screen)&&!ED) softRender(); }
       if(!bReady){ bReady=true; pushBest(); }
     },e=>{ warn(e); if(e&&e.code==='permission-denied') NET.bestNuvem='erro'; }));
   }
