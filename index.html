@@ -388,6 +388,76 @@ details.cx .desc{white-space:pre-line;font-size:.94rem;margin-top:6px;padding:8p
 .loading::before{content:'';width:18px;height:18px;border:3px solid var(--ink);border-top-color:var(--blood);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 :root[data-tema=escuro] .badge.custom{background:#3A2C0A;color:#F3C969;border-color:#B07D00}
+/* ---------- visual por plataforma (v1.3) ----------
+   PC (EXE/navegador): barra lateral, painéis de HQ.  Android (APK): Material com tinta preta e vermelha.
+   iPhone/iPad: barras translúcidas e abas no estilo iOS. A identidade (preto, vermelho, bege, Anton) é a mesma. */
+.gnav .fab{display:none}
+@media(max-width:999px){
+  [data-plat=android],[data-plat=ios]{--gnav-h:64px}
+  [data-plat=android] .quick,[data-plat=ios] .quick{display:flex;overflow-x:auto;gap:8px;margin:12px -14px 4px;padding:3px 14px 9px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .quick::-webkit-scrollbar{display:none}
+  [data-plat=android] .qbtn,[data-plat=ios] .qbtn{flex:none;min-height:0;flex-direction:row;gap:7px;padding:9px 14px;font-size:.9rem;white-space:nowrap;scroll-snap-align:start}
+  [data-plat=android] .qbtn svg.i,[data-plat=ios] .qbtn svg.i{width:20px;height:20px}
+  [data-plat=android] .hhead .cover,[data-plat=ios] .hhead .cover{width:96px}
+  @keyframes sbSobe{from{transform:translateY(48px);opacity:.3}to{transform:none;opacity:1}}
+  [data-plat=android] .modal,[data-plat=ios] .modal{animation:sbSobe .22s cubic-bezier(.2,.8,.2,1)}
+}
+@media(max-width:639px){
+  [data-plat=android] .modal::before,[data-plat=ios] .modal::before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:var(--dash);margin:-6px auto 12px}
+}
+/* Android */
+@media(max-width:999px){
+  [data-plat=android]{--gnav-h:74px}
+  [data-plat=android] .bar{margin:0 -14px 6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;min-height:62px;background:#000;color:#F3EDE4;border-bottom:3px solid var(--blood);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+  [data-plat=android] .bar h2{color:#F3EDE4}
+  [data-plat=android] .bar .icon-btn{background:transparent;color:#F3EDE4;border:0;border-radius:22px;height:44px;min-width:44px;padding:0 12px}
+  [data-plat=android] .bar .icon-btn:active{background:rgba(255,255,255,.16)}
+  [data-plat=android] .gnav{background:#000;border-top:3px solid var(--blood)}
+  [data-plat=android] .gnav button{color:#CFC6BB;padding:10px 0 9px;gap:4px;font-size:.72rem;font-weight:600}
+  [data-plat=android] .gnav button svg.i{width:60px;height:32px;padding:4px 18px;border-radius:16px;transition:background .2s}
+  [data-plat=android] .gnav button.on{color:#fff;box-shadow:none;font-weight:700}
+  [data-plat=android] .gnav button.on svg.i{background:var(--blood);color:#fff}
+  [data-plat=android] .tabs{background:#111;border-top:1px solid #333}
+  [data-plat=android] .tabs button{color:#F3EDE4}
+  [data-plat=android] .gnav .fab{display:grid;flex:none;padding:0;gap:0;place-items:center;position:fixed;right:16px;bottom:calc(var(--gnav-h) + 16px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:18px;background:var(--blood);color:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;z-index:12}
+  [data-plat=android] .gnav .fab svg.i{width:30px;height:30px;padding:0;background:none;stroke-width:2.8}
+  [data-plat=android] .gnav .fab:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+  [data-plat=android] .quick .qbtn.red{display:none}
+  [data-plat=android] .qbtn{border-radius:8px;box-shadow:2px 2px 0 var(--shadow)}
+  [data-plat=android] .app{padding-bottom:calc(var(--gnav-h) + 96px + env(safe-area-inset-bottom))}
+  [data-plat=android] .btn:active,[data-plat=android] .qbtn:active{filter:brightness(.86)}
+  [data-plat=android] .modal{border-radius:22px 22px 0 0}
+  [data-plat=android] .toast{left:12px;right:12px;transform:none;max-width:none;border-radius:6px;text-align:left}
+}
+/* iOS */
+[data-plat=ios] button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+[data-plat=ios] input.t,[data-plat=ios] select.t,[data-plat=ios] textarea.t,[data-plat=ios] .filters select.t{font-size:16px}
+@media(max-width:999px){
+  [data-plat=ios]{--gnav-h:58px}
+  [data-plat=ios] .bar{margin:0 -14px 6px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;min-height:52px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:.5px solid rgba(0,0,0,.28)}
+  [data-plat=ios][data-tema=escuro] .bar{background:rgba(21,19,18,.8);border-bottom-color:rgba(255,255,255,.2)}
+  [data-plat=ios] .bar h2{font-size:1.3rem!important}
+  [data-plat=ios] .bar .icon-btn{background:transparent;border:0;color:var(--blood);font-weight:600;font-size:1.02rem;height:40px;min-width:40px;padding:0 6px}
+  [data-plat=ios] .bar .icon-btn:active{opacity:.45}
+  [data-plat=ios] .gnav{background:rgba(250,248,245,.84);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(0,0,0,.3)}
+  [data-plat=ios][data-tema=escuro] .gnav{background:rgba(28,25,23,.86);border-top-color:rgba(255,255,255,.2)}
+  [data-plat=ios] .gnav button{color:#8E8A86;font-weight:600;font-size:.66rem;padding:7px 0 5px;gap:3px}
+  [data-plat=ios] .gnav button svg.i{width:27px;height:27px;stroke-width:2}
+  [data-plat=ios] .gnav button.on{color:var(--blood);box-shadow:none}
+  [data-plat=ios] .gnav button.on svg.i{stroke-width:2.6}
+  [data-plat=ios] .tabs{background:rgba(250,248,245,.84);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid rgba(0,0,0,.25)}
+  [data-plat=ios][data-tema=escuro] .tabs{background:rgba(28,25,23,.86);border-top-color:rgba(255,255,255,.18)}
+  [data-plat=ios] .tabs button{color:#8E8A86;opacity:1}
+  [data-plat=ios] .tabs button.on{color:var(--blood)}
+  [data-plat=ios] .plate{border-radius:14px}
+  [data-plat=ios] .btn,[data-plat=ios] .icon-btn,[data-plat=ios] input.t,[data-plat=ios] select.t,[data-plat=ios] textarea.t{border-radius:11px}
+  [data-plat=ios] .qbtn{border-radius:20px;border-width:2px;box-shadow:none;background:var(--soft)}
+  [data-plat=ios] .qbtn.red{background:var(--blood);color:#fff;border-color:var(--blood)}
+  [data-plat=ios] .btn:active,[data-plat=ios] .qbtn:active{opacity:.6;transform:none}
+  [data-plat=ios] .modal-bg{background:rgba(0,0,0,.4)}
+  [data-plat=ios] .modal{border:0;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+  [data-plat=ios] .toast{top:calc(10px + env(safe-area-inset-top));bottom:auto;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+}
 :root[data-tema=escuro]{color-scheme:dark;
   --paper:#151312; --card:#201d1b; --ink:#EFE8DF; --ink2:#B3AAA0; --line:#EFE8DF; --soft:#2C2826; --on-ink:#151312;
   --dash:#4A4440; --warnbg:#3A1714; --nowbg:#3B2A12; --dot:rgba(255,255,255,.05); --shadow:#000;
@@ -403,6 +473,12 @@ function aplicarTema(){ var d=temaEscuro(); document.documentElement.setAttribut
 function setTema(t){ CFG.tema=t; saveCfg(); aplicarTema(); render(); }
 function trocarTema(){ setTema(temaEscuro()?'claro':'escuro'); sfx('aviso'); }
 aplicarTema();
+/* plataforma: android (APK ou navegador Android), ios (iPhone/iPad) ou desktop (EXE e PC). ?plat=... força um visual para testes */
+(function(){ var u=navigator.userAgent||'', p='desktop';
+  if(window.AndroidBridge||/Android/i.test(u)) p='android';
+  else if(/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)) p='ios';
+  try{ var q=new URLSearchParams(location.search).get('plat'); if(/^(android|ios|desktop)$/.test(q||'')) p=q; }catch(e){}
+  document.documentElement.setAttribute('data-plat',p); })();
 try{ TEMA_MQ.addEventListener('change',function(){ if(temaPref()==='auto'){ aplicarTema(); try{ render(); }catch(e){} } }); }catch(e){}
 </script>
 </head>
@@ -1698,7 +1774,7 @@ const SCREENS={}; const WIDE=['list','mestre','bestiario','compendio','encontro'
 const NAV=[['herois','Heróis','user'],['mesas','Mesas','swords'],['compendio','Compêndio','book'],['dados','Dados','d6'],['mestre','Mestre','crown'],['config','Ajustes','gear']];
 function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)) return 'mesas'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro'].includes(s)) return 'mestre'; return ''; }
 function renderNav(){ const g=$('#gnav'); if(!g) return; const on=navSec();
-  g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>`; }
+  g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>${view.screen==='list'?`<button class="fab" onclick="newChar()" aria-label="Novo personagem">${ic('plus')}</button>`:view.screen==='mestre'?`<button class="fab" onclick="abrirGerador()" aria-label="Gerar ficha">${ic('plus')}</button>`:''}`; }
 function nav(k){ closeModal(); if(k==='config'){ ajustesBox(); return; }
   if(k==='herois'){ view={screen:'list'}; } else if(k==='mesas'){ if(!NET.user){ view={screen:'mesas'}; render(); scrollTo(0,0); return; } view={screen:'mesas'}; }
   else view={screen:k}; render(); scrollTo(0,0); }
