@@ -231,6 +231,27 @@ textarea.t{min-height:110px;resize:vertical}
 .cena-img img{display:block;width:100%;max-height:420px;object-fit:contain}
 .bib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px;max-height:52vh;overflow:auto}
 .bib-it{position:relative}
+.mwrap{overflow:auto;width:100%;max-width:100%;contain:inline-size;box-sizing:border-box;max-height:calc(100vh - 190px);margin-top:8px;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--shadow);background:var(--soft);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mboard{position:relative;user-select:none;-webkit-user-select:none;background-repeat:repeat,repeat,no-repeat}
+.tok{position:absolute;padding:3px;margin:0;border:0;background:transparent;z-index:2;touch-action:none;cursor:pointer;transition:left .3s ease,top .3s ease,width .2s,height .2s;-webkit-tap-highlight-color:transparent}
+.tok.pode{cursor:grab}.tok.drag{z-index:9;transition:none;cursor:grabbing}.tok.drag>img,.tok.drag>.ini{transform:scale(1.08)}
+.tok>img,.tok>.ini{width:100%;height:100%;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border:3px solid var(--c);object-fit:cover;object-position:50% 18%;background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.55);font-family:var(--display);color:var(--ink);pointer-events:none}
+.tok .nm{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/1.25 system-ui,sans-serif;padding:1px 5px;background:rgba(0,0,0,.78);color:#fff;border-radius:3px;white-space:nowrap;max-width:160%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tok .hp{position:absolute;left:14%;right:14%;top:-2px;height:6px;background:#3a0b0b;border:1px solid #000;border-radius:3px;overflow:hidden;pointer-events:none}
+.tok .hp b{display:block;height:100%;background:#e0383e}
+.tok.vez>img,.tok.vez>.ini{box-shadow:0 0 0 3px #ffd34d,0 0 16px 5px rgba(255,211,77,.9)}
+.tok.sel>img,.tok.sel>.ini{outline:3px dashed #ffd34d;outline-offset:2px}
+.tok.oculto{opacity:.45}.tok.caido>img,.tok.caido>.ini{filter:grayscale(1) brightness(.55)}
+.tok:focus-visible{outline:3px solid #ffd34d;outline-offset:1px;border-radius:50%}
+.mghost{position:absolute;display:none;border:3px dashed #ffd34d;background:rgba(255,211,77,.2);pointer-events:none;z-index:1;box-sizing:border-box}
+.mdist{position:absolute;display:none;padding:2px 7px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;white-space:nowrap}
+.mvez{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mcor{width:28px;height:28px;padding:0;border:2px solid var(--ink);border-radius:50%;cursor:pointer}.mcor.on{outline:3px solid var(--ink);outline-offset:2px}
+.mpic{width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);flex:none;display:grid;place-items:center;background:var(--soft)}
+.mpic img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:62vh;overflow:auto}
+.map-it{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--ink);background:var(--card)}.map-it:focus-visible{outline:3px solid var(--blood)}
+.map-it img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.map-it span{display:block;padding:4px 6px;font-weight:700;font-size:.85rem}
 .bib-gen{position:absolute;top:4px;left:4px;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--card);font-style:normal;font-weight:800;font-size:17px;line-height:1;pointer-events:none}
 .bib-gen.f{color:#b0306a}.bib-gen.m{color:#2a5db0}
 .bib-it>button:first-child{all:unset;cursor:pointer;display:block;width:100%;border:2px solid var(--ink);background:#000;box-sizing:border-box}
@@ -1065,7 +1086,7 @@ function combatScreen(){
       :`<button class="btn ghost sm" style="margin-top:8px" onclick="cbOpen='${p.id}';render()" aria-expanded="false">Ações</button>`}
     </div></div>`; }).join('');
   const bar=started&&cur?`<div class="nowbar"><div class="in"><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">${ic('up')}</button><div class="who"><small>Rodada ${cb.rodada} · vez de</small><b>${esc(pstat(cur).nome)}</b></div><button class="btn red" onclick="nextTurn()">Próximo turno</button></div></div>`:'';
-  return `<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">${view.fromMesa?'‹ Mesa':'‹ Fichas'}</button><div class="grow"></div><button class="icon-btn" onclick="openManual()" aria-label="Manual">${ic('book')}</button>${cb.parts.length?`<button class="icon-btn" onclick="endCombat()">Encerrar</button>`:''}</div>
+  return `<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">${view.fromMesa?'‹ Mesa':'‹ Fichas'}</button><div class="grow"></div><button class="icon-btn" onclick="openMapa(CB().mesa||null,'combat')" aria-label="Mapa de batalha">${ic('map')} Mapa</button><button class="icon-btn" onclick="openManual()" aria-label="Manual">${ic('book')}</button>${cb.parts.length?`<button class="icon-btn" onclick="endCombat()">Encerrar</button>`:''}</div>
   <h1 class="step-title">${ic('swords')}Combate</h1><div class="rule"></div>
   ${cb.mesa?`<div class="warnbox" style="border-color:var(--ink);background:var(--soft)"><b>${ic('swords')} Mesa ${esc(cb.mesaNome||cb.mesa)}:</b> os jogadores veem a ordem, a rodada e de quem é a vez. Dano, mana e condições dos heróis da mesa vão direto para a ficha deles. <button class="btn ghost sm" style="margin-top:6px" onclick="unlinkCombat()">Desligar da mesa</button></div>`:''}
   ${started?`<div class="cb-round"><span class="rd">Rodada ${cb.rodada}</span><span class="muted small">Toque em Ações para dano, mana e condições.</span></div>`
@@ -1409,7 +1430,7 @@ function mesaScreen(){
   <h1 style="font-size:2.3rem;margin-top:8px">${esc(m.nome)}</h1><div class="rule"></div>
   <p class="muted">Mestre: ${esc(m.mestreNome||'?')}${mestre?' (você)':''}</p>
   <div class="plate"><div class="row between"><div><div class="small muted">Código da mesa</div><div style="font-family:Anton,sans-serif;font-size:2.2rem;letter-spacing:.12em">${esc(id)}</div></div><button class="btn" onclick="shareMesa()">Compartilhar</button></div><p class="small muted" style="margin:6px 0 0">Os jogadores tocam em Mesas → Entrar com código, ou abrem o link que você mandar.</p></div>
-  ${cenaPlate(m,mestre)}${mestre?iniMesaPlate(m):combatePlate(m,false)}
+  ${cenaPlate(m,mestre)}${mestre?iniMesaPlate(m):combatePlate(m,false)}${mapaPlate(m,mestre)}
   <div class="plate"><h2>${ic('shield')} Personagens na mesa</h2>${fs.length?fs.map(f=>{ const c=f.c; let d; try{ d=derived(c); }catch(e){ d={pvMax:'?',pmMax:'?',def:'?'}; } const own=f.uid===me; return `<div class="entry"><div class="head"><button style="all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;align-items:center" onclick="viewFicha('${esc(f.id)}')"><span class="mesa-pic">${portraitHTML(c)}</span><span style="min-width:0"><span class="name" style="display:block">${esc(c.nome||'Sem nome')} <span class="muted small">Nv ${c.nivel}</span></span><span class="small muted" style="display:block">${esc(f.jogador||'')}${own?' (você)':''} · ${ic('heart')}${c.pv}/${d.pvMax} · ${ic('mana')}${c.pm}/${d.pmMax} · ${ic('shield')}${d.def} · ${c.xp||0} PE${(c.cond||[]).length?' · '+esc(c.cond.join(', ')):''}</span></span></button>${mestre&&!own?`<button class="btn sm" onclick="ajustarFicha('${esc(f.id)}')" aria-label="Ajustar ${esc(c.nome||'ficha')}">Ajustar</button>`:''}${own||mestre?`<button class="btn ghost sm" onclick="removeFicha('${esc(f.id)}')" aria-label="Tirar ${esc(c.nome||'ficha')} da mesa">✕</button>`:''}</div></div>`; }).join(''):'<p class="muted">Nenhum personagem ainda.</p>'}
   ${mine.length?`<button class="btn red full" style="margin-top:10px" onclick="bringChar()">${ic('plus')} Levar um personagem meu</button>`:`<p class="small muted">${store.chars.some(c=>c.criado)?'Todos os seus personagens já estão nesta mesa.':'Crie um personagem para levar à mesa.'}</p>`}</div>
   ${mestre?`<div class="plate"><h2>${ic('star')} Ferramentas do mestre</h2><div class="row wrap"><button class="btn" onclick="lootAsk()">${ic('gift')} Dar loot</button><button class="btn" onclick="xpAsk()">${ic('up')} PE para todos</button><button class="btn" onclick="openBiblioteca()">${ic('image')} Mostrar imagem</button><button class="btn" onclick="mesaRoll()">${ic('d6')} Rolar dados</button></div></div>`:''}
@@ -1762,7 +1783,7 @@ function iniMesaPlate(m){ const cb=CB(), aqui=cb.mesa===m.id, parts=aqui?cb.part
 function unlinkCombat(){ const cb=CB(), m=cb.mesa; confirmBox('Desligar da mesa','Os jogadores deixam de ver este combate. Os heróis da mesa saem da lista.','Desligar',()=>{ cb.parts=cb.parts.filter(p=>!p.mesaCid); if(cb.turno>=cb.parts.length) cb.turno=0; if(!cb.parts.length) cb.rodada=0; delete cb.mesa; delete cb.mesaNome; save(); render(); netCall('combateLimpar',m).catch(()=>{}); }); }
 /* o módulo da nuvem publica isto no documento da mesa (só o mestre) */
 function combatePublico(){ const cb=store.combate; if(!cb||!cb.mesa) return null; const mm=NET.mesas.find(x=>x.id===cb.mesa); if(!mm||mm.papel!=='mestre') return null;
-  return {mesa:cb.mesa,data:{rodada:cb.rodada||0,turno:cb.turno||0,ordem:cb.parts.map(p=>{ const st=pstat(p); return {nome:st.nome||'?',ini:p.ini??null,tipo:p.mesaCid||p.charId?'pc':p.quick?'rapido':'npc',cid:p.mesaCid||p.charId||null,pv:st.pv??0,pvMax:st.pvMax||0,cond:st.cond||[]}; })}}; }
+  return {mesa:cb.mesa,data:{rodada:cb.rodada||0,turno:cb.turno||0,ordem:cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,nome:st.nome||'?',ini:p.ini??null,tipo:p.mesaCid||p.charId?'pc':p.quick?'rapido':'npc',cid:p.mesaCid||p.charId||null,pv:st.pv??0,pvMax:st.pvMax||0,cond:st.cond||[]}; })}}; }
 function combatePlate(m,mestre){ const cb=m.combate, on=cb&&cb.ordem&&cb.ordem.length;
   if(!on) return mestre?`<div class="plate"><h2>${ic('swords')} Combate</h2><p class="small muted" style="margin:0 0 8px">Abra o combate da mesa: os jogadores veem a ordem e de quem é a vez, e o dano que você marcar vai para a ficha deles.</p><button class="btn red full" onclick="openMesaCombat()">${ic('swords')} Abrir combate desta mesa</button></div>`:'';
   const meus=new Set(store.chars.map(c=>c.id));
@@ -1774,6 +1795,168 @@ function mesaCombatBanner(){ const m=NET.mesaInfo; if(!view.fromMesa||!m||m.id!=
 let vezKey='';
 function checkMinhaVez(m){ const cb=m&&m.combate; if(!cb||!cb.rodada||!cb.ordem||!cb.ordem[cb.turno]){ return; } const p=cb.ordem[cb.turno], key=m.id+':'+cb.rodada+':'+cb.turno; if(key===vezKey) return; vezKey=key;
   if(m.mestre===(NET.user&&NET.user.uid)) return; if(p.cid&&store.chars.some(c=>c.id===p.cid)){ sfx('vez'); fala('vez',.6); toast(`Sua vez: ${p.nome}!`); } }
+
+/* =====================================================================
+   Mapa de batalha: grid com tokens. Funciona sozinho (fica no aparelho)
+   ou dentro da mesa (mestre e jogadores veem os movimentos na hora).
+   ===================================================================== */
+const MAPA_TEX={papel:['Papel','#efe6d2',0],grama:['Grama','#7d9b54',0],pedra:['Pedra','#8d8a84',0],madeira:['Madeira','#9b7048',0],areia:['Areia','#d9c08a',0],escuro:['Masmorra escura','#34302b',1]};
+const MAPA_CORES=['#2a5db0','#c0262d','#2e8b4e','#d08a12','#7b3fb0','#1a1a1a','#e8e8e8'];
+const MAPA_PAD={cols:24,rows:16,m:1.5,fundo:'',tex:'papel'};
+let MAPA={sel:null,drag:null,pend:false,zoom:1,av:{nome:'',cor:'#c0262d'}};
+let MAPA_LOCAL={cfg:{...MAPA_PAD},tokens:{}};
+try{ const x=JSON.parse(localStorage.getItem('steelblood.mapa')||'null'); if(x&&x.cfg) MAPA_LOCAL={cfg:{...MAPA_PAD,...x.cfg},tokens:x.tokens||{}}; }catch(e){}
+function mapaGuardarLocal(){ try{ localStorage.setItem('steelblood.mapa',JSON.stringify(MAPA_LOCAL)); }catch(e){ toast('O aparelho está sem espaço: a imagem do mapa é grande demais'); } }
+let MAPAS_PRONTOS=null;
+function mapasCarregar(){ if(MAPAS_PRONTOS) return Promise.resolve(MAPAS_PRONTOS); return fetch('biblioteca/mapas.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>(MAPAS_PRONTOS=Array.isArray(j)?j:[])); }
+
+function openMapa(mid,back){ view={screen:'mapa',mesa:mid||null,back:back||'mestre'}; MAPA.sel=null; MAPA.drag=null; render(); scrollTo(0,0);
+  if(mid&&!(NET.mesaInfo&&NET.mesaInfo.id===mid)) netCall('verMesa',mid).catch(()=>{}); }
+function mapaVoltar(){ const b=view.back; if(view.mesa){ openMesa(view.mesa); return; } if(b==='combat'){ openCombat(); return; } nav(b==='list'?'herois':'mestre'); }
+function mapaEhMestre(){ const mid=view.mesa; if(!mid) return true; const m=NET.mesaInfo; return !!(m&&m.id===mid&&NET.user&&m.mestre===NET.user.uid); }
+function mapaCfg(){ return view.mesa?{...MAPA_PAD,...(NET.mapa||{})}:{...MAPA_PAD,...MAPA_LOCAL.cfg}; }
+function mapaTokens(){ return view.mesa?(NET.tokens||{}):MAPA_LOCAL.tokens; }
+function mapaPodeMover(t){ if(!t) return false; if(!view.mesa||mapaEhMestre()) return true; return !!(NET.user&&t.uid===NET.user.uid); }
+const mapaCurta=s=>s&&String(s).length<60000?s:null;
+const mapaCor=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#2a5db0';
+function mapaSalvarCfg(p){ const mid=view.mesa;
+  if(mid){ if(!mapaEhMestre()) return; NET.mapa={...mapaCfg(),...p}; netCall('mapaCfg',mid,NET.mapa).catch(e=>{ if(e) toast('Não deu para salvar o mapa. Confira a internet.'); }); }
+  else { MAPA_LOCAL.cfg={...MAPA_LOCAL.cfg,...p}; mapaGuardarLocal(); }
+  mapaRedesenhar(true); }
+function mapaSalvarToken(id,d){ const mid=view.mesa;
+  if(mid){ const o={...(NET.tokens||{})}; if(d) o[id]=d; else delete o[id]; NET.tokens=o; netCall('token',mid,id,d).catch(e=>{ if(e) toast('Não deu para mexer no token. Confira a internet.'); }); }
+  else { if(d) MAPA_LOCAL.tokens[id]=d; else delete MAPA_LOCAL.tokens[id]; mapaGuardarLocal(); } }
+function mapaMover(id,x,y){ const t=mapaTokens()[id]; if(!t||(t.x===x&&t.y===y)) return; const mid=view.mesa;
+  if(mid){ NET.tokens={...NET.tokens,[id]:{...t,x,y}}; netCall('tokenMover',mid,id,x,y).catch(e=>{ if(e) toast('Não deu para mover. Confira a internet.'); }); }
+  else { MAPA_LOCAL.tokens[id]={...t,x,y}; mapaGuardarLocal(); }
+  sfx('clique'); }
+function mapaImg(t){ if(t.img) return t.img;
+  if(t.cid){ const f=(NET.fichas||[]).find(f=>f.id===t.cid); if(f&&f.c&&f.c.retrato) return f.c.retrato; const c=store.chars.find(c=>c.id===t.cid); if(c&&c.retrato) return c.retrato; }
+  if(t.npcId){ const n=npcById(t.npcId); if(n&&n.c&&n.c.retrato) return n.c.retrato; }
+  return ''; }
+const mapaIni=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
+/* ordem de combate: na mesa vem do documento da mesa; sozinho, do combate do aparelho */
+function mapaOrdem(){ if(view.mesa){ const cb=NET.mesaInfo&&NET.mesaInfo.combate; if(!cb||!cb.ordem) return {l:[],vez:null,rodada:0}; return {l:cb.ordem,vez:cb.rodada?cb.ordem[cb.turno]:null,rodada:cb.rodada||0}; }
+  const cb=CB(); const l=cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,cid:p.charId||p.mesaCid||null,nome:st.nome,pv:st.pv,pvMax:st.pvMax}; }); return {l,vez:cb.rodada?l[cb.turno]:null,rodada:cb.rodada||0}; }
+const mapaCasa=(t,o)=>!!(o&&((t.pid&&o.id===t.pid)||(t.cid&&o.cid===t.cid)));
+function mapaCelula(){ const C=mapaCfg(), app=$('#app'); const w=Math.min(app&&app.clientWidth?app.clientWidth-56:innerWidth-40,1400); return Math.round(Math.max(26,Math.min(72,w/C.cols))*MAPA.zoom); }
+function mapaZoom(d){ MAPA.zoom=clamp(Math.round((MAPA.zoom+d*.25)*100)/100,.5,2.5); mapaRedesenhar(true); }
+
+function mapaTokHTML(id,t,cell,ord){ const sz=(t.tam||1)*cell, img=mapaImg(t), o=ord.l.find(x=>mapaCasa(t,x)), vez=mapaCasa(t,ord.vez), pct=o&&o.pvMax?Math.max(0,Math.min(100,o.pv/o.pvMax*100)):null, caido=!!(o&&o.pvMax&&o.pv<=0), pode=mapaPodeMover(t);
+  return `<button class="tok${vez?' vez':''}${MAPA.sel===id?' sel':''}${t.oculto?' oculto':''}${caido?' caido':''}${pode?' pode':''}" data-id="${esc(id)}" style="left:${t.x*cell}px;top:${t.y*cell}px;width:${sz}px;height:${sz}px;--c:${mapaCor(t.cor)}" onpointerdown="mapaDown(event,'${esc(id)}')" onpointermove="mapaMove(event)" onpointerup="mapaUp(event)" onpointercancel="mapaUp(event,1)" onkeydown="mapaTecla(event,'${esc(id)}')" aria-label="${esc(t.nome||'Token')}${o&&o.pvMax?`, vida ${o.pv} de ${o.pvMax}`:''}${vez?', é a vez':''}${pode?'. Arraste ou use as setas para mover':''}">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span class="ini" style="font-size:${Math.max(11,sz*.32)}px">${esc(mapaIni(t.nome))}</span>`}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}<span class="nm">${esc(String(t.nome||'').split(' ')[0])}</span></button>`; }
+function mapaBoardStyle(C,cell){ const W=C.cols*cell, H=C.rows*cell, tx=MAPA_TEX[C.tex]||MAPA_TEX.papel, ln=tx[2]&&!C.fundo?'rgba(255,255,255,.16)':'rgba(0,0,0,.3)';
+  const fundo=/^[\w\/.:;,+=%-]+$/.test(C.fundo||'')?C.fundo:'';
+  return `width:${W}px;height:${H}px;background-color:${tx[1]};background-image:linear-gradient(to right,${ln} 1px,transparent 1px),linear-gradient(to bottom,${ln} 1px,transparent 1px)${fundo?`,url(${fundo})`:''};background-size:${cell}px ${cell}px,${cell}px ${cell}px${fundo?`,${W}px ${H}px`:''}`; }
+function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(); return Object.entries(T).filter(([,t])=>t&&(mestre||!t.oculto)); }
+function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(); MAPA.cell=cell;
+  return `<div class="mboard" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)">${mapaVisiveis().map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div></div>`; }
+function mapaVezHTML(){ const o=mapaOrdem(); if(!o.vez) return ''; const pode=!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa);
+  return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>`; }
+function mapaPainelHTML(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; const mestre=mapaEhMestre();
+  if(!t) return `<p class="small muted" style="margin:8px 2px">${Object.keys(mapaTokens()).length?(mestre?'Arraste os tokens para mover. Toque num token para ver opções; com ele selecionado, toque numa casa vazia para levá-lo até lá.':'Arraste o seu personagem para mover. Toque nos outros para ver quem são.'):(mestre?'O mapa está vazio. Coloque personagens e criaturas logo abaixo.':'O mestre ainda não colocou ninguém no mapa.')}</p>`;
+  const o=mapaOrdem().l.find(x=>mapaCasa(t,x)), img=mapaImg(t), part=t.pid&&CB().parts.find(p=>p.id===t.pid), acoes=part&&(!view.mesa||(mestre&&CB().mesa===view.mesa));
+  return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}</div></div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>
+  ${mestre?`<div class="row wrap" style="margin-top:10px;gap:10px;align-items:center"><div class="seg" role="group" aria-label="Tamanho">${[1,2,3].map(n=>`<button class="${(t.tam||1)===n?'on':''}" onclick="mapaTok('tam',${n})">${n}×${n}</button>`).join('')}</div><div class="row" style="gap:6px" role="group" aria-label="Cor da borda">${MAPA_CORES.map(c=>`<button class="mcor ${t.cor===c?'on':''}" style="background:${c}" onclick="mapaTok('cor','${c}')" aria-label="Borda ${c}"></button>`).join('')}</div></div>
+  <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>`
+  :`<p class="small muted" style="margin:8px 0 0">${mapaPodeMover(t)?'É o seu personagem: arraste para mover.':'Só o mestre move este token.'}</p>`}</div>`; }
+function mapaFerramentasHTML(){ const C=mapaCfg();
+  return `<div class="plate"><h2>${ic('plus')} Colocar no mapa</h2><div class="row wrap"><button class="btn sm" onclick="mapaAddHerois()">${ic('shield')} ${view.mesa?'Heróis da mesa':'Meus personagens'}</button><button class="btn sm" onclick="mapaAddCombate()">${ic('swords')} Quem está no combate</button><button class="btn sm" onclick="mapaAddBest()">${ic('folder')} Do bestiário</button><button class="btn sm" onclick="mapaAvulso()">${ic('plus')} Token avulso</button></div>
+  <p class="small muted" style="margin:8px 0 0">O token usa a imagem do personagem. Heróis entram pela esquerda e inimigos pela direita.</p></div>
+  <div class="plate"><h2>${ic('map')} Cenário</h2><div class="row wrap"><button class="btn red" onclick="mapaEscolherFundo()">${ic('image')} Escolher mapa pronto</button><button class="btn ghost" onclick="mapaEnviarFundo()">${ic('camera')} Usar imagem minha</button>${C.fundo?`<button class="btn ghost" onclick="mapaSalvarCfg({fundo:''})">Tirar imagem</button>`:''}</div>
+  <label class="f">Chão sem imagem</label><div class="chips">${Object.entries(MAPA_TEX).map(([k,[l]])=>`<button class="chip ${C.tex===k?'on':''}" onclick="mapaSalvarCfg({tex:'${k}'})">${l}</button>`).join('')}</div>
+  <div class="f3"><div><label class="f" for="mcols">Colunas</label><input class="t" id="mcols" type="number" inputmode="numeric" min="5" max="60" value="${C.cols}" onchange="mapaSalvarCfg({cols:clamp(Math.round(+this.value)||24,5,60)})"></div><div><label class="f" for="mrows">Linhas</label><input class="t" id="mrows" type="number" inputmode="numeric" min="5" max="60" value="${C.rows}" onchange="mapaSalvarCfg({rows:clamp(Math.round(+this.value)||16,5,60)})"></div><div><label class="f" for="mmet">Metros por casa</label><input class="t" id="mmet" inputmode="decimal" value="${String(C.m).replace('.',',')}" onchange="mapaSalvarCfg({m:clamp(+String(this.value).replace(',','.')||1.5,.5,30)})"></div></div>
+  <button class="btn ghost sm" style="margin-top:10px" onclick="mapaLimpar()">Tirar todos os tokens</button></div>`; }
+function mapaJogadorHTML(){ const me=NET.user&&NET.user.uid; const meus=(NET.fichas||[]).filter(f=>f.uid===me&&!Object.values(mapaTokens()).some(t=>t.cid===f.id));
+  return meus.length?`<div class="plate"><h2>${ic('shield')} Seu personagem</h2><div class="row wrap">${meus.map(f=>`<button class="btn sm" onclick="mapaAddMeu('${esc(f.id)}')">Colocar ${esc(f.c.nome||'meu personagem')} no mapa</button>`).join('')}</div></div>`:''; }
+function mapaScreen(){ const mid=view.mesa, m=mid&&NET.mesaInfo&&NET.mesaInfo.id===mid?NET.mesaInfo:null, mestre=mapaEhMestre();
+  const bar=`<div class="bar"><button class="icon-btn" onclick="mapaVoltar()">‹ ${mid?'Mesa':view.back==='combat'?'Combate':view.back==='list'?'Heróis':'Mestre'}</button><h2 style="font-size:1.4rem;margin:0 0 0 6px;display:flex;gap:6px;align-items:center">${ic('map')} Mapa${mid&&m?' · '+esc(m.nome):''}</h2><div class="grow"></div><button class="icon-btn" onclick="mapaZoom(-1)" aria-label="Diminuir o mapa">−</button><button class="icon-btn" onclick="mapaZoom(1)" aria-label="Aumentar o mapa">+</button></div>`;
+  if(mid&&!m) return `${bar}<div class="plate"><p class="muted" style="margin:0">${NET.mesaErro?esc(NET.mesaErro):'Carregando a mesa…'}</p></div>`;
+  const erro=mid&&NET.mapaErro?`<div class="warnbox">${NET.mapaErro==='permission-denied'?'O servidor ainda não aceita o mapa compartilhado. O dono do app precisa publicar as regras novas do Firebase (arquivo firestore.rules).':'Não deu para sincronizar o mapa. Confira a internet.'}</div>`:'';
+  return `${bar}${erro}<div id="mvez">${mapaVezHTML()}</div><div class="mwrap" id="mwrap">${mapaBoardHTML()}</div><div id="mpanel">${mapaPainelHTML()}</div>${mestre?mapaFerramentasHTML():mapaJogadorHTML()}`; }
+/* redesenha só o que muda, sem perder a rolagem do mapa; tokens que se moveram deslizam até a casa nova */
+function mapaRedesenhar(full){ if(view.screen!=='mapa') return; if(MAPA.drag){ MAPA.pend=full?2:Math.max(MAPA.pend||0,1); return; }
+  const w=$('#mwrap'), sl=w?w.scrollLeft:0, st=w?w.scrollTop:0;
+  if(full||!w){ const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!full) return; render(); const w2=$('#mwrap'); if(w2){ w2.scrollLeft=sl; w2.scrollTop=st; } return; }
+  const b=$('#mboard'), tmp=document.createElement('div'); tmp.innerHTML=mapaBoardHTML(); const nb=tmp.firstElementChild;
+  b.setAttribute('style',nb.getAttribute('style')); const vivos=new Set();
+  [...nb.querySelectorAll('.tok')].forEach(n=>{ const id=n.dataset.id; vivos.add(id); const old=b.querySelector(`.tok[data-id="${CSS.escape(id)}"]`);
+    if(old){ old.className=n.className; old.setAttribute('style',n.getAttribute('style')); old.setAttribute('aria-label',n.getAttribute('aria-label')); if(old.innerHTML!==n.innerHTML) old.innerHTML=n.innerHTML; }
+    else b.insertBefore(n,$('#mghost')); });
+  [...b.querySelectorAll('.tok')].forEach(el=>{ if(!vivos.has(el.dataset.id)) el.remove(); });
+  $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); }
+window.mapaAtualizou=function(full){ if(view.screen==='mapa') mapaRedesenhar(full); };
+/* arrastar: o token segue o dedo/mouse e encaixa na casa ao soltar */
+function mapaDown(e,id){ const t=mapaTokens()[id]; if(!t||e.button>0) return; const el=e.currentTarget, pode=mapaPodeMover(t);
+  MAPA.drag={id,el,ox:e.clientX,oy:e.clientY,x0:t.x,y0:t.y,nx:t.x,ny:t.y,moved:false,pode,tam:t.tam||1};
+  if(pode){ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} } }
+function mapaMove(e){ const d=MAPA.drag; if(!d||!d.pode) return; const dx=e.clientX-d.ox, dy=e.clientY-d.oy; if(!d.moved&&Math.abs(dx)+Math.abs(dy)<6) return;
+  if(!d.moved){ d.moved=true; d.el.classList.add('drag'); }
+  const C=mapaCfg(), cell=MAPA.cell; d.el.style.transform=`translate(${dx}px,${dy}px)`;
+  d.nx=clamp(Math.round(d.x0+dx/cell),0,C.cols-d.tam); d.ny=clamp(Math.round(d.y0+dy/cell),0,C.rows-d.tam);
+  const g=$('#mghost'), lb=$('#mdist'); if(g){ g.style.cssText=`display:block;left:${d.nx*cell}px;top:${d.ny*cell}px;width:${d.tam*cell}px;height:${d.tam*cell}px`; }
+  const n=Math.max(Math.abs(d.nx-d.x0),Math.abs(d.ny-d.y0)); if(lb){ lb.textContent=`${n} ${n===1?'casa':'casas'} · ${(n*C.m).toLocaleString('pt-BR')} m`; lb.style.cssText=`display:block;left:${d.nx*cell}px;top:${Math.max(0,d.ny*cell-22)}px`; } }
+function mapaUp(e,cancel){ const d=MAPA.drag; if(!d) return; MAPA.drag=null; d.el.classList.remove('drag'); d.el.style.transform=''; const g=$('#mghost'), lb=$('#mdist'); if(g) g.style.display='none'; if(lb) lb.style.display='none';
+  if(!cancel&&d.moved&&d.pode){ MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); }
+  else if(!cancel&&!d.moved){ MAPA.sel=MAPA.sel===d.id?null:d.id; }
+  const p=MAPA.pend; MAPA.pend=0; mapaRedesenhar(p===2); }
+function mapaClique(e){ if(e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return;
+  const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell, tam=t.tam||1;
+  const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam); mapaMover(id,x,y); mapaRedesenhar(); }
+function mapaTecla(e,id){ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; const t=mapaTokens()[id]; if(!t) return;
+  if(k&&mapaPodeMover(t)){ e.preventDefault(); const C=mapaCfg(), tam=t.tam||1; MAPA.sel=id; mapaMover(id,clamp(t.x+k[0],0,C.cols-tam),clamp(t.y+k[1],0,C.rows-tam)); mapaRedesenhar(); setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus(); },0); }
+  else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); MAPA.sel=MAPA.sel===id?null:id; mapaRedesenhar(); }
+  else if((e.key==='Delete'||e.key==='Backspace')&&mapaEhMestre()){ e.preventDefault(); MAPA.sel=id; mapaTokDel(); } }
+/* colocar tokens */
+function mapaLivre(lado,tam){ const C=mapaCfg(), T=Object.values(mapaTokens()); tam=tam||1;
+  const oc=(x,y)=>T.some(t=>x<t.x+(t.tam||1)&&x+tam>t.x&&y<t.y+(t.tam||1)&&y+tam>t.y);
+  for(let i=0;i<=C.cols-tam;i++){ const x=lado==='dir'?C.cols-tam-i:i; for(let y=0;y<=C.rows-tam;y++) if(!oc(x,y)) return {x,y}; } return {x:0,y:0}; }
+function mapaAdd(d,lado){ const p=mapaLivre(lado,d.tam); const id=uid(); mapaSalvarToken(id,{tam:1,cor:'#2a5db0',oculto:false,...d,x:p.x,y:p.y}); return id; }
+const mapaTem=fn=>Object.values(mapaTokens()).some(fn);
+function mapaAddHerois(){
+  if(view.mesa){ const fs=(NET.fichas||[]).filter(f=>!mapaTem(t=>t.cid===f.id)); if(!fs.length){ toast((NET.fichas||[]).length?'Todos os heróis da mesa já estão no mapa':'Nenhum personagem na mesa ainda'); return; }
+    fs.forEach(f=>mapaAdd({nome:f.c.nome||'Herói',cid:f.id,uid:f.uid,cor:'#2a5db0'})); mapaRedesenhar(); toast(fs.length+(fs.length>1?' heróis entraram no mapa':' herói entrou no mapa')); return; }
+  const cs=store.chars.filter(c=>!mapaTem(t=>t.cid===c.id)); if(!cs.length){ toast(store.chars.length?'Todos os seus personagens já estão no mapa':'Você ainda não tem personagens'); return; }
+  modal(`<h2>${ic('shield')} Colocar personagens</h2><div style="display:grid;gap:8px">${cs.map(c=>`<button class="btn full" style="justify-content:flex-start;gap:10px" onclick="mapaAddChar('${c.id}')"><span class="mpic" style="width:34px;height:34px">${c.retrato?`<img src="${esc(c.retrato)}" alt="">`:`<b>${esc(mapaIni(c.nome))}</b>`}</span>${esc(c.nome||'Sem nome')} · Nv ${c.nivel}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`); }
+function mapaAddChar(cid){ const c=store.chars.find(x=>x.id===cid); if(!c) return; mapaAdd({nome:c.nome||'Herói',cid:c.id,cor:'#2a5db0'}); closeModal(); mapaRedesenhar(); toast(`${c.nome||'Personagem'} entrou no mapa`); }
+function mapaAddMeu(cid){ const f=(NET.fichas||[]).find(x=>x.id===cid); if(!f) return; mapaAdd({nome:f.c.nome||'Herói',cid:f.id,uid:f.uid,cor:'#2a5db0'}); mapaRedesenhar(); }
+function mapaAddCombate(){ const cb=CB(); if(view.mesa&&cb.mesa&&cb.mesa!==view.mesa){ toast('O combate aberto é de outra mesa'); return; }
+  const fora=cb.parts.filter(p=>!mapaTem(t=>t.pid===p.id||((p.mesaCid||p.charId)&&t.cid===(p.mesaCid||p.charId))));
+  if(!fora.length){ toast(cb.parts.length?'Todos do combate já estão no mapa':'Não há ninguém no combate. Monte a iniciativa primeiro.'); return; }
+  fora.forEach(p=>{ const st=pstat(p), heroi=!!(p.mesaCid||p.charId), n=p.npcId&&npcById(p.npcId), f=p.mesaCid&&(NET.fichas||[]).find(x=>x.id===p.mesaCid);
+    mapaAdd({nome:st.nome,pid:p.id,cid:p.mesaCid||p.charId||null,uid:f?f.uid:null,npcId:p.npcId||null,img:n?mapaCurta(n.c.retrato):null,cor:heroi?'#2a5db0':p.aliado?'#2e8b4e':'#c0262d'},heroi||p.aliado?'esq':'dir'); });
+  mapaRedesenhar(); toast(fora.length+(fora.length>1?' entraram no mapa':' entrou no mapa')); }
+function mapaAddBest(){ const l=BEST.npcs.filter(n=>n.salvo).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  if(!l.length){ toast('Seu bestiário está vazio. Gere e salve criaturas na aba Mestre.'); return; }
+  modal(`<h2>${ic('folder')} Do bestiário</h2><div style="display:grid;gap:8px;max-height:60vh;overflow:auto">${l.map(n=>`<button class="btn full" style="justify-content:flex-start;gap:10px" onclick="mapaAddNpc('${n.id}')"><span class="mpic" style="width:34px;height:34px">${n.c.retrato?`<img src="${esc(n.c.retrato)}" alt="" loading="lazy">`:`<b>${esc(mapaIni(n.nome))}</b>`}</span><span style="text-align:left">${esc(n.nome)}<br><span class="small muted">${esc(n.conceito||'')}</span></span></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`); }
+function mapaAddNpc(id){ const n=npcById(id); if(!n) return; mapaAdd({nome:n.nome,npcId:n.id,img:mapaCurta(n.c.retrato),cor:n.cat==='aliado'?'#2e8b4e':'#c0262d'},'dir'); closeModal(); mapaRedesenhar(); toast(`${n.nome} entrou no mapa`); }
+function mapaAvulso(){ const a=MAPA.av;
+  modal(`<h2>${ic('plus')} Token avulso</h2><label class="f" for="mavn">Nome</label><input class="t" id="mavn" maxlength="40" placeholder="Ex.: Guarda 2, Baú, Fogueira" value="${esc(a.nome)}" oninput="MAPA.av.nome=this.value">
+  <label class="f">Cor da borda</label><div class="row" style="gap:6px">${MAPA_CORES.map(c=>`<button class="mcor ${a.cor===c?'on':''}" style="background:${c}" onclick="MAPA.av.cor='${c}';mapaAvulso()" aria-label="Borda ${c}"></button>`).join('')}</div>
+  <div class="row wrap" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn" onclick="mapaAvulsoImg()">${ic('image')} Escolher imagem</button><button class="btn red" onclick="mapaAvulsoOk(null)">Colocar</button></div>`);
+  setTimeout(()=>{ const i=$('#mavn'); if(i) i.focus(); },50); }
+function mapaAvulsoImg(){ bibEscolher({cat:'Todas',voltar:'mapaAvulso()',pick:src=>mapaAvulsoOk(src)}); }
+function mapaAvulsoOk(img){ const a=MAPA.av; mapaAdd({nome:(a.nome||'').trim()||'Token',img:img||null,cor:a.cor},a.cor==='#c0262d'?'dir':'esq'); MAPA.av.nome=''; closeModal(); mapaRedesenhar(); }
+/* opções do token selecionado */
+function mapaTok(k,v){ const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t) return; const d={...t,[k]:v}; if(k==='tam'){ const C=mapaCfg(); d.x=clamp(d.x,0,C.cols-v); d.y=clamp(d.y,0,C.rows-v); } mapaSalvarToken(id,d); mapaRedesenhar(); }
+function mapaTokImg(){ const id=MAPA.sel; bibEscolher({cat:'Todas',voltar:null,pick:src=>{ MAPA.sel=id; mapaTok('img',src); closeModal(); }}); }
+function mapaTokNome(){ const t=MAPA.sel&&mapaTokens()[MAPA.sel]; if(!t) return;
+  modal(`<h2>${ic('edit')} Nome do token</h2><input class="t" id="mtn" maxlength="40" value="${esc(t.nome||'')}" onkeydown="if(event.key==='Enter')mapaTokNomeOk()"><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" onclick="mapaTokNomeOk()">Salvar</button></div>`); setTimeout(()=>{ const i=$('#mtn'); if(i){ i.focus(); i.select(); } },50); }
+function mapaTokNomeOk(){ const v=($('#mtn').value||'').trim(); closeModal(); if(v) mapaTok('nome',v); }
+function mapaTokDel(){ const id=MAPA.sel; if(!id) return; mapaSalvarToken(id,null); MAPA.sel=null; mapaRedesenhar(); }
+function mapaLimpar(){ confirmBox('Tirar todos os tokens','O mapa fica vazio. O cenário continua.','Tirar',()=>{ if(view.mesa){ NET.tokens={}; netCall('mapaLimpar',view.mesa).catch(()=>{}); } else { MAPA_LOCAL.tokens={}; mapaGuardarLocal(); } MAPA.sel=null; mapaRedesenhar(true); },true); }
+/* cenário */
+function mapaEscolherFundo(){ modal(`<h2>${ic('map')} Mapas prontos</h2><div id="mfl"><p class="loading">Carregando mapas…</p></div><p class="small muted" style="margin-top:8px">Mapas ilustrados feitos para o app com geração de imagens por IA.</p><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`);
+  mapasCarregar().then(l=>{ const el=$('#mfl'); if(!el) return; el.innerHTML=l.length?`<div class="map-grid">${l.map((x,i)=>`<button class="map-it" onclick="mapaFundoOk(${i})" aria-label="Usar o mapa ${esc(x.nome)}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button>`).join('')}</div>`:'<p class="muted">Os mapas não carregaram. Confira a internet e tente de novo.</p>'; }); }
+function mapaFundoOk(i){ const x=(MAPAS_PRONTOS||[])[i]; if(!x) return; closeModal(); mapaSalvarCfg({fundo:'biblioteca/'+x.arquivo,cols:x.cols||24,rows:x.rows||16}); toast(`Mapa: ${x.nome}`); }
+function mapaEnviarFundo(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const im=new Image();
+    im.onload=()=>{ const s=Math.min(1,1600/im.naturalWidth), cv=document.createElement('canvas'); cv.width=Math.round(im.naturalWidth*s); cv.height=Math.round(im.naturalHeight*s); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      let q=.8, d=cv.toDataURL('image/jpeg',q); while(d.length>800000&&q>.3){ q-=.1; d=cv.toDataURL('image/jpeg',q); } URL.revokeObjectURL(im.src);
+      const C=mapaCfg(); mapaSalvarCfg({fundo:d,rows:clamp(Math.round(C.cols*cv.height/cv.width),5,60)}); toast('Mapa trocado'); };
+    im.onerror=()=>toast('Não deu para abrir essa imagem'); im.src=URL.createObjectURL(f); };
+  inp.click(); }
+function mapaPlate(m,mestre){ const n=Object.values(NET.tokens||{}).filter(t=>mestre||!t.oculto).length, C={...MAPA_PAD,...(NET.mapa||{})};
+  return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('map')} Mapa de batalha</h2><button class="btn red sm" onclick="openMapa('${esc(m.id)}')">Abrir mapa</button></div><p class="small muted" style="margin:6px 0 0">${n?`${n} ${n===1?'token':'tokens'} no mapa${C.fundo?'':' · sem cenário'}. Tudo que alguém mover aparece na hora para todos.`:mestre?'Monte o mapa com os heróis e as criaturas. Os jogadores veem e movem os próprios personagens em tempo real.':'Quando o mestre montar o mapa, você move o seu personagem por aqui.'}</p></div>`; }
 
 /* =====================================================================
    v1.3 — navegação global, Heróis, Compêndio, Dados
@@ -1804,9 +1987,9 @@ Object.assign(ICO,{
 });
 let UI={view:'lista',ord:'recentes',nivel:'',mesa:'',q:''}; try{ Object.assign(UI,JSON.parse(localStorage.getItem('steelblood.ui')||'{}')); }catch(e){} UI.q='';
 function saveUI(){ try{ const {q,...r}=UI; localStorage.setItem('steelblood.ui',JSON.stringify(r)); }catch(e){} }
-const SCREENS={}; const WIDE=['list','mestre','bestiario','compendio','encontro','aventura'];
+const SCREENS={mapa:mapaScreen}; const WIDE=['list','mestre','bestiario','compendio','encontro','aventura','mapa'];
 const NAV=[['herois','Heróis','user'],['mesas','Mesas','swords'],['compendio','Compêndio','book'],['dados','Dados','d6'],['mestre','Mestre','crown'],['config','Ajustes','gear']];
-function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)) return 'mesas'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return 'mestre'; return ''; }
+function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)||(s==='mapa'&&view.mesa)) return 'mesas'; if(s==='mapa') return view.back==='list'?'herois':'mestre'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return 'mestre'; return ''; }
 function renderNav(){ const g=$('#gnav'); if(!g) return; const on=navSec();
   g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>${view.screen==='list'?`<button class="fab" onclick="newChar()" aria-label="Novo personagem">${ic('plus')}</button>`:view.screen==='mestre'?`<button class="fab" onclick="abrirGerador()" aria-label="Gerar ficha">${ic('plus')}</button>`:''}`; }
 function nav(k){ closeModal(); if(k==='config'){ ajustesBox(); return; }
@@ -1837,7 +2020,7 @@ function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,de
   </div></div>`; }
 function listScreen(){
   const all=store.chars, cs=heroFiltered();
-  const quick=[['plus','Novo personagem','newChar()',1],['swords','Criar mesa','criarMesaInicio()'],['key','Entrar em mesa','joinMesaAsk()'],['book','Manual','openManual()'],['scroll','Compêndio',"nav('compendio')"],['d6','Rolar dados',"nav('dados')"],['crown','Gerador de fichas',"abrirGerador()"]];
+  const quick=[['plus','Novo personagem','newChar()',1],['swords','Criar mesa','criarMesaInicio()'],['key','Entrar em mesa','joinMesaAsk()'],['book','Manual','openManual()'],['scroll','Compêndio',"nav('compendio')"],['d6','Rolar dados',"nav('dados')"],['crown','Gerador de fichas',"abrirGerador()"],['map','Mapa de batalha',"openMapa(null,'list')"]];
   const niveis=[...new Set(all.map(c=>c.nivel))].sort((a,b)=>a-b);
   const mesas=[...new Set(all.flatMap(c=>c.mesas||[]))];
   return `${topBar()}
@@ -2357,7 +2540,8 @@ SCREENS.mestre=function(){ limparSoltos(); const salvos=BEST.npcs.filter(n=>n.sa
    <button class="tile big" onclick="abrirBestiario()">${ic('folder')}<b>Bestiário pessoal</b><small>${salvos.length} ${salvos.length===1?'criatura salva':'criaturas salvas'}</small></button>
    <button class="tile big" onclick="abrirEncontro()">${ic('map')}<b>Gerador de encontros</b><small>${enc?`${BEST.enc.itens.reduce((s,i)=>s+(i.qtd||1),0)} criaturas no encontro atual`:'Monte e avalie a dificuldade'}</small></button>
    <button class="tile big" onclick="abrirAventura()">${ic('book')}<b>Gerador de aventuras</b><small>${BEST.aventuras.length?`${BEST.aventuras.length} ${BEST.aventuras.length===1?'aventura salva':'aventuras salvas'}`:'Gancho, vilão, cenas e tesouro'}</small></button>
-   <button class="tile big" onclick="openCombat()">${ic('swords')}<b>Combate</b><small>${(store.combate.parts||[]).length?`${store.combate.parts.length} na ordem`:'Iniciativa e dano'}</small></button></div>
+   <button class="tile big" onclick="openCombat()">${ic('swords')}<b>Combate</b><small>${(store.combate.parts||[]).length?`${store.combate.parts.length} na ordem`:'Iniciativa e dano'}</small></button>
+   <button class="tile big" onclick="openMapa(null,'mestre')">${ic('map')}<b>Mapa de batalha</b><small>Grid com tokens, sem precisar de mesa</small></button></div>
   <h2 style="font-size:1.6rem;margin:22px 0 4px">Categorias</h2><div class="rule"></div>
   <div class="tiles">${Object.entries(CATS).map(([k,[l,i,d]])=>`<button class="tile" onclick="abrirBestiario({cat:'${k}'})">${ic(i)}<b>${l}</b><small>${cnt(k)?`${cnt(k)} no bestiário`:d}</small></button>`).join('')}</div>
   ${rec.length?`<div class="plate"><h2>${ic('hourglass')} Últimas fichas geradas</h2>${rec.map(n=>npcRow(n,'mestre')).join('')}</div>`:''}
@@ -2911,6 +3095,7 @@ window.sbBack=function(){ if($('#modal').innerHTML){ closeModal(); return true; 
   if(view.screen==='sheet'&&view.tab!=='ficha'){ setTab('ficha'); return true; }
   if(view.screen==='create'&&view.step>0){ view.step--; render(); return true; }
   if(view.screen==='mesa'){ openMesas(); return true; }
+  if(view.screen==='mapa'){ if(MAPA.sel){ MAPA.sel=null; mapaRedesenhar(); } else mapaVoltar(); return true; }
   if(view.screen==='npc'){ npcVoltar(); return true; }
   if(view.screen==='npcEdit'){ ED=null; abrirNpc(view.id,view.back); return true; }
   if(['gerador','bestiario','encontro','aventura'].includes(view.screen)){ nav('mestre'); return true; }
@@ -3027,11 +3212,15 @@ try{
     entrarMesa:async id=>{ const uid=me(); const s=await F.getDoc(F.doc(db,'mesas',id)); if(!s.exists()) throw new Error('nao-existe'); const m=s.data(), em=Date.now();
       await F.setDoc(F.doc(db,'mesas',id,'membros',uid),{nome:dn(),em});
       await F.setDoc(F.doc(db,'users',uid,'mesas',id),{nome:m.nome,papel:m.mestre===uid?'mestre':'jogador',em}); },
-    verMesa:async id=>{ mesaUnsub.forEach(f=>f()); mesaUnsub=[]; NET.mesaInfo=null; NET.fichas=[]; NET.mesaErro=null; NET.eventos=[]; NET.cena=null;
+    verMesa:async id=>{ mesaUnsub.forEach(f=>f()); mesaUnsub=[]; NET.mesaInfo=null; NET.fichas=[]; NET.mesaErro=null; NET.eventos=[]; NET.cena=null; NET.mapa=null; NET.tokens={}; NET.mapaErro=null;
       try{ const s=await F.getDoc(F.doc(db,'mesas',id)); if(!s.exists()){ NET.mesaErro='Essa mesa não existe mais.'; softRender(); return; } NET.mesaInfo={id,...s.data()}; }
       catch(e){ warn(e); NET.mesaErro='Não deu para abrir a mesa. Confira a internet.'; softRender(); return; }
       softRender();
-      mesaUnsub.push(F.onSnapshot(F.doc(db,'mesas',id),s=>{ if(!s.exists()) return; NET.mesaInfo={id,...s.data()}; try{ checkMinhaVez(NET.mesaInfo); }catch(e){} if(view.screen==='mesa'||view.fromMesa===id) softRender(); },warn));
+      mesaUnsub.push(F.onSnapshot(F.doc(db,'mesas',id),s=>{ if(!s.exists()) return; NET.mesaInfo={id,...s.data()}; try{ checkMinhaVez(NET.mesaInfo); }catch(e){} if(view.screen==='mesa'||view.fromMesa===id) softRender(); else if(view.screen==='mapa') window.mapaAtualizou&&mapaAtualizou(false); },warn));
+      /* mapa de batalha: cenário e tokens em tempo real */
+      const mapaErr=e=>{ warn(e); NET.mapaErro=(e&&e.code)||'erro'; if(view.screen==='mapa') softRender(); };
+      mesaUnsub.push(F.onSnapshot(F.doc(db,'mesas',id,'mapa','atual'),s=>{ NET.mapa=s.exists()?s.data():null; NET.mapaErro=null; if(view.screen==='mapa') window.mapaAtualizou&&mapaAtualizou(true); else if(view.screen==='mesa') softRender(); },mapaErr));
+      mesaUnsub.push(F.onSnapshot(F.collection(db,'mesas',id,'tokens'),snap=>{ const o={}; snap.docs.forEach(d=>{ o[d.id]=d.data(); }); NET.tokens=o; if(view.screen==='mapa') window.mapaAtualizou&&mapaAtualizou(false); else if(view.screen==='mesa'&&snap.docChanges().some(c=>c.type!=='modified')) softRender(); },mapaErr));
       mesaUnsub.push(F.onSnapshot(F.query(F.collection(db,'mesas',id,'eventos'),F.orderBy('em','desc'),F.limit(30)),snap=>{
         const novos=snap.docChanges().filter(ch=>ch.type==='added'&&!ch.doc.metadata.hasPendingWrites).length;
         NET.eventos=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -3044,13 +3233,17 @@ try{
       mesaUnsub.push(F.onSnapshot(F.collection(db,'mesas',id,'fichas'),snap=>{
         NET.fichas=snap.docs.map(d=>{ const x=d.data(); let c=null; try{ c=JSON.parse(x.j); }catch(e){} return {id:d.id,uid:x.uid,jogador:x.jogador,c}; }).filter(f=>f.c&&f.c.id).sort((a,b)=>(a.c.nome||'').localeCompare(b.c.nome||''));
         if(view.ro&&view.fromMesa===id){ const f=NET.fichas.find(f=>f.id===view.ro.id); if(f) view.ro=f.c; }
-        if(view.screen==='mesa'||view.screen==='combat'||view.ro) softRender();
+        if(view.screen==='mesa'||view.screen==='combat'||view.ro) softRender(); else if(view.screen==='mapa') window.mapaAtualizou&&mapaAtualizou(false);
       },e=>{ warn(e); NET.mesaErro='Você não está nesta mesa. Entre com o código.'; NET.mesaInfo=null; softRender(); })); },
     publicar:c=>{ push(); },
     tirar:(mid,cid)=>F.deleteDoc(F.doc(db,'mesas',mid,'fichas',cid)),
     ajuste:(mid,a)=>F.addDoc(F.collection(db,'mesas',mid,'ajustes'),{...a,de:dn(),em:Date.now()}),
     evento:(mid,e)=>F.addDoc(F.collection(db,'mesas',mid,'eventos'),{...e,de:me(),em:Date.now()}),
     cena:(mid,d)=>d?F.setDoc(F.doc(db,'mesas',mid,'cena','atual'),{...d,em:Date.now()}):F.deleteDoc(F.doc(db,'mesas',mid,'cena','atual')),
+    mapaCfg:(mid,c)=>F.setDoc(F.doc(db,'mesas',mid,'mapa','atual'),{cols:c.cols,rows:c.rows,m:c.m,fundo:c.fundo||'',tex:c.tex||'papel',em:Date.now()}),
+    token:(mid,tid,d)=>d?F.setDoc(F.doc(db,'mesas',mid,'tokens',tid),{...JSON.parse(JSON.stringify(d)),em:Date.now()}):F.deleteDoc(F.doc(db,'mesas',mid,'tokens',tid)),
+    tokenMover:(mid,tid,x,y)=>F.updateDoc(F.doc(db,'mesas',mid,'tokens',tid),{x,y,em:Date.now()}),
+    mapaLimpar:async mid=>{ const s=await F.getDocs(F.collection(db,'mesas',mid,'tokens')); await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref))); },
     notas:(mid,t)=>F.updateDoc(F.doc(db,'users',me(),'mesas',mid),{notas:t}),
     combateLimpar:mid=>{ sentCb=null; return F.updateDoc(F.doc(db,'mesas',mid),{combate:null}); },
     minhasImagens:async()=>{ const s=await F.getDocs(F.collection(db,'users',me(),'imagens')); return s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.em||0)-(a.em||0)); },
