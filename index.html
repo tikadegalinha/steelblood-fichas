@@ -504,7 +504,7 @@ function listScreen(){
   return `${topBar()}
   <div class="clear"><div class="cover mini"><img src="${COVER}" alt="Capa do Manual Básico de Steel Blood"></div>
   <h1 style="font-size:2.6rem;margin-top:8px">Seus heróis</h1><div class="rule"></div><p class="muted">${cs.length} ${cs.length>1?'fichas guardadas':'ficha guardada'} neste aparelho.</p>
-  <div class="row wrap"><button class="btn red" onclick="newChar()">${ic('plus')} Novo personagem</button><button class="btn" onclick="openCombat()">${ic('swords')} Combate do mestre</button><button class="btn ghost" onclick="openManual()">${ic('book')} Manual</button></div></div>
+  <div class="row wrap"><button class="btn red" onclick="newChar()">${ic('plus')} Novo personagem</button><button class="btn" onclick="criarMesaInicio()">${ic('swords')} Criar uma mesa</button><button class="btn ghost" onclick="openManual()">${ic('book')} Manual</button></div></div>
   ${cards}${credit()}`;
 }
 function newChar(){
@@ -844,7 +844,7 @@ function combatScreen(){
       :`<button class="btn ghost sm" style="margin-top:8px" onclick="cbOpen='${p.id}';render()" aria-expanded="false">Ações</button>`}
     </div></div>`; }).join('');
   const bar=started&&cur?`<div class="nowbar"><div class="in"><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">${ic('up')}</button><div class="who"><small>Rodada ${cb.rodada} · vez de</small><b>${esc(pstat(cur).nome)}</b></div><button class="btn red" onclick="nextTurn()">Próximo turno</button></div></div>`:'';
-  return `<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar para a lista">‹ Fichas</button><div class="grow"></div><button class="icon-btn" onclick="openManual()" aria-label="Manual">${ic('book')}</button>${cb.parts.length?`<button class="icon-btn" onclick="endCombat()">Encerrar</button>`:''}</div>
+  return `<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">${view.fromMesa?'‹ Mesa':'‹ Fichas'}</button><div class="grow"></div><button class="icon-btn" onclick="openManual()" aria-label="Manual">${ic('book')}</button>${cb.parts.length?`<button class="icon-btn" onclick="endCombat()">Encerrar</button>`:''}</div>
   <h1 class="step-title">${ic('swords')}Combate</h1><div class="rule"></div>
   ${cb.mesa?`<div class="warnbox" style="border-color:var(--ink);background:var(--soft)"><b>${ic('swords')} Mesa ${esc(cb.mesaNome||cb.mesa)}:</b> os jogadores veem a ordem, a rodada e de quem é a vez. Dano, mana e condições dos heróis da mesa vão direto para a ficha deles. <button class="btn ghost sm" style="margin-top:6px" onclick="unlinkCombat()">Desligar da mesa</button></div>`:''}
   ${started?`<div class="cb-round"><span class="rd">Rodada ${cb.rodada}</span><span class="muted small">Toque em Ações para dano, mana e condições.</span></div>`
@@ -893,7 +893,7 @@ function confirmEnemy(){ const v=id=>+$(id).value||0; const nome=$('#en').value.
   for(let k=1;k<=m.qtd;k++) joinPart({id:uid(),nome:m.qtd>1?`${nome} ${k}`:nome,pv:m.pv,pvMax:m.pv,pm:m.pm,pmMax:m.pm,def:m.def,agi:m.agi,int:m.int,cond:[]});
   save(); closeModal(); render(); }
 function startCombat(){ const cb=CB(); cb.parts.forEach(rollIni); cb.parts.sort(iniSort); cb.rodada=1; cb.turno=0; cb.log=[];
-  plog('Iniciativa: '+cb.parts.map(p=>`${pstat(p).nome} ${p.ini===99?'★':p.ini}`).join(', ')); startTurnEffects(); save(); render(); scrollTo(0,0);
+  plog('Iniciativa: '+cb.parts.map(p=>`${pstat(p).nome} ${p.ini===99?'★':p.ini}`).join(', ')); startTurnEffects(); save(); render(); if(view.screen==='combat') scrollTo(0,0);
   sfx('vez'); fala('combate'); if(cb.mesa) sendEvento(cb.mesa,{tipo:'aviso',texto:'Combate! Ordem: '+cb.parts.map(p=>pstat(p).nome).join(', ')}); }
 function rerollAll(){ confirmBox('Rolar de novo','A ordem será sorteada outra vez para quem não entrou pela adição rápida. A rodada atual continua.','Rolar',()=>{ const cb=CB(); cb.parts.forEach(rollIni); cb.parts.sort(iniSort); cb.turno=0; plog('Iniciativa rolada de novo'); save(); render(); }); }
 function startTurnEffects(){ const cb=CB(), p=cb.parts[cb.turno]; if(!p) return; const st=pstat(p);
@@ -1150,7 +1150,8 @@ function accountBox(){
   <div class="row wrap" style="margin-top:8px"><button class="btn red" onclick="loginEmail(false)">Entrar</button><button class="btn" onclick="loginEmail(true)">Criar conta</button><div style="flex:1"></div><button class="btn ghost sm" onclick="resetPw()">Esqueci a senha</button></div>`);
 }
 function aerr(m){ const e=$('#aerr'); if(e) e.textContent=m; }
-function loginOk(msg){ closeModal(); render(); toast(msg); if(window.PENDING_MESA){ const c=window.PENDING_MESA; window.PENDING_MESA=null; setTimeout(()=>joinMesaAsk(c),400); } }
+function criarMesaInicio(){ if(!NET.user){ window.PENDING_CRIAR=true; accountBox(); aerr('Entre na sua conta para criar uma mesa. Os jogadores entram com o código que ela gera.'); return; } newMesa(); }
+function loginOk(msg){ closeModal(); render(); toast(msg); if(window.PENDING_CRIAR){ window.PENDING_CRIAR=false; setTimeout(newMesa,400); return; } if(window.PENDING_MESA){ const c=window.PENDING_MESA; window.PENDING_MESA=null; setTimeout(()=>joinMesaAsk(c),400); } }
 function loginGoogle(){ aerr(''); netCall('google').then(()=>loginOk('Conta conectada')).catch(e=>e&&aerr(authMsg(e))); }
 function loginEmail(novo){ const em=$('#ae').value.trim(), pw=$('#as').value; aerr('');
   if(novo){ const w=$('#anw'); if(w.hidden){ w.hidden=false; $('#an').focus(); aerr('Digite seu nome e toque em Criar conta de novo.'); return; } const nm=$('#an').value.trim(); if(!nm){ aerr('Digite seu nome.'); return; }
@@ -1164,7 +1165,7 @@ function mesasScreen(){
   return `<div class="bar"><button class="icon-btn" onclick="back()">‹ Fichas</button><div class="grow"></div></div>
   <h1 style="font-size:2.4rem;margin-top:8px">Mesas</h1><div class="rule"></div>
   <p class="muted">O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.</p>
-  <div class="row wrap"><button class="btn red" onclick="newMesa()">${ic('plus')} Criar mesa</button><button class="btn" onclick="joinMesaAsk()">Entrar com código</button></div>
+  <div class="row wrap"><button class="btn red" onclick="newMesa()">${ic('plus')} Criar mesa</button><button class="btn" onclick="joinMesaAsk()">Entrar com código</button><button class="btn ghost" onclick="openCombat()">${ic('swords')} Combate avulso</button></div>
   ${ms.length?ms.map(m=>`<button class="plate" style="display:block;width:100%;text-align:left;cursor:pointer" onclick="openMesa('${esc(m.id)}')"><h3 style="margin:0">${esc(m.nome)}</h3><div class="muted small">${m.papel==='mestre'?'Você é o mestre':'Você joga'} · código <b>${esc(m.id)}</b></div></button>`).join(''):`<div class="plate"><p class="muted" style="margin:0">Você ainda não está em nenhuma mesa.</p></div>`}${credit()}`;
 }
 function newMesa(){ modal(`<h2>${ic('swords')} Nova mesa</h2><label class="f" for="mn">Nome da mesa</label><input class="t" id="mn" placeholder="Ex.: Campanha de sexta"><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" id="mok">Criar</button></div>`); setTimeout(()=>$('#mn')?.focus(),50);
@@ -1183,7 +1184,7 @@ function mesaScreen(){
   <h1 style="font-size:2.3rem;margin-top:8px">${esc(m.nome)}</h1><div class="rule"></div>
   <p class="muted">Mestre: ${esc(m.mestreNome||'?')}${mestre?' (você)':''}</p>
   <div class="plate"><div class="row between"><div><div class="small muted">Código da mesa</div><div style="font-family:Anton,sans-serif;font-size:2.2rem;letter-spacing:.12em">${esc(id)}</div></div><button class="btn" onclick="shareMesa()">Compartilhar</button></div><p class="small muted" style="margin:6px 0 0">Os jogadores tocam em Mesas → Entrar com código, ou abrem o link que você mandar.</p></div>
-  ${cenaPlate(m,mestre)}${combatePlate(m,mestre)}
+  ${cenaPlate(m,mestre)}${mestre?iniMesaPlate(m):combatePlate(m,false)}
   <div class="plate"><h2>${ic('shield')} Personagens na mesa</h2>${fs.length?fs.map(f=>{ const c=f.c; let d; try{ d=derived(c); }catch(e){ d={pvMax:'?',pmMax:'?',def:'?'}; } const own=f.uid===me; return `<div class="entry"><div class="head"><button style="all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;align-items:center" onclick="viewFicha('${esc(f.id)}')"><span class="mesa-pic">${portraitHTML(c)}</span><span style="min-width:0"><span class="name" style="display:block">${esc(c.nome||'Sem nome')} <span class="muted small">Nv ${c.nivel}</span></span><span class="small muted" style="display:block">${esc(f.jogador||'')}${own?' (você)':''} · ${ic('heart')}${c.pv}/${d.pvMax} · ${ic('mana')}${c.pm}/${d.pmMax} · ${ic('shield')}${d.def} · ${c.xp||0} PE${(c.cond||[]).length?' · '+esc(c.cond.join(', ')):''}</span></span></button>${mestre&&!own?`<button class="btn sm" onclick="ajustarFicha('${esc(f.id)}')" aria-label="Ajustar ${esc(c.nome||'ficha')}">Ajustar</button>`:''}${own||mestre?`<button class="btn ghost sm" onclick="removeFicha('${esc(f.id)}')" aria-label="Tirar ${esc(c.nome||'ficha')} da mesa">✕</button>`:''}</div></div>`; }).join(''):'<p class="muted">Nenhum personagem ainda.</p>'}
   ${mine.length?`<button class="btn red full" style="margin-top:10px" onclick="bringChar()">${ic('plus')} Levar um personagem meu</button>`:`<p class="small muted">${store.chars.some(c=>c.criado)?'Todos os seus personagens já estão nesta mesa.':'Crie um personagem para levar à mesa.'}</p>`}</div>
   ${mestre?`<div class="plate"><h2>${ic('star')} Ferramentas do mestre</h2><div class="row wrap"><button class="btn" onclick="lootAsk()">${ic('gift')} Dar loot</button><button class="btn" onclick="xpAsk()">${ic('up')} PE para todos</button><button class="btn" onclick="openBiblioteca()">${ic('image')} Mostrar imagem</button><button class="btn" onclick="mesaRoll()">${ic('d6')} Rolar dados</button></div></div>`:''}
@@ -1310,7 +1311,7 @@ function restoreBackup(list){ const ok=list.filter(c=>c&&c.attr&&c.habs&&c.id); 
 const TUT=[['d6','Bem-vindo às fichas de Steel Blood','Monte seu personagem em quatro passos. O app faz as contas de vida, mana e Defesa e rola os dados por você.'],
   ['heart','Na ficha','Toque num atributo para rolar um teste. Use + e − na vida e na mana, e Atacar para rolar ataque e dano. Errou algo? Toque em Desfazer.'],
   ['swords','Mesas com os amigos','Entre na sua conta, crie uma mesa e passe o código. Cada jogador leva o próprio personagem, e todos veem as fichas e as rolagens ao vivo.'],
-  ['star','Para o mestre','Na mesa, o mestre controla o combate, aplica dano e condições, dá loot e PE e mostra mapas e imagens de NPCs para todo mundo.'],
+  ['star','Para o mestre','Na mesa, o mestre monta a iniciativa, passa os turnos, aplica dano e condições, dá loot e PE e mostra mapas e imagens de NPCs para todo mundo.'],
   ['sound','Sons e voz','Dados, críticos e subida de nível têm som, vibração e narrador. Ligue ou desligue na engrenagem da tela inicial.']];
 function tutorial(i){ i=Math.max(0,Math.min(TUT.length-1,i)); const [icn,t,txt]=TUT[i], last=i===TUT.length-1;
   modal(`<div class="tut"><div class="tut-ico">${ic(icn)}</div><h2 style="justify-content:center;text-align:center">${t}</h2><p style="text-align:center">${txt}</p><div class="tut-dots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
@@ -1481,6 +1482,26 @@ function bibSave(mostrar){ const nome=$('#un').value.trim()||'Imagem', cat=windo
 function openMesaCombat(){ const id=view.mesa, m=NET.mesaInfo; const cb=CB();
   const go=()=>{ cb.mesa=id; cb.mesaNome=m&&m.nome; save(); view={screen:'combat',fromMesa:id}; render(); scrollTo(0,0); };
   if(cb.parts.length&&cb.mesa!==id) confirmBox('Combate em andamento',`Já existe um combate aberto${cb.mesaNome?` da mesa ${esc(cb.mesaNome)}`:''}. Ligar esse combate a esta mesa?`,'Ligar',go); else go(); }
+/* Iniciativa dentro da mesa (tela do mestre) */
+function ligarMesa(){ const cb=CB(), m=NET.mesaInfo; if(!m||m.id!==view.mesa) return false; if(cb.mesa!==m.id){ cb.mesa=m.id; cb.mesaNome=m.nome; } return true; }
+function iniAcao(k,arg){ const cb=CB();
+  if(cb.mesa&&cb.mesa!==view.mesa&&cb.parts.length){ confirmBox('Combate em outra mesa',`Já existe um combate aberto${cb.mesaNome?` na mesa ${esc(cb.mesaNome)}`:''}. Trazer para esta mesa?`,'Trazer',()=>{ const old=cb.mesa; cb.parts=cb.parts.filter(p=>!p.mesaCid); if(!cb.parts.length){ cb.rodada=0; cb.turno=0; } netCall('combateLimpar',old).catch(()=>{}); delete cb.mesa; ligarMesa(); save(); render(); }); return; }
+  if(!ligarMesa()) return;
+  if(k==='todos'){ const inCb=id=>cb.parts.some(p=>p.mesaCid===id||p.charId===id); const fs=NET.fichas.filter(f=>!inCb(f.id)); if(!fs.length){ toast(NET.fichas.length?'Todos os heróis da mesa já estão na ordem':'Nenhum personagem na mesa ainda'); return; } fs.forEach(f=>joinPart({id:uid(),mesaCid:f.id,nome:f.c.nome||'Sem nome',cond:[]})); save(); render(); toast(fs.length+(fs.length>1?' heróis entraram':' herói entrou')); }
+  else if(k==='inimigo') addEnemy(); else if(k==='rapida') quickAdd(); else if(k==='herois') addHeroes();
+  else if(k==='comecar') startCombat(); else if(k==='prox') nextTurn(); else if(k==='volta') prevTurn(); else if(k==='fim') endCombat();
+  else if(k==='acoes'){ cbOpen=arg||null; view={screen:'combat',fromMesa:view.mesa}; render(); if(arg) setTimeout(()=>document.querySelector('.cb.now,.plate.cb .ctl')?.closest('.plate')?.scrollIntoView({block:'center'}),60); else scrollTo(0,0); } }
+function iniMesaPlate(m){ const cb=CB(), aqui=cb.mesa===m.id, parts=aqui?cb.parts:[], started=aqui&&cb.rodada>0;
+  const outra=cb.mesa&&cb.mesa!==m.id&&cb.parts.length;
+  const lista=parts.map((p,i)=>{ const st=pstat(p), now=started&&i===cb.turno, pct=st.pvMax?Math.max(0,Math.min(100,st.pv/st.pvMax*100)):null, ini=p.ini==null?'–':p.ini===99?'★':p.ini;
+    return `<button style="all:unset;box-sizing:border-box;cursor:pointer;width:100%" onclick="iniAcao('acoes','${p.id}')" aria-label="Ações de ${esc(st.nome)}"><div class="mo ${now?'now':''} ${st.pvMax&&st.pv<=0?'down':''}" style="margin:0"><b class="n">${started?i+1:'–'}</b><div style="flex:1;min-width:0"><div class="name">${esc(st.nome)}${now?' <span class="tag crit">VEZ</span>':''}</div>${pct!=null?`<div class="mini ${p.mesaCid||p.charId?'':'npc'}"><i style="width:${pct}%"></i></div>`:''}${st.cond.length?`<div>${st.cond.map(x=>`<span class="tag warn">${esc(x)}</span>`).join('')}</div>`:''}</div><span class="small muted" style="text-align:right">${p.mesaCid||p.charId?'Herói':p.quick?'Rápido':'Inimigo'}<br><b style="font-size:1.1rem;color:var(--ink)">${started||p.quick?'ini '+ini:''}</b></span></div></button>`; }).join('');
+  return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('swords')} Iniciativa${started?` · rodada ${cb.rodada}`:''}</h2>${parts.length?`<button class="btn ghost sm" onclick="iniAcao('fim')">Encerrar</button>`:''}</div>
+  ${outra?`<p class="small" style="margin:8px 0">Há um combate aberto na mesa <b>${esc(cb.mesaNome||cb.mesa)}</b>. Ao adicionar alguém aqui, ele vem para esta mesa.</p>`:''}
+  ${parts.length?`<div class="mesa-ordem" style="margin-top:10px">${lista}</div>`:`<p class="small muted" style="margin:8px 0">Monte a ordem de combate aqui mesmo. Os jogadores veem a ordem e recebem o aviso quando for a vez deles. O dano que você marcar vai direto para a ficha de cada um.</p>`}
+  ${started?`<div class="row" style="margin-top:10px"><button class="btn ghost" onclick="iniAcao('volta')" aria-label="Voltar um turno">‹</button><button class="btn red" style="flex:1" onclick="iniAcao('prox')">Próximo turno</button><button class="btn" onclick="iniAcao('acoes',CB().parts[CB().turno]&&CB().parts[CB().turno].id)">Ações</button></div>`:''}
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm" onclick="iniAcao('todos')">${ic('shield')} Chamar os heróis da mesa</button><button class="btn sm" onclick="iniAcao('inimigo')">${ic('skull')} Inimigo</button><button class="btn sm" onclick="iniAcao('rapida')">${ic('bolt')} Adição rápida</button></div>
+  ${!started&&parts.length?`<button class="btn red full" style="margin-top:10px;min-height:52px;font-size:1.1rem" onclick="iniAcao('comecar')">${ic('d6')} ${parts.every(p=>p.quick)?'Começar combate':'Rolar iniciativa e começar'}</button>`:''}
+  ${parts.length?`<p class="small muted" style="margin:8px 0 0">Toque em alguém da lista para dar dano, cura, mana ou condições.</p>`:''}</div>`; }
 function unlinkCombat(){ const cb=CB(), m=cb.mesa; confirmBox('Desligar da mesa','Os jogadores deixam de ver este combate. Os heróis da mesa saem da lista.','Desligar',()=>{ cb.parts=cb.parts.filter(p=>!p.mesaCid); if(cb.turno>=cb.parts.length) cb.turno=0; if(!cb.parts.length) cb.rodada=0; delete cb.mesa; delete cb.mesaNome; save(); render(); netCall('combateLimpar',m).catch(()=>{}); }); }
 /* o módulo da nuvem publica isto no documento da mesa (só o mestre) */
 function combatePublico(){ const cb=store.combate; if(!cb||!cb.mesa) return null; const mm=NET.mesas.find(x=>x.id===cb.mesa); if(!mm||mm.papel!=='mestre') return null;
@@ -1622,7 +1643,8 @@ try{
     Object.values(ajUnsub).forEach(f=>f()); ajUnsub={};
     NET.user=u?{uid:u.uid,email:u.email,displayName:u.displayName}:null; NET.mesas=[];
     if(u){ known=new Set(store.chars.filter(c=>c.dono===u.uid).map(c=>c.id)); listen(u.uid);
-      if(window.PENDING_MESA){ const c=window.PENDING_MESA; window.PENDING_MESA=null; setTimeout(()=>joinMesaAsk(c),400); } }
+      if(window.PENDING_CRIAR){ window.PENDING_CRIAR=false; setTimeout(()=>{ closeModal(); newMesa(); },600); }
+      else if(window.PENDING_MESA){ const c=window.PENDING_MESA; window.PENDING_MESA=null; setTimeout(()=>joinMesaAsk(c),400); } }
     else { known=new Set(); const n=store.chars.length; store.chars=store.chars.filter(c=>!c.dono); if(store.chars.length!==n) saveLocal();
       if(['mesas','mesa'].includes(view.screen)||(view.screen!=='list'&&!cur())) view={screen:'list'};
       if(window.PENDING_MESA) setTimeout(()=>{ accountBox(); aerr('Entre na sua conta para entrar na mesa '+window.PENDING_MESA+'.'); },400); }
