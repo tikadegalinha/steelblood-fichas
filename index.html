@@ -1673,7 +1673,7 @@ function cenaFull(){ const s=NET.cena; if(!s) return; modal(`<h2>${esc(s.titulo|
 let BIB={tab:'pronta',cat:'Todas',pronta:null,minhas:null};
 const BIB_CATS=['Mapa','NPC','Monstro','Fera','Morto-vivo','Sobrenatural','Cena','Item'];
 const BIB_CRIATURAS=['NPC','Monstro','Fera','Morto-vivo','Sobrenatural'];
-const BIB_CREDITO='Ilustrações das criaturas: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite e outros), licença <a href="https://creativecommons.org/licenses/by/3.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 3.0</a>, adaptadas (cores e fundo).';
+const BIB_CREDITO='Ilustrações das criaturas: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite e outros), licença <a href="https://creativecommons.org/licenses/by/3.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 3.0</a>, adaptadas (cores e fundo). Retratos ilustrados feitos para o app com geração de imagens por IA.';
 function bibCarregar(){ if(BIB.pronta) return Promise.resolve(BIB.pronta); if(BIB._p) return BIB._p;
   BIB._p=fetch('biblioteca/biblioteca.json').then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>{ BIB.pronta=Array.isArray(j)?j:[]; BIB._p=null; return BIB.pronta; }); return BIB._p; }
 /* escolhe uma ilustração da biblioteca que combine com a criatura (arquétipo, elemento, tipo) */
@@ -1682,12 +1682,15 @@ const RET_TIPO={Fera:['Fera'],'Morto-vivo':['Morto-vivo'],Youkai:['Sobrenatural'
 function bibSorteia(l,semente){ if(!l.length) return null; let h=0; for(const ch of String(semente||Math.random())) h=(h*31+ch.charCodeAt(0))>>>0; return l[h%l.length]; }
 function retratoAuto(n,aleatorio){ const B=BIB.pronta||[]; if(!B.length) return null; const cri=B.filter(x=>BIB_CRIATURAS.includes(x.cat)); const sem=aleatorio?Math.random():n.id;
   const elem=n.elem||(n.gerOpts&&n.gerOpts.adv&&n.gerOpts.adv.elems&&n.gerOpts.adv.elems[0])||(ARQ[n.arq]&&ARQ[n.arq].elem);
+  /* ilustrações (x.ia) têm preferência; os ícones ficam para quando não houver ilustração que combine */
+  const pref=l=>{ const ia=l.filter(x=>x.ia); return ia.length?ia:l; };
+  const tag=t=>cri.filter(x=>(x.tags||[]).includes(t));
   let l=[];
-  if(n.arq==='elemental'&&elem&&RET_ELEM[elem]) l=cri.filter(x=>x.arquivo.endsWith('/'+RET_ELEM[elem]+'.svg'));
-  if(!l.length&&n.arq&&n.arq!=='custom') l=cri.filter(x=>(x.tags||[]).includes(n.arq));
-  if(!l.length&&n.tipo==='Construto') l=cri.filter(x=>(x.tags||[]).includes('golem'));
-  if(!l.length&&n.tipo==='Elemental') l=cri.filter(x=>(x.tags||[]).includes('elemental'));
-  if(!l.length){ const cs=RET_TIPO[n.tipo]||(n.grupo==='fera'?['Fera']:['NPC']); l=cri.filter(x=>cs.includes(x.cat)); }
+  if(n.arq==='elemental'&&elem){ l=cri.filter(x=>x.ia&&(x.tags||[]).includes('elemental')&&(x.tags||[]).includes(elem==='Eletricidade'?'Raio':elem)); if(!l.length&&RET_ELEM[elem]) l=cri.filter(x=>x.arquivo.endsWith('/'+RET_ELEM[elem]+'.svg')); }
+  if(!l.length&&n.arq&&n.arq!=='custom') l=pref(tag(n.arq));
+  if(!l.length&&n.tipo==='Construto') l=pref(tag('golem'));
+  if(!l.length&&n.tipo==='Elemental') l=pref(tag('elemental'));
+  if(!l.length){ const cs=RET_TIPO[n.tipo]||(n.grupo==='fera'?['Fera']:['NPC']); l=pref(cri.filter(x=>cs.includes(x.cat))); }
   const x=bibSorteia(l,sem); return x?'biblioteca/'+x.arquivo:null; }
 function aplicarRetratoAuto(n,old){ if(!n||!n.c) return n; const trocouArq=old&&old.arq!==n.arq;
   if(n.c.retrato&&!(n.retAuto&&trocouArq)) return n; if(n.semRetrato) return n;
