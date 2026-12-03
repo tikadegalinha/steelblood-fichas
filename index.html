@@ -39,6 +39,7 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentCo
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;letter-spacing:.01em}
 .muted{color:var(--ink2)}
 .small{font-size:.88rem}
+.cfg-btns{display:flex;gap:6px;flex-shrink:0}
 .bar{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 10px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--paper) 78%,transparent)}
 .bar .grow{flex:1}
 .icon-btn{border:2.5px solid var(--ink);background:var(--card);border-radius:6px;height:42px;min-width:42px;padding:0 12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
@@ -507,6 +508,7 @@ function render(){
   else if(view.screen==='mesas'){ tabs.hidden=true; app.innerHTML=mesasScreen(); }
   else if(view.screen==='mesa'){ tabs.hidden=true; app.innerHTML=mesaScreen(); }
   else { tabs.hidden=false; app.innerHTML=sheetScreen(); tabs.innerHTML=`<div class="in">${[['ficha','Ficha','scroll'],['habs','Poderes','book'],['itens','Itens','pack'],['dados','Dados','d6'],['notas','Notas','quill']].map(([k,l,i])=>`<button class="${view.tab===k?'on':''}" onclick="setTab('${k}')" aria-current="${view.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}</div>`; }
+  addCfgBtns();
 }
 function setTab(t){ view.tab=t; render(); window.scrollTo(0,0); }
 function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados).</p>`; }
@@ -1154,7 +1156,10 @@ const SITE='https://tikadegalinha.github.io/steelblood-fichas/';
 const isApk=location.host==='appassets.androidplatform.net';
 function netCall(fn,...a){ if(!window.SB){ toast('Sem conexão com o servidor. Confira a internet e abra o app de novo.'); return Promise.reject(); } return Promise.resolve().then(()=>window.SB[fn](...a)); }
 function softRender(){ const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) return; if($('#modal').innerHTML) return; render(); }
-function topBar(){ const u=NET.user; return `<div class="bar"><button class="icon-btn" onclick="openMesas()">${ic('swords')} Mesas</button><div class="grow"></div><button class="icon-btn" onclick="trocarTema()" aria-label="${temaEscuro()?'Usar tema claro':'Usar tema escuro'}" title="${temaEscuro()?'Tema claro':'Tema escuro'}">${ic(temaEscuro()?'sol':'lua')}</button><button class="icon-btn" onclick="ajustesBox()" aria-label="Ajustes">${ic('gear')}</button><button class="icon-btn" onclick="accountBox()">${u?esc((u.displayName||u.email||'Conta').split(/[ @]/)[0]):'Entrar'}</button></div>`; }
+/* tema e ajustes aparecem na barra de topo de todas as telas */
+function cfgBtns(){ return `<span class="cfg-btns" data-cfg><button class="icon-btn" onclick="trocarTema()" aria-label="${temaEscuro()?'Usar tema claro':'Usar tema escuro'}" title="${temaEscuro()?'Tema claro':'Tema escuro'}">${ic(temaEscuro()?'sol':'lua')}</button><button class="icon-btn" onclick="ajustesBox()" aria-label="Ajustes" title="Ajustes">${ic('gear')}</button></span>`; }
+function addCfgBtns(){ const b=$('#app').querySelector('.bar'); if(b&&!b.querySelector('[data-cfg]')) b.insertAdjacentHTML('beforeend',cfgBtns()); }
+function topBar(){ const u=NET.user; return `<div class="bar"><button class="icon-btn" onclick="openMesas()">${ic('swords')} Mesas</button><div class="grow"></div>${cfgBtns()}<button class="icon-btn" onclick="accountBox()">${u?esc((u.displayName||u.email||'Conta').split(/[ @]/)[0]):'Entrar'}</button></div>`; }
 function authMsg(e){ const c=(e&&e.code)||''; return ({'auth/invalid-email':'E-mail inválido.','auth/missing-email':'Digite o e-mail.','auth/missing-password':'Digite a senha.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem conta. Toque em Entrar.','auth/invalid-credential':'E-mail ou senha errados.','auth/wrong-password':'E-mail ou senha errados.','auth/user-not-found':'Não existe conta com esse e-mail.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem internet.','auth/popup-closed-by-user':'Login cancelado.','auth/cancelled-popup-request':'Login cancelado.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Use e-mail e senha.','auth/unauthorized-domain':'Este endereço não pode usar o login do Google. Use e-mail e senha.','auth/operation-not-supported-in-this-environment':'O login do Google não funciona aqui. Use e-mail e senha.'})[c]||('Não deu certo ('+(c||(e&&e.message)||'erro')+').'); }
 function accountBox(){
   const u=NET.user;
