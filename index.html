@@ -252,6 +252,11 @@ textarea.t{min-height:110px;resize:vertical}
 .tut-dots{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .tut-dots i{width:10px;height:10px;border:2px solid var(--ink);border-radius:50%}
 .tut-dots i.on{background:var(--ink)}
+.aj-sec{border-top:1px solid var(--line,#8884);padding:10px 0 6px}
+.aj-sec:first-of-type{border-top:0}
+.vol-row{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:10px;margin:6px 0 2px}
+.vol-row input[type=range]{width:100%;accent-color:var(--ink)}
+.vol-row b{text-align:right}
 </style>
 </head>
 <body>
@@ -506,7 +511,7 @@ function newChar(){
   const c={id:uid(),nome:'',jogador:'',conceito:'',aparencia:'',nivel:1,xp:0,attr:{for:2,agi:2,int:2},niveis:[],habs:[],itens:[],acessorio:null,moedas:400,pv:0,pm:0,cond:[],notas:'',criado:false};
   store.chars.unshift(c); save(); view={screen:'create',id:c.id,step:0,tab:'ficha'}; render();
 }
-function openChar(id){ const c=store.chars.find(x=>x.id===id); snapChar(c); fala('dica',.15); view={screen:c.criado?'sheet':'create',id,step:0,tab:'ficha'}; render(); window.scrollTo(0,0); }
+function openChar(id){ const c=store.chars.find(x=>x.id===id); snapChar(c); falaSolta(.2); view={screen:c.criado?'sheet':'create',id,step:0,tab:'ficha'}; render(); window.scrollTo(0,0); }
 function back(){ if(view.fromMesa){ openMesa(view.fromMesa); return; } view={screen:'list'}; render(); }
 
 /* creation */
@@ -1202,13 +1207,17 @@ function viewFicha(cid){ const f=NET.fichas.find(x=>x.id===cid); if(!f) return; 
 
 /* ---------- sons, vibração e voz ---------- */
 const CFG_KEY='steelblood.cfg';
-let CFG={som:true,vib:true,voz:true}; try{ Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
+let CFG={geral:80,som:true,volSom:80,vib:true,voz:true,volVoz:100,piadas:true,musica:false,volMus:35,trilha:'auto'}; try{ Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY,JSON.stringify(CFG)); }catch(e){} }
-let AC=null;
-function actx(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }catch(e){ return null; } }
-function tone(f,t0,dur,type='square',vol=.12,f2){ const a=actx(); if(!a) return; const t=a.currentTime+t0, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.02); }
-function noise(t0,dur,vol=.3,freq=1800){ const a=actx(); if(!a) return; const n=Math.max(1,Math.floor(a.sampleRate*dur)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
-  const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime+t0); }
+let AC=null, BUS={};
+function actx(){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)();
+    BUS.geral=AC.createGain(); BUS.geral.connect(AC.destination); BUS.sfx=AC.createGain(); BUS.sfx.connect(BUS.geral); BUS.mus=AC.createGain(); BUS.mus.connect(BUS.geral); aplicarVolumes(); }
+  if(AC.state==='suspended') AC.resume(); return AC; }catch(e){ return null; } }
+function aplicarVolumes(){ if(BUS.geral){ const t=AC.currentTime; BUS.geral.gain.setTargetAtTime(CFG.geral/100,t,.05); BUS.sfx.gain.setTargetAtTime(CFG.volSom/100,t,.05); BUS.mus.gain.setTargetAtTime(CFG.volMus/100*.5,t,.3); }
+  if(vozAudio) vozAudio.volume=vozVol(); }
+function tone(f,t0,dur,type='square',vol=.12,f2,bus='sfx',abs){ const a=actx(); if(!a) return; const t=abs!=null?abs:a.currentTime+t0, o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(BUS[bus]); o.start(t); o.stop(t+dur+.02); }
+function noise(t0,dur,vol=.3,freq=1800,bus='sfx',abs){ const a=actx(); if(!a) return; const n=Math.max(1,Math.floor(a.sampleRate*dur)), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
+  const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(BUS[bus]); s.start(abs!=null?abs:a.currentTime+t0); }
 const SFX={
   dado(){ for(let i=0;i<6;i++) noise(i*.065,.05,.4,1200+Math.random()*1800); },
   critico(){ this.dado(); [523,659,784,1047].forEach((f,i)=>tone(f,.4+i*.09,.24,'square',.09)); },
@@ -1225,17 +1234,65 @@ function sfx(k){ try{ if(CFG.som&&SFX[k]) SFX[k](); }catch(e){} try{ if(CFG.vib&
 /* Voz do narrador: arquivos em voz/ listados em voz/voz.json no formato {"evento":[{"f":"arquivo.mp3","t":"texto"}]} */
 let VOZ=null, vozAudio=null, vozUlt=0;
 fetch('voz/voz.json').then(r=>r.ok?r.json():null).then(j=>{ VOZ=j; }).catch(()=>{});
-function fala(ev,chance=1){ if(!CFG.voz||!VOZ||!(VOZ[ev]||[]).length||Math.random()>chance||Date.now()-vozUlt<3500) return; vozUlt=Date.now();
-  const l=VOZ[ev], x=l[Math.floor(Math.random()*l.length)]; try{ if(vozAudio) vozAudio.pause(); vozAudio=new Audio('voz/'+(x.f||x)); vozAudio.play().catch(()=>{}); }catch(e){} }
-document.addEventListener('pointerdown',()=>{ actx(); setTimeout(()=>fala('abrir',.6),300); },{once:true});
+function vozVol(){ return Math.max(0,Math.min(1,(CFG.geral/100)*(CFG.volVoz/100))); }
+function fala(ev,chance=1,forcar){ if(!CFG.voz||!VOZ||!(VOZ[ev]||[]).length) return false; if((ev==='piada'||ev==='dica')&&!CFG.piadas&&!forcar) return false;
+  if(!forcar&&(Math.random()>chance||Date.now()-vozUlt<3500)) return false; vozUlt=Date.now();
+  const l=VOZ[ev], x=l[Math.floor(Math.random()*l.length)];
+  try{ if(vozAudio){ vozAudio.onended=vozAudio.onerror=vozAudio.onpause=null; vozAudio.pause(); } vozAudio=new Audio('voz/'+(x.f||x)); vozAudio.volume=vozVol();
+    if(BUS.mus){ BUS.mus.gain.setTargetAtTime(CFG.volMus/100*.15,AC.currentTime,.2); const volta=()=>aplicarVolumes(); vozAudio.onended=volta; vozAudio.onerror=volta; vozAudio.onpause=volta; }
+    vozAudio.play().catch(()=>{}); }catch(e){} return true; }
+/* fala de passatempo: uma piada ou uma dica */
+function falaSolta(chance){ return fala(Math.random()<.55&&VOZ&&VOZ.piada?'piada':'dica',chance); }
+
+/* Música de fundo feita na hora (sem arquivos): taverna, masmorra e combate */
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function emCombate(){ try{ const cb=store.combate; return !!(cb&&cb.rodada>0&&cb.parts&&cb.parts.length); }catch(e){ return false; } }
+function trilhaAtual(){ return CFG.trilha==='auto'?(emCombate()?'combate':'taverna'):CFG.trilha; }
+const MUS={timer:null,passo:0,t:0,trilha:null,mel:74};
+const TRILHAS={
+  taverna:{dur:.27,tocar(i,t){ const bar=Math.floor(i/6)%4, s=i%6, raiz=[50,48,50,45][bar], tri=[[0,3,7],[0,4,7],[0,3,7],[0,3,7]][bar];
+      if(s===0||s===3) tone(mtof(raiz-12),0,.55,'sine',.28,null,'mus',t);
+      if(s===0) tri.forEach((n,k)=>tone(mtof(raiz+12+n),0,.9,'triangle',.05,null,'mus',t+k*.03));
+      if(s===0||s===3) noise(0,.09,.35,170,'mus',t); if(s===5) noise(0,.03,.08,4000,'mus',t);
+      const esc=[62,64,65,67,69,71,72,74,76,77,79,81];
+      if(Math.random()<[.95,.45,.7,.9,.45,.65][s]){ let j=esc.indexOf(MUS.mel); if(j<0) j=7; j=Math.max(0,Math.min(esc.length-1,j+[-2,-1,-1,1,1,2,0][Math.floor(Math.random()*7)]));
+        if(s===0){ const alvo=tri.map(n=>raiz+24+n); MUS.mel=alvo.reduce((a,b)=>Math.abs(b-esc[j])<Math.abs(a-esc[j])?b:a); } else MUS.mel=esc[j];
+        tone(mtof(MUS.mel),0,.32,'triangle',.1,null,'mus',t); } }},
+  masmorra:{dur:.6,tocar(i,t){ const s=i%8, bar=Math.floor(i/8)%2, raiz=bar?37:38;
+      if(s===0){ tone(mtof(raiz),0,5,'sine',.3,null,'mus',t); tone(mtof(raiz+12),0,4.5,'triangle',.06,null,'mus',t); tone(mtof(raiz+19),0,4,'sine',.04,null,'mus',t+.4); }
+      if(Math.random()<.28){ const n=[62,63,65,67,69,70,74,75][Math.floor(Math.random()*8)]; tone(mtof(n+12),0,2.6,'sine',.07,null,'mus',t); tone(mtof(n+24),0,1.2,'sine',.015,null,'mus',t); }
+      if(Math.random()<.06) noise(0,.04,.12,3200+Math.random()*2000,'mus',t);
+      if(s===4&&Math.random()<.4) noise(0,.35,.25,90,'mus',t); }},
+  combate:{dur:.15,tocar(i,t){ const s=i%16, bar=Math.floor(i/16)%4, raiz=[38,34,36,33][bar];
+      if([0,6,8,14].includes(s)) tone(130,0,.2,'sine',.55,40,'mus',t);
+      if(s===4||s===12) noise(0,.13,.32,1600,'mus',t); if(s%2===1) noise(0,.025,.06,6000,'mus',t);
+      if(s%2===0) tone(mtof(raiz+[0,0,12,0,7,0,12,10][s/2]),0,.14,'square',.045,null,'mus',t);
+      if(s===0||s===3||s===6) tone(mtof(raiz+24+(s===3?3:s===6?7:0)),0,.4,'sawtooth',.03,null,'mus',t);
+      if(s===10&&bar===3) [0,3,7].forEach(n=>tone(mtof(raiz+36+n),0,.5,'triangle',.05,null,'mus',t)); }}
+};
+function musicaTick(){ const a=AC; if(!a||a.state!=='running') return; const tr=trilhaAtual();
+  if(tr!==MUS.trilha){ MUS.trilha=tr; MUS.passo=0; MUS.t=Math.max(MUS.t,a.currentTime+.1); }
+  const T=TRILHAS[tr]; if(!T) return; if(MUS.t<a.currentTime) MUS.t=a.currentTime+.05;
+  while(MUS.t<a.currentTime+.5){ try{ T.tocar(MUS.passo,MUS.t); }catch(e){} MUS.t+=T.dur; MUS.passo++; } }
+function musicaLigar(){ if(!CFG.musica){ musicaParar(); return; } if(!actx()) return; aplicarVolumes(); if(!MUS.timer){ MUS.t=0; MUS.trilha=null; MUS.timer=setInterval(musicaTick,120); musicaTick(); } }
+function musicaParar(){ if(MUS.timer){ clearInterval(MUS.timer); MUS.timer=null; } }
+document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden){ AC.suspend(); if(vozAudio) vozAudio.pause(); } else AC.resume(); });
+document.addEventListener('pointerdown',()=>{ actx(); musicaLigar(); setTimeout(()=>{ if(!(Math.random()<.35&&falaSolta(1))) fala('abrir',.6); },300); },{once:true});
 
 /* ---------- ajustes, backup e tutorial ---------- */
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function togRow(k,l,desc){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
-function ajustesBox(){ modal(`<h2>${ic('gear')} Ajustes</h2>
-  ${togRow('som','Sons','Dados rolando, crítico, dano, cura, moedas e subida de nível.')}
-  ${togRow('vib','Vibração','O celular treme nos dados, no dano e quando é a sua vez.')}
-  ${togRow('voz','Voz do narrador','Piadas e dicas faladas no crítico, na falha, ao subir de nível e no combate.'+(VOZ?'':' Os áudios ainda não foram instalados nesta versão.'))}
+function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
+function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
+function ajustesBox(){ const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
+  modal(`<h2>${ic('gear')} Ajustes</h2>
+  <div class="aj-sec"><b>Volume geral</b>${volRow('geral','Tudo')}</div>
+  <div class="aj-sec">${togRow('som','Efeitos sonoros','Dados rolando, crítico, dano, cura, moedas e subida de nível.')}${volRow('volSom','Volume')}</div>
+  <div class="aj-sec">${togRow('musica','Música de fundo','Trilha tocada enquanto você usa o app.','musicaLigar()')}${volRow('volMus','Volume')}
+    <div class="vol-row"><span class="small muted">Trilha</span><select onchange="CFG.trilha=this.value;saveCfg();musicaLigar()" style="grid-column:2/4">${tr.map(([v,n])=>`<option value="${v}" ${CFG.trilha===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
+  <div class="aj-sec">${togRow('voz','Voz do narrador','Fala no crítico, na falha, ao subir de nível, no dano e no combate.'+(VOZ?'':' Os áudios ainda não foram instalados nesta versão.'),"if(this.checked)fala('abrir',1,true)")}${volRow('volVoz','Volume')}
+    ${togRow('piadas','Piadas e dicas','O narrador conta uma piada ou dá uma dica de vez em quando.','void 0')}
+    ${VOZ?`<button class="btn ghost full" style="margin-top:6px" onclick="fala(VOZ.piada?'piada':'dica',1,true)">Contar uma piada agora</button>`:''}</div>
+  <div class="aj-sec">${togRow('vib','Vibração','O celular treme nos dados, no dano e quando é a sua vez.')}</div>
   <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost full" onclick="backupAll()">${ic('pack')} Backup de todas as fichas</button><button class="btn ghost full" onclick="closeModal();importChar()">Importar ficha ou restaurar backup</button><button class="btn ghost full" onclick="closeModal();tutorial(0)">${ic('book')} Ver o tutorial</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
 function blobToB64(b){ return new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(b); }); }
 async function saveFile(name,blob,title,preferShare){ try{

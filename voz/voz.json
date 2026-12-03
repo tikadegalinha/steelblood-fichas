@@ -1,0 +1,238 @@
+{
+    "abrir":  [
+                  {
+                      "f":  "abrir_1.mp3",
+                      "t":  "Bem-vindo de volta, aventureiro. Suas fichas sentiram sua falta. Eu não, mas elas sim."
+                  },
+                  {
+                      "f":  "abrir_2.mp3",
+                      "t":  "Pegue os dados, chame os amigos e esconda os salgadinhos do mestre."
+                  },
+                  {
+                      "f":  "abrir_3.mp3",
+                      "t":  "Mais uma sessão de Steel Blood. Que os seus dados sejam generosos e o mestre, distraído."
+                  },
+                  {
+                      "f":  "abrir_4.mp3",
+                      "t":  "Ah, você voltou. Espero que dessa vez o personagem sobreviva até o fim da sessão."
+                  }
+              ],
+    "dica":  [
+                 {
+                     "f":  "dica_1.mp3",
+                     "t":  "Dica do narrador: descansar duas horas recupera um quinto da vida e da mana. Dormir oito horas recupera tudo."
+                 },
+                 {
+                     "f":  "dica_2.mp3",
+                     "t":  "Dica: dois seis nos dados é acerto crítico. O dano dobra e o inimigo chora."
+                 },
+                 {
+                     "f":  "dica_3.mp3",
+                     "t":  "Dica: errou alguma coisa na ficha? Toque em desfazer. Eu juro que não conto pra ninguém."
+                 },
+                 {
+                     "f":  "dica_4.mp3",
+                     "t":  "Dica: a Defesa é sete, mais Agilidade, mais armadura e escudo. Decore isso e impressione o mestre."
+                 },
+                 {
+                     "f":  "dica_5.mp3",
+                     "t":  "Dica: munição acaba. Conte suas flechas antes de bancar o herói."
+                 },
+                 {
+                     "f":  "dica_6.mp3",
+                     "t":  "Dica: sem cura por perto, ficar com zero de vida é um péssimo plano de carreira."
+                 }
+             ],
+    "critico":  [
+                    {
+                        "f":  "critico_1.mp3",
+                        "t":  "Acerto crítico! Alguém chama uma ambulância para o inimigo."
+                    },
+                    {
+                        "f":  "critico_2.mp3",
+                        "t":  "Dois seis! Os deuses dos dados sorriram para você hoje."
+                    },
+                    {
+                        "f":  "critico_3.mp3",
+                        "t":  "Crítico! Pode fazer a dancinha da vitória. Eu deixo."
+                    },
+                    {
+                        "f":  "critico_4.mp3",
+                        "t":  "Que golpe! Isso vai entrar para as canções dos bardos."
+                    },
+                    {
+                        "f":  "critico_5.mp3",
+                        "t":  "Crítico! O mestre está anotando isso para se vingar depois."
+                    }
+                ],
+    "falha":  [
+                  {
+                      "f":  "falha_1.mp3",
+                      "t":  "Falha crítica. Os dados decidiram que hoje não é o seu dia."
+                  },
+                  {
+                      "f":  "falha_2.mp3",
+                      "t":  "Tudo um. Impressionante. De um jeito muito, muito ruim."
+                  },
+                  {
+                      "f":  "falha_3.mp3",
+                      "t":  "Falha crítica! Talvez seja melhor deixar outra pessoa tentar."
+                  },
+                  {
+                      "f":  "falha_4.mp3",
+                      "t":  "Ops. Acho que o seu personagem tropeçou na própria capa."
+                  },
+                  {
+                      "f":  "falha_5.mp3",
+                      "t":  "Falha crítica. Vou fingir que não vi. Mas o mestre viu."
+                  }
+              ],
+    "nivel":  [
+                  {
+                      "f":  "nivel_1.mp3",
+                      "t":  "Subiu de nível! Seu personagem está mais forte e um pouco mais convencido."
+                  },
+                  {
+                      "f":  "nivel_2.mp3",
+                      "t":  "Novo nível! Escolha bem a habilidade. O mestre já está preparando monstros maiores."
+                  },
+                  {
+                      "f":  "nivel_3.mp3",
+                      "t":  "Nível novo, problemas novos. Parabéns, herói."
+                  },
+                  {
+                      "f":  "nivel_4.mp3",
+                      "t":  "Mais um nível! Daqui a pouco você enfrenta um dragão. Ou foge de um, com estilo."
+                  }
+              ],
+    "caiu":  [
+                 {
+                     "f":  "caiu_1.mp3",
+                     "t":  "Zero de vida. Alguém do grupo, por favor, se lembra de quem tem a poção?"
+                 },
+                 {
+                     "f":  "caiu_2.mp3",
+                     "t":  "Seu personagem caiu. Ainda dá para salvar com um teste de Inteligência, dificuldade dez."
+                 },
+                 {
+                     "f":  "caiu_3.mp3",
+                     "t":  "À beira da morte. É uma ótima hora para descobrir quem são os amigos de verdade."
+                 }
+             ],
+    "dano":  [
+                 {
+                     "f":  "dano_1.mp3",
+                     "t":  "Essa doeu até em mim."
+                 },
+                 {
+                     "f":  "dano_2.mp3",
+                     "t":  "Ai. Isso vai deixar marca."
+                 },
+                 {
+                     "f":  "dano_3.mp3",
+                     "t":  "Golpe pesado! Talvez seja hora de repensar a estratégia."
+                 },
+                 {
+                     "f":  "dano_4.mp3",
+                     "t":  "Mais um desses e o seu personagem vira lenda. Do tipo póstuma."
+                 }
+             ],
+    "combate":  [
+                    {
+                        "f":  "combate_1.mp3",
+                        "t":  "Rolem iniciativa! O combate começou."
+                    },
+                    {
+                        "f":  "combate_2.mp3",
+                        "t":  "Armas em punho! Quem for mais rápido age primeiro."
+                    },
+                    {
+                        "f":  "combate_3.mp3",
+                        "t":  "Combate! Lembrem: uma ação, um movimento, e nada de discutir regras por meia hora."
+                    }
+                ],
+    "vez":  [
+                {
+                    "f":  "vez_1.mp3",
+                    "t":  "É a sua vez. Faça valer a pena."
+                },
+                {
+                    "f":  "vez_2.mp3",
+                    "t":  "Sua vez, herói. O grupo está contando com você. Sem pressão."
+                },
+                {
+                    "f":  "vez_3.mp3",
+                    "t":  "Sua vez! Atacar, fugir ou fazer algo completamente imprevisível?"
+                }
+            ],
+    "loot":  [
+                 {
+                     "f":  "loot_1.mp3",
+                     "t":  "Tesouro! Confira o inventário antes que alguém do grupo reclame a parte dele."
+                 },
+                 {
+                     "f":  "loot_2.mp3",
+                     "t":  "Loot novo na mochila. Cuidado com o limite de carga."
+                 },
+                 {
+                     "f":  "loot_3.mp3",
+                     "t":  "O mestre foi generoso. Aproveite, isso não acontece sempre."
+                 }
+             ],
+    "piada":  [
+                  {
+                      "f":  "piada_1.mp3",
+                      "t":  "Por que o fantasma é péssimo mentiroso? Porque dá pra ver através dele."
+                  },
+                  {
+                      "f":  "piada_2.mp3",
+                      "t":  "Um bardo entra numa taverna. Dez minutos depois, a taverna inteira está devendo dinheiro pra ele."
+                  },
+                  {
+                      "f":  "piada_3.mp3",
+                      "t":  "O ladino do grupo jura que não pegou nada. Confere a sua mochila, só por garantia."
+                  },
+                  {
+                      "f":  "piada_4.mp3",
+                      "t":  "Por que o esqueleto não entrou na briga? Porque ele não tinha estômago pra isso."
+                  },
+                  {
+                      "f":  "piada_5.mp3",
+                      "t":  "O mestre disse que a sessão de hoje vai ser tranquila. Se eu fosse você, fazia um backup das fichas."
+                  },
+                  {
+                      "f":  "piada_6.mp3",
+                      "t":  "Regra de ouro do aventureiro: nunca, jamais, abra o baú que está sorrindo pra você."
+                  },
+                  {
+                      "f":  "piada_7.mp3",
+                      "t":  "Sabe a diferença entre um guerreiro e um mago? O guerreiro só lê a ficha depois que morre."
+                  },
+                  {
+                      "f":  "piada_8.mp3",
+                      "t":  "Dizem que o dragão guarda o tesouro há mil anos. Imagina os juros disso."
+                  },
+                  {
+                      "f":  "piada_9.mp3",
+                      "t":  "O clérigo do grupo cura todo mundo. Menos a vergonha daquela falha crítica."
+                  },
+                  {
+                      "f":  "piada_10.mp3",
+                      "t":  "Aventureiro experiente não é o que nunca cai. É o que sempre lembra quem tem a poção."
+                  }
+              ],
+    "xp":  [
+               {
+                   "f":  "xp_1.mp3",
+                   "t":  "Pontos de experiência! Cada um conta na jornada."
+               },
+               {
+                   "f":  "xp_2.mp3",
+                   "t":  "Mais experiência. Dez pontos e você sobe de nível."
+               },
+               {
+                   "f":  "xp_3.mp3",
+                   "t":  "Experiência recebida. O seu personagem aprendeu alguma coisa. Espero."
+               }
+           ]
+}
