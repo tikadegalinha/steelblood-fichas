@@ -1506,7 +1506,10 @@ document.addEventListener('pointerdown',()=>{ actx(); musicaLigar(); setTimeout(
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
-function ajustesBox(){ const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
+const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
+function copiarLinkDl(){ const ok=()=>toast('Link copiado: é só colar e mandar'); const falha=()=>{ prompt('Copie o link:',DL_URL); };
+  try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(DL_URL).then(ok,falha); else falha(); }catch(e){ falha(); } }
+function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
   modal(`<h2>${ic('gear')} Ajustes</h2>
   <div class="aj-sec"><b>Aparência</b><div class="seg" style="margin-top:8px" role="group" aria-label="Tema">${[['claro','sol','Claro'],['escuro','lua','Escuro'],['auto','gear','Automático']].map(([v,i,n])=>`<button class="${CFG.tema===v?'on':''}" onclick="setTema('${v}');ajustesBox()" aria-pressed="${CFG.tema===v}">${ic(i)} ${n}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Automático segue o tema do celular ou do computador.</p></div>
   <div class="aj-sec"><b>Volume geral</b>${volRow('geral','Tudo')}</div>
@@ -1517,6 +1520,8 @@ function ajustesBox(){ const tr=[['auto','Automática (taverna; combate na luta)
     ${togRow('piadas','Piadas e dicas','O narrador conta uma piada ou dá uma dica de vez em quando.','void 0')}
     ${VOZ?`<button class="btn ghost full" style="margin-top:6px" onclick="fala(VOZ.piada?'piada':'dica',1,true)">Contar uma piada agora</button>`:''}</div>
   <div class="aj-sec">${togRow('vib','Vibração','O celular treme nos dados, no dano e quando é a sua vez.')}</div>
+  <div class="aj-sec"><b>Programa para Windows</b><p class="small muted" style="margin:4px 0 8px">${document.documentElement.dataset.plat==='desktop'?'Baixe o app para abrir numa janela própria no computador, ou mande o link para os amigos.':'Mande este link para quem joga pelo computador.'}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn full" href="${DL_URL}" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Baixar para Windows</a><button class="btn ghost full" onclick="copiarLinkDl()">${ic('link')} Copiar link</button></div></div>
   <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost full" onclick="backupAll()">${ic('pack')} Backup de todas as fichas</button><button class="btn ghost full" onclick="closeModal();importChar()">Importar ficha ou restaurar backup</button><button class="btn ghost full" onclick="closeModal();tutorial(0)">${ic('book')} Ver o tutorial</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
 function blobToB64(b){ return new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(b); }); }
 async function saveFile(name,blob,title,preferShare){ try{
