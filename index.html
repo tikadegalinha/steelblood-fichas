@@ -244,6 +244,14 @@ textarea.t{min-height:110px;resize:vertical}
 .tok.oculto{opacity:.45}.tok.caido>img,.tok.caido>.ini{filter:grayscale(1) brightness(.55)}
 .tok:focus-visible{outline:3px solid #ffd34d;outline-offset:1px;border-radius:50%}
 .mghost{position:absolute;display:none;border:3px dashed #ffd34d;background:rgba(255,211,77,.2);pointer-events:none;z-index:1;box-sizing:border-box}
+.mboard.ferr{touch-action:none;cursor:crosshair}.mboard.ferr .tok{pointer-events:none}
+.mfog,.mover{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.mfog{z-index:5}.mfog path{fill:#0d0c0b}.mfog.mestre path{fill:rgba(0,0,0,.55)}
+.mover{z-index:7}.mover .ar{fill:rgba(192,38,45,.32);stroke:#c0262d;stroke-width:.04}.mover line{stroke:#c0262d;stroke-width:.12;stroke-linecap:round}.mover circle{fill:#c0262d}
+.mmed{position:absolute;padding:3px 8px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;max-width:260px}
+.mmodo{margin-top:8px;display:grid;gap:6px}.mmodo .seg{margin:0}
+.tok .mcond{position:absolute;right:-3px;top:-3px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:1}
+.tok .mcond i{font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--cc,#7b3fb0);border:1.5px solid #000;border-radius:3px;padding:2px 3px;text-transform:uppercase}
 .mdist{position:absolute;display:none;padding:2px 7px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;white-space:nowrap}
 .mvez{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .mcor{width:28px;height:28px;padding:0;border:2px solid var(--ink);border-radius:50%;cursor:pointer}.mcor.on{outline:3px solid var(--ink);outline-offset:2px}
@@ -252,6 +260,8 @@ textarea.t{min-height:110px;resize:vertical}
 .map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:62vh;overflow:auto}
 .map-it{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--ink);background:var(--card)}.map-it:focus-visible{outline:3px solid var(--blood)}
 .map-it img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.map-it span{display:block;padding:4px 6px;font-weight:700;font-size:.85rem}
+.entry .resumo{margin:6px 0 2px;line-height:1.35;color:var(--ink)}
+html.offline body::before{content:'Sem internet · modo offline';position:fixed;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:999;font:800 11px/1.6 system-ui,sans-serif;background:#111;color:#fff;padding:2px 10px;border-radius:10px;pointer-events:none;text-transform:uppercase;letter-spacing:.4px}
 .bib-gen{position:absolute;top:4px;left:4px;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--card);font-style:normal;font-weight:800;font-size:17px;line-height:1;pointer-events:none}
 .bib-gen.f{color:#b0306a}.bib-gen.m{color:#2a5db0}
 .bib-it>button:first-child{all:unset;cursor:pointer;display:block;width:100%;border:2px solid var(--ink);background:#000;box-sizing:border-box}
@@ -596,6 +606,11 @@ function undo(){ const c=cur(); const st=c&&UNDO[c.id]; if(!st||!st.length) retu
   saveLocal(); try{ window.SB&&window.SB.onSave(); }catch(e){} render(); toast('Última alteração desfeita'); }
 let view={screen:'list', id:null, tab:'ficha', step:0};
 let rolls=[]; let lastRoll=null;
+try{ const v=JSON.parse(localStorage.getItem('steelblood.rolagens')||'[]'); if(Array.isArray(v)) rolls=v.slice(0,60); }catch(e){}
+let ATALHOS=[]; try{ const v=JSON.parse(localStorage.getItem('steelblood.atalhos')||'[]'); if(Array.isArray(v)) ATALHOS=v; }catch(e){}
+/* guarda a rolagem com o nome de quem rolou (a ficha aberta) e a hora */
+function registrarRolagem(r){ r.em=Date.now(); if(view.screen==='sheet'&&view.id){ const c=store.chars.find(x=>x.id===view.id); if(c){ r.cid=c.id; r.quem=c.nome||'Sem nome'; } }
+  rolls.unshift(r); rolls=rolls.slice(0,60); try{ localStorage.setItem('steelblood.rolagens',JSON.stringify(rolls)); }catch(e){} }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -714,7 +729,7 @@ function rollTest(label,mod,n=2,diff=null){
   const sum=dice.reduce((a,b)=>a+b,0)+mod;
   const crit=dice.filter(x=>x===6).length>=2, fumble=dice.every(x=>x===1);
   lastRoll={label,dice,mod,total:sum,crit,fumble,diff,kind:'teste'};
-  rolls.unshift(lastRoll); rolls=rolls.slice(0,12);
+  registrarRolagem(lastRoll);
   if(crit){ sfx('critico'); fala('critico'); } else if(fumble){ sfx('falha'); fala('falha'); } else sfx('dado');
   shareRoll();
 }
@@ -722,7 +737,7 @@ function rollFormula(label,formula,dobro=false){
   // "3 + 2d6 + 2"
   let n=0,flat=0; for(const p of formula.split('+').map(s=>s.trim())){ const m=p.match(/^(\d+)d6$/); if(m) n+=+m[1]; else if(p) flat+=+p||0; }
   const dice=Array.from({length:n},d6); let total=dice.reduce((a,b)=>a+b,0)+flat; if(dobro) total*=2;
-  lastRoll={label,dice,mod:flat,total,kind:'dano',dobro}; rolls.unshift(lastRoll); rolls=rolls.slice(0,12);
+  lastRoll={label,dice,mod:flat,total,kind:'dano',dobro}; registrarRolagem(lastRoll);
   sfx('dado'); shareRoll();
 }
 function dieHTML(v,anim){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[v];
@@ -752,7 +767,8 @@ function newChar(){
   const c={id:uid(),nome:'',jogador:'',conceito:'',aparencia:'',nivel:1,xp:0,attr:{for:2,agi:2,int:2},niveis:[],habs:[],itens:[],acessorio:null,moedas:400,pv:0,pm:0,cond:[],notas:'',criado:false};
   store.chars.unshift(c); save(); view={screen:'create',id:c.id,step:0,tab:'ficha'}; render();
 }
-function openChar(id){ const c=store.chars.find(x=>x.id===id); snapChar(c); falaSolta(.2); view={screen:c.criado?'sheet':'create',id,step:0,tab:'ficha'}; render(); window.scrollTo(0,0); }
+function criaPasso(d){ const c=cur(); view.step=Math.max(0,Math.min(3,view.step+d)); if(c){ c.passo=view.step; save(); } render(); scrollTo(0,0); }
+function openChar(id){ const c=store.chars.find(x=>x.id===id); snapChar(c); falaSolta(.2); view={screen:c.criado?'sheet':'create',id,step:c.criado?0:Math.min(3,c.passo||0),tab:'ficha'}; render(); window.scrollTo(0,0); }
 function back(){ if(view.fromMesa){ openMesa(view.fromMesa); return; } view={screen:'list'}; render(); }
 
 /* creation */
@@ -784,8 +800,8 @@ function createScreen(){
   <div class="progress">${STEPS.map((_,i)=>`<div class="${i<=s?'on':''}"></div>`).join('')}</div>
   <h1 class="step-title">${ic(['quill','axe','book','chest'][s])}Passo ${s+1}: ${STEPS[s]}</h1>
   ${body}
-  <div class="row" style="margin-top:12px">${s>0?`<button class="btn ghost" onclick="view.step--;render();scrollTo(0,0)">Voltar</button>`:''}<div style="flex:1"></div>
-  ${s<3?`<button class="btn red" ${canNext?'':'disabled'} onclick="view.step++;render();scrollTo(0,0)">Próximo: ${STEPS[s+1]}</button>`:`<button class="btn red" onclick="finishChar()">Concluir ficha</button>`}</div>${credit()}`;
+  <div class="row" style="margin-top:12px">${s>0?`<button class="btn ghost" onclick="criaPasso(-1)">Voltar</button>`:''}<div style="flex:1"></div>
+  ${s<3?`<button class="btn red" ${canNext?'':'disabled'} onclick="criaPasso(1)">Próximo: ${STEPS[s+1]}</button>`:`<button class="btn red" onclick="finishChar()">Concluir ficha</button>`}</div>${credit()}`;
 }
 function adjAttr(k,v){ const c=cur(); c.attr[k]=Math.max(1,Math.min(3,c.attr[k]+v)); save(); render(); }
 function finishChar(){ const c=cur(); const used=c.habs.reduce((a,e)=>a+slotValue(e),0);
@@ -901,7 +917,22 @@ function drawPicker(){
   ${pk.tab==='magia'?`<div class="scroller" style="margin-top:8px">${els.map(e=>`<button class="chip ${pk.el===e?'on':''}" onclick="pk.el='${e}';drawPicker()">${ICO[e]?ic(e):''}${e}</button>`).join('')}</div>`:''}
   <input class="t" id="pq" style="margin-top:8px" placeholder="Buscar por nome ou efeito" value="${esc(pk.q)}" oninput="pk.q=this.value;drawPickerList()">
   ${pk.tab==='truque'?'<p class="small muted">Dois truques ocupam uma escolha.</p>':''}
+  ${!q&&pk.tab!=='truque'?pickerSugestoes(list,c,nivel):''}
   <div id="plist">${pickerList(list,c,nivel)}</div>`);
+}
+/* Uma linha de resumo: a primeira frase da regra, curta. */
+function resumoRegra(d){ d=String(d||'').replace(/\s+/g,' ').trim(); const m=d.match(/^.{20,}?[.!?](\s|$)/); let r=(m?m[0]:d).trim(); if(r.length>130) r=r.slice(0,127).replace(/\s+\S*$/,'')+'…'; return r; }
+function semAcento(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+/* Sugere até 4 opções: combinam com o maior atributo e com palavras do conceito, sem requisito faltando. */
+function pickerSugestoes(list,c,nivel){
+  const at=c.attr||{}; const max=Math.max(...Object.values(at)); const fortes=Object.keys(at).filter(k=>at[k]===max).map(k=>semAcento(ATTR[k]));
+  const pal=semAcento(c.conceito+' '+(c.aparencia||'')).split(/[^a-z]+/).filter(w=>w.length>4).map(w=>w.slice(0,6));
+  const pts=list.map(x=>{ if((has(c,x.nome)&&!x.repetivel)||(x.criacao&&c.criado)) return null; if(reqCheck(c,x.req||x.requisito,nivel,x.nome).length) return null;
+    const t=semAcento(x.nome+' '+x.desc); let p=0; fortes.forEach(f=>{ if(t.includes(f)) p+=2; }); pal.forEach(w=>{ if(t.includes(w)) p+=3; }); if(!(x.req||x.requisito)) p+=1; return p>1?{x,p}:null; })
+    .filter(Boolean).sort((a,b)=>b.p-a.p).slice(0,4);
+  if(!pts.length) return '';
+  return `<div class="sug"><div class="small muted" style="margin:10px 0 6px">${ic('star')} Sugestões para ${esc(c.nome||'este personagem')} (pelo atributo mais alto${pal.length?' e pelo conceito':''})</div>
+    <div class="chips">${pts.map(({x})=>`<button class="chip" onclick="pk.q='${esc(x.nome).replace(/'/g,"\\'")}';drawPicker()">${esc(x.nome)}</button>`).join('')}</div></div>`;
 }
 function drawPickerList(){ const pos=$('#pq').selectionStart; drawPicker(); const i=$('#pq'); i.focus(); i.setSelectionRange(pos,pos); }
 function pickerList(list,c,nivel){
@@ -913,7 +944,8 @@ function pickerList(list,c,nivel){
     ${x.tipo==='magia'?`${elTags(x.elemento)}<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:(x.custo?`<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:'')}
     ${(x.req||x.requisito)?`<span class="tag ${miss.length?'warn':''}">Requisito: ${esc(x.req||x.requisito)}</span>`:''}${x.criacao?'<span class="tag">Só na criação</span>':''}${x.repetivel?'<span class="tag">Pode repetir</span>':''}${owned?'<span class="tag">Você já tem</span>':''}</div>
     <button class="btn sm ${dis?'ghost':''}" ${dis?'disabled':''} onclick="pick('${x.tipo}','${esc(x.nome).replace(/'/g,"\\'")}')">Adicionar</button></div>
-    <details><summary>Ver regra</summary><div class="desc">${esc(x.desc)}</div></details></div>`; }).join('');
+    <div class="resumo small">${esc(resumoRegra(x.desc))}</div>
+    <details><summary>Regra completa</summary><div class="desc">${esc(x.desc)}</div></details></div>`; }).join('');
 }
 function pick(tipo,nome){
   const c=cur(); const ref=tipo==='magia'?MAG[nome]:HAB[nome];
@@ -1022,7 +1054,7 @@ function diceTab(c,d){
   <p class="small muted">Dois ou mais 6 é acerto crítico. Todos os dados em 1 é falha crítica.</p></div>
   <div class="plate"><h2>${ic('down')} Dano de queda</h2><p class="small muted" style="margin:0">5 de dano por metro. Preparado para saltar, ignora metros iguais à sua Força ou Agilidade (a maior).</p>
   <div class="row" style="margin-top:8px"><input class="t" id="fm" type="number" inputmode="numeric" placeholder="Metros" style="max-width:120px"><label class="row small"><input type="checkbox" id="fp"> Preparado</label><button class="btn sm" onclick="fallCalc()">Calcular</button></div><p id="fr" class="small" style="margin:8px 0 0"></p></div>
-  <div class="plate"><h2>${ic('scroll')} Últimas rolagens</h2><div class="hist">${rolls.map(r=>`<div><b>${r.total}</b> · ${esc(r.label)} <span class="muted">(${r.dice.join(', ')})</span>${r.crit?' · crítico':''}${r.fumble?' · falha crítica':''}</div>`).join('')||'<div>Nenhuma ainda.</div>'}</div></div>${credit()}`;
+  <div class="plate"><h2>${ic('scroll')} Últimas rolagens</h2><div class="hist">${rolls.filter(r=>r.cid===c.id).slice(0,15).map(r=>`<div><b>${r.total}</b> · ${esc(r.label)} <span class="muted">(${r.dice.join(', ')})${r.em?' · '+hhmm(r.em):''}</span>${r.crit?' · crítico':''}${r.fumble?' · falha crítica':''}</div>`).join('')||'<div>Nenhuma ainda.</div>'}</div></div>${credit()}`;
 }
 function doRoll(){ const d=derived(cur()); const mod=(dz.attr==='none'?0:d.a[dz.attr]+d.testB)+(+$('#mz').value||0); dz.mod=+$('#mz').value||0;
   rollTest(dz.attr==='none'?'Rolagem livre':`Teste de ${ATTR[dz.attr]}`,mod,dz.n,dz.diff?+dz.diff:null); render();
@@ -1035,6 +1067,7 @@ function menu(){ modal(`<h2>${esc(cur().nome||'Ficha')}</h2><div style="display:
   <button class="btn ghost full" onclick="closeModal();openManual()">${ic('book')} Manual de regras</button>
   <button class="btn ghost full" onclick="view.screen='create';view.step=0;closeModal();render()">Refazer a criação</button>
   <button class="btn ghost full" onclick="closeModal();fichaImagem()">${ic('share')} Compartilhar como imagem</button>
+  ${window.AndroidBridge?'':`<button class="btn ghost full" onclick="closeModal();fichaImprimir()">${ic('scroll')} Imprimir ou salvar em PDF</button>`}
   <button class="btn ghost full" onclick="exportChar()">Fazer backup da ficha</button>
   <button class="btn ghost full" onclick="copyChar()">Copiar ficha como texto</button>
   <button class="btn red full" onclick="closeModal();delChar()">Excluir personagem</button>
@@ -1544,9 +1577,15 @@ function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'
     ${togRow('piadas','Piadas e dicas','O narrador conta uma piada ou dá uma dica de vez em quando.','void 0')}
     ${VOZ?`<button class="btn ghost full" style="margin-top:6px" onclick="fala(VOZ.piada?'piada':'dica',1,true)">Contar uma piada agora</button>`:''}</div>
   <div class="aj-sec">${togRow('vib','Vibração','O celular treme nos dados, no dano e quando é a sua vez.')}</div>
+  ${location.protocol==='https:'?`<div class="aj-sec"><b>Instalar como app</b><p class="small muted" style="margin:4px 0 8px">${window.SB_INSTALAR?'Coloca o ícone na tela inicial. Depois da primeira abertura funciona sem internet (a mesa online precisa de conexão).':'Funciona sem internet depois da primeira abertura. Para pôr na tela inicial: no Android, menu ⋮ › Instalar app; no iPhone, Compartilhar › Adicionar à Tela de Início.'}</p>${window.SB_INSTALAR?`<button class="btn full" onclick="instalarPwa()">${ic('down')} Instalar na tela inicial</button>`:''}</div>`:''}
   <div class="aj-sec"><b>Programa para Windows</b><p class="small muted" style="margin:4px 0 8px">${document.documentElement.dataset.plat==='desktop'?'Baixe o app para abrir numa janela própria no computador, ou mande o link para os amigos.':'Mande este link para quem joga pelo computador.'}</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn full" href="${DL_URL}" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Baixar para Windows</a><button class="btn ghost full" onclick="copiarLinkDl()">${ic('link')} Copiar link</button></div></div>
   <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost full" onclick="backupAll()">${ic('pack')} Backup de todas as fichas</button><button class="btn ghost full" onclick="closeModal();importChar()">Importar ficha ou restaurar backup</button><button class="btn ghost full" onclick="closeModal();tutorial(0)">${ic('book')} Ver o tutorial</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.SB_INSTALAR=e; });
+window.addEventListener('appinstalled',()=>{ window.SB_INSTALAR=null; toast('App instalado na tela inicial'); });
+async function instalarPwa(){ const e=window.SB_INSTALAR; if(!e) return; closeModal(); e.prompt(); try{ await e.userChoice; }catch(_){} window.SB_INSTALAR=null; }
+function avisoRede(){ const off=!navigator.onLine; document.documentElement.classList.toggle('offline',off); if(off) toast('Sem internet: fichas, dados e mapa avulso continuam funcionando'); }
+window.addEventListener('offline',avisoRede); if(!navigator.onLine) document.documentElement.classList.add('offline'); window.addEventListener('online',()=>{ document.documentElement.classList.remove('offline'); toast('Conexão de volta'); });
 function blobToB64(b){ return new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(b); }); }
 async function saveFile(name,blob,title,preferShare){ try{
   if(window.AndroidBridge&&AndroidBridge.shareFile){ AndroidBridge.shareFile(name,blob.type,await blobToB64(blob),title||name); return; }
@@ -1583,6 +1622,31 @@ function diarioDel(i){ const c=cur(); closeModal(); confirmBox('Excluir entrada'
 /* ---------- ficha como imagem ---------- */
 function loadImg(src){ return new Promise(ok=>{ if(!src) return ok(null); const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; }); }
 function fitTxt(g,t,w){ t=String(t||''); if(g.measureText(t).width<=w) return t; while(t.length&&g.measureText(t+'…').width>w) t=t.slice(0,-1); return t+'…'; }
+/* ficha completa em página A4, para imprimir ou "Salvar como PDF" na janela de impressão */
+function fichaImprimir(){ const c=cur(); if(!c) return; let d; try{ d=derived(c); }catch(e){ toast('Termine a ficha antes de imprimir'); return; }
+  if(window.AndroidBridge){ toast('No app de celular use "Compartilhar como imagem". Para PDF, abra o site no navegador.'); return; }
+  const E=s=>esc(String(s==null?'':s)); let atq=[]; try{ atq=attacks(c,d); }catch(e){}
+  const habs=c.habs.map(h=>{ const r=h.tipo==='magia'?MAG[h.nome]:HAB[h.nome]; return `<div class="it"><b>${E(h.nome)}${h.nota?` (${E(h.nota)})`:''}</b>${r&&r.custo?` <i>${E(r.custo)}</i>`:''}<p>${E(r?r.desc:'')}</p></div>`; }).join('');
+  const itens=c.itens.map(i=>`<li>${E(i.nome)}${(i.qtd||1)>1?` ×${i.qtd}`:''}${i.n?` (${i.n})`:''}${i.equipado?' — equipado':''}${i.desc?` · ${E(i.desc)}`:''}</li>`).join('');
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${E(c.nome||'Ficha')} · Steel Blood</title><style>
+  @page{size:A4;margin:14mm}body{font:11pt/1.4 'Fira Sans',system-ui,sans-serif;color:#000;margin:0}h1{font:700 26pt/1 Impact,'Arial Narrow',sans-serif;margin:0;letter-spacing:.5px}
+  h2{font:700 13pt/1 Impact,'Arial Narrow',sans-serif;background:#000;color:#fff;padding:5px 8px;margin:14px 0 6px;letter-spacing:.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top{display:flex;gap:14px;align-items:flex-start;border-bottom:4px solid #c8372d;padding-bottom:10px}.top img{width:110px;height:138px;object-fit:cover;border:3px solid #000}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}.b{border:2px solid #000;text-align:center;padding:4px 2px}.b b{display:block;font-size:17pt}.b span{font-size:8pt;font-weight:700;text-transform:uppercase}
+  table{width:100%;border-collapse:collapse}td,th{border:1px solid #000;padding:3px 6px;text-align:left;font-size:10pt}.it{break-inside:avoid;margin:0 0 6px}.it p{margin:2px 0 0;font-size:9.5pt}.it i{font-size:9pt}
+  ul{margin:0;padding-left:18px}.muted{color:#444}.foot{margin-top:16px;font-size:8pt;color:#555;border-top:1px solid #999;padding-top:4px}</style></head><body>
+  <div class="top">${c.retrato?`<img src="${E(c.retrato)}" alt="">`:''}<div style="flex:1"><h1>${E(c.nome||'Sem nome')}</h1><div>${E(c.conceito||'')}</div><div class="muted">Jogador: ${E(c.jogador||'—')} · Nível ${c.nivel} · ${c.xp||0} PE · ${c.moedas||0} moedas</div>${c.aparencia?`<div class="muted" style="margin-top:4px">${E(c.aparencia)}</div>`:''}
+  <div class="grid">${[['Força',d.a.for],['Agilidade',d.a.agi],['Inteligência',d.a.int],['Vida',`${c.pv}/${d.pvMax}`],['Mana',`${c.pm}/${d.pmMax}`],['Defesa',d.def],['Mover',d.mov+' m']].map(([l,v])=>`<div class="b"><b>${E(v)}</b><span>${l}</span></div>`).join('')}</div></div></div>
+  ${(c.cond||[]).length?`<p><b>Condições:</b> ${E(c.cond.join(', '))}</p>`:''}
+  ${atq.length?`<h2>ATAQUES</h2><table><tr><th>Ataque</th><th>Dano</th><th>Tipo</th><th>Alcance</th></tr>${atq.map(a=>`<tr><td>${E(a.nome)}</td><td>${E(dmgText(a.base,d))}</td><td>${E(a.tipo)}</td><td>${E(a.alcance)}</td></tr>`).join('')}</table>`:''}
+  <h2>HABILIDADES E MAGIAS</h2>${habs||'<p class="muted">Nenhuma.</p>'}
+  <h2>EQUIPAMENTO</h2>${itens?`<ul>${itens}</ul>`:'<p class="muted">Nada.</p>'}
+  ${c.notas?`<h2>NOTAS</h2><p style="white-space:pre-wrap">${E(c.notas)}</p>`:''}
+  <div class="foot">Fichas Steel Blood · Steel Blood © Cezar Guida de Carvalho, licença CC BY 4.0</div></body></html>`;
+  let f=document.getElementById('printframe'); if(f) f.remove(); f=document.createElement('iframe'); f.id='printframe'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f); const doc=f.contentWindow.document; doc.open(); doc.write(html); doc.close();
+  const go=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Não deu para abrir a impressão'); } };
+  const imgs=[...doc.images]; if(!imgs.length) setTimeout(go,150); else Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{ i.onload=i.onerror=r; }))).then(()=>setTimeout(go,100)); }
 async function fichaImagem(){ const c=cur(), d=derived(c); toast('Montando a imagem…');
   const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
   try{ await document.fonts.ready; }catch(e){}
@@ -1682,8 +1746,16 @@ function mesaRoll(){ modal(`<h2>${ic('d6')} Rolar dados</h2><div class="seg"><bu
 function mesaRollOk(){ const lbl=$('#mrl').value.trim()||'Mestre', n=Math.max(1,Math.min(12,+$('#mrn').value||2)), mod=+$('#mrm').value||0, sec=$('#mrs').checked, dano=$('#mr2').classList.contains('on');
   if(dano) rollFormula(lbl,`${n}d6${mod?' + '+mod:''}`); else rollTest(lbl,mod,Math.min(3,n));
   const r=lastRoll; if(!sec) sendEvento(view.mesa,{tipo:'rolagem',nome:'Mestre',label:lbl,dados:r.dice,mod:r.mod||0,total:r.total,crit:!!r.crit,fumble:!!r.fumble}); showRollModal(); }
-function eventosPlate(){ const ev=NET.eventos||[];
-  return `<div class="plate"><h2>${ic('scroll')} Rolagens e avisos</h2>${ev.length?`<div class="log ev">${ev.map(e=>`<div><span class="muted small">${hhmm(e.em)}</span> ${e.tipo==='rolagem'?`<b>${esc(e.nome)}</b> · ${esc(e.label)}: <b class="evt">${esc(e.total)}</b> <span class="muted small">(${(e.dados||[]).map(Number).join(' + ')}${e.mod?(e.mod>0?' + ':' − ')+Math.abs(e.mod):''})</span>${e.crit?' <span class="tag crit">CRÍTICO</span>':''}${e.fumble?' <span class="tag warn">FALHA CRÍTICA</span>':''}`:`${ic('star')} ${esc(e.texto)}`}</div>`).join('')}</div>`:'<p class="muted small" style="margin:0">As rolagens dos personagens da mesa e os avisos do mestre aparecem aqui ao vivo.</p>'}</div>`; }
+let CHAT_RASC='';
+function meuNomeMesa(){ const m=NET.mesaInfo, me=NET.user&&NET.user.uid; if(m&&m.mestre===me) return 'Mestre';
+  const f=(NET.fichas||[]).find(f=>f.uid===me); return (f&&f.c&&f.c.nome)||(NET.user&&NET.user.displayName)||'Jogador'; }
+function mesaChat(){ const i=$('#mchat'), txt=String(i?i.value:CHAT_RASC).trim().slice(0,300); if(!txt) return; if(!navigator.onLine){ toast('Sem internet: a mensagem não foi enviada'); return; }
+  sendEvento(view.mesa,{tipo:'chat',nome:meuNomeMesa(),texto:txt}); CHAT_RASC=''; if(i){ i.value=''; i.focus(); } sfx('clique'); }
+function eventosPlate(){
+  return `<div class="plate"><h2>${ic('scroll')} Rolagens, avisos e conversa</h2>
+  <div class="row" style="gap:6px;margin-bottom:8px"><input class="t" id="mchat" maxlength="300" placeholder="Mensagem para a mesa" value="${esc(CHAT_RASC)}" oninput="CHAT_RASC=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();mesaChat();}" style="flex:1;min-width:0"><button class="btn sm" onclick="mesaChat()">Enviar</button></div>
+  <div id="mlog">${eventosLog()}</div></div>`; }
+function eventosLog(){ const ev=NET.eventos||[]; return `${ev.length?`<div class="log ev">${ev.map(e=>`<div><span class="muted small">${hhmm(e.em)}</span> ${e.tipo==='chat'?`<b>${esc(e.nome||'?')}:</b> ${esc(e.texto)}`:e.tipo==='rolagem'?`<b>${esc(e.nome)}</b> · ${esc(e.label)}: <b class="evt">${esc(e.total)}</b> <span class="muted small">(${(e.dados||[]).map(Number).join(' + ')}${e.mod?(e.mod>0?' + ':' − ')+Math.abs(e.mod):''})</span>${e.crit?' <span class="tag crit">CRÍTICO</span>':''}${e.fumble?' <span class="tag warn">FALHA CRÍTICA</span>':''}`:`${ic('star')} ${esc(e.texto)}`}</div>`).join('')}</div>`:'<p class="muted small" style="margin:0">As rolagens, os avisos do mestre e as mensagens da mesa aparecem aqui ao vivo.</p>'}`; }
 let notasT=null;
 function notasPlate(id){ const m=NET.mesas.find(x=>x.id===id); return `<div class="plate"><h2>${ic('quill')} Anotações do mestre</h2><p class="small muted" style="margin:0 0 6px">Só você vê. NPCs, pistas, o que aconteceu na última sessão.</p><textarea class="t" style="min-height:160px" oninput="saveNotas('${esc(id)}',this.value)">${esc((m&&m.notas)||'')}</textarea></div>`; }
 function saveNotas(id,v){ const m=NET.mesas.find(x=>x.id===id); if(m) m.notas=v; clearTimeout(notasT); notasT=setTimeout(()=>netCall('notas',id,v).catch(()=>{}),800); }
@@ -1803,7 +1875,7 @@ function checkMinhaVez(m){ const cb=m&&m.combate; if(!cb||!cb.rodada||!cb.ordem|
 const MAPA_TEX={papel:['Papel','#efe6d2',0],grama:['Grama','#7d9b54',0],pedra:['Pedra','#8d8a84',0],madeira:['Madeira','#9b7048',0],areia:['Areia','#d9c08a',0],escuro:['Masmorra escura','#34302b',1]};
 const MAPA_CORES=['#2a5db0','#c0262d','#2e8b4e','#d08a12','#7b3fb0','#1a1a1a','#e8e8e8'];
 const MAPA_PAD={cols:24,rows:16,m:1.5,fundo:'',tex:'papel'};
-let MAPA={sel:null,drag:null,pend:false,zoom:1,av:{nome:'',cor:'#c0262d'}};
+let MAPA={sel:null,drag:null,pend:false,zoom:1,av:{nome:'',cor:'#c0262d'},modo:'mover',forma:'circulo',med:null,pincel:'1',pTam:1,comoJog:false,pinta:null};
 let MAPA_LOCAL={cfg:{...MAPA_PAD},tokens:{}};
 try{ const x=JSON.parse(localStorage.getItem('steelblood.mapa')||'null'); if(x&&x.cfg) MAPA_LOCAL={cfg:{...MAPA_PAD,...x.cfg},tokens:x.tokens||{}}; }catch(e){}
 function mapaGuardarLocal(){ try{ localStorage.setItem('steelblood.mapa',JSON.stringify(MAPA_LOCAL)); }catch(e){ toast('O aparelho está sem espaço: a imagem do mapa é grande demais'); } }
@@ -1837,25 +1909,25 @@ function mapaImg(t){ if(t.img) return t.img;
 const mapaIni=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
 /* ordem de combate: na mesa vem do documento da mesa; sozinho, do combate do aparelho */
 function mapaOrdem(){ if(view.mesa){ const cb=NET.mesaInfo&&NET.mesaInfo.combate; if(!cb||!cb.ordem) return {l:[],vez:null,rodada:0}; return {l:cb.ordem,vez:cb.rodada?cb.ordem[cb.turno]:null,rodada:cb.rodada||0}; }
-  const cb=CB(); const l=cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,cid:p.charId||p.mesaCid||null,nome:st.nome,pv:st.pv,pvMax:st.pvMax}; }); return {l,vez:cb.rodada?l[cb.turno]:null,rodada:cb.rodada||0}; }
+  const cb=CB(); const l=cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,cid:p.charId||p.mesaCid||null,nome:st.nome,pv:st.pv,pvMax:st.pvMax,cond:st.cond||[]}; }); return {l,vez:cb.rodada?l[cb.turno]:null,rodada:cb.rodada||0}; }
 const mapaCasa=(t,o)=>!!(o&&((t.pid&&o.id===t.pid)||(t.cid&&o.cid===t.cid)));
 function mapaCelula(){ const C=mapaCfg(), app=$('#app'); const w=Math.min(app&&app.clientWidth?app.clientWidth-56:innerWidth-40,1400); return Math.round(Math.max(26,Math.min(72,w/C.cols))*MAPA.zoom); }
 function mapaZoom(d){ MAPA.zoom=clamp(Math.round((MAPA.zoom+d*.25)*100)/100,.5,2.5); mapaRedesenhar(true); }
 
-function mapaTokHTML(id,t,cell,ord){ const sz=(t.tam||1)*cell, img=mapaImg(t), o=ord.l.find(x=>mapaCasa(t,x)), vez=mapaCasa(t,ord.vez), pct=o&&o.pvMax?Math.max(0,Math.min(100,o.pv/o.pvMax*100)):null, caido=!!(o&&o.pvMax&&o.pv<=0), pode=mapaPodeMover(t);
-  return `<button class="tok${vez?' vez':''}${MAPA.sel===id?' sel':''}${t.oculto?' oculto':''}${caido?' caido':''}${pode?' pode':''}" data-id="${esc(id)}" style="left:${t.x*cell}px;top:${t.y*cell}px;width:${sz}px;height:${sz}px;--c:${mapaCor(t.cor)}" onpointerdown="mapaDown(event,'${esc(id)}')" onpointermove="mapaMove(event)" onpointerup="mapaUp(event)" onpointercancel="mapaUp(event,1)" onkeydown="mapaTecla(event,'${esc(id)}')" aria-label="${esc(t.nome||'Token')}${o&&o.pvMax?`, vida ${o.pv} de ${o.pvMax}`:''}${vez?', é a vez':''}${pode?'. Arraste ou use as setas para mover':''}">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span class="ini" style="font-size:${Math.max(11,sz*.32)}px">${esc(mapaIni(t.nome))}</span>`}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}<span class="nm">${esc(String(t.nome||'').split(' ')[0])}</span></button>`; }
+function mapaTokHTML(id,t,cell,ord){ const sz=(t.tam||1)*cell, img=mapaImg(t), o=ord.l.find(x=>mapaCasa(t,x)), vez=mapaCasa(t,ord.vez), pct=o&&o.pvMax?Math.max(0,Math.min(100,o.pv/o.pvMax*100)):null, caido=!!(o&&o.pvMax&&o.pv<=0), pode=mapaPodeMover(t), cs=mapaConds(t,o);
+  return `<button class="tok${vez?' vez':''}${MAPA.sel===id?' sel':''}${t.oculto?' oculto':''}${caido?' caido':''}${pode?' pode':''}" data-id="${esc(id)}" style="left:${t.x*cell}px;top:${t.y*cell}px;width:${sz}px;height:${sz}px;--c:${mapaCor(t.cor)}" onpointerdown="mapaDown(event,'${esc(id)}')" onpointermove="mapaMove(event)" onpointerup="mapaUp(event)" onpointercancel="mapaUp(event,1)" onkeydown="mapaTecla(event,'${esc(id)}')" aria-label="${esc(t.nome||'Token')}${o&&o.pvMax?`, vida ${o.pv} de ${o.pvMax}`:''}${cs.length?', '+cs.join(', ').toLowerCase():''}${vez?', é a vez':''}${pode?'. Arraste ou use as setas para mover':''}">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span class="ini" style="font-size:${Math.max(11,sz*.32)}px">${esc(mapaIni(t.nome))}</span>`}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}${cs.length?`<span class="mcond">${cs.slice(0,3).map(n=>`<i style="--cc:${MAPA_CCOR[n]||'#7b3fb0'}" title="${esc(n)}">${esc(n.slice(0,3))}</i>`).join('')}${cs.length>3?`<i>+${cs.length-3}</i>`:''}</span>`:''}<span class="nm">${esc(String(t.nome||'').split(' ')[0])}</span></button>`; }
 function mapaBoardStyle(C,cell){ const W=C.cols*cell, H=C.rows*cell, tx=MAPA_TEX[C.tex]||MAPA_TEX.papel, ln=tx[2]&&!C.fundo?'rgba(255,255,255,.16)':'rgba(0,0,0,.3)';
   const fundo=/^[\w\/.:;,+=%-]+$/.test(C.fundo||'')?C.fundo:'';
   return `width:${W}px;height:${H}px;background-color:${tx[1]};background-image:linear-gradient(to right,${ln} 1px,transparent 1px),linear-gradient(to bottom,${ln} 1px,transparent 1px)${fundo?`,url(${fundo})`:''};background-size:${cell}px ${cell}px,${cell}px ${cell}px${fundo?`,${W}px ${H}px`:''}`; }
-function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(); return Object.entries(T).filter(([,t])=>t&&(mestre||!t.oculto)); }
+function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(), C=mapaCfg(), nv=mapaNv(C); return Object.entries(T).filter(([,t])=>t&&(mestre||!t.oculto)&&(mestre||!nv||mapaPodeMover(t)||!mapaSobNevoa(t,C,nv))); }
 function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(); MAPA.cell=cell;
-  return `<div class="mboard" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)">${mapaVisiveis().map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div></div>`; }
+  return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)">${mapaVisiveis().map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaFogSVG(C)}<svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg><div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div>${mapaMedLabel()}</div>`; }
 function mapaVezHTML(){ const o=mapaOrdem(); if(!o.vez) return ''; const pode=!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa);
   return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>`; }
 function mapaPainelHTML(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; const mestre=mapaEhMestre();
   if(!t) return `<p class="small muted" style="margin:8px 2px">${Object.keys(mapaTokens()).length?(mestre?'Arraste os tokens para mover. Toque num token para ver opções; com ele selecionado, toque numa casa vazia para levá-lo até lá.':'Arraste o seu personagem para mover. Toque nos outros para ver quem são.'):(mestre?'O mapa está vazio. Coloque personagens e criaturas logo abaixo.':'O mestre ainda não colocou ninguém no mapa.')}</p>`;
   const o=mapaOrdem().l.find(x=>mapaCasa(t,x)), img=mapaImg(t), part=t.pid&&CB().parts.find(p=>p.id===t.pid), acoes=part&&(!view.mesa||(mestre&&CB().mesa===view.mesa));
-  return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}</div></div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>
+  return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}</div>${mapaConds(t,o).map(n=>`<span class="tag warn" title="${esc((DATA.condicoes.find(x=>x.nome===n)||{}).desc||'')}">${esc(n)}</span>`).join('')}</div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>
   ${mestre?`<div class="row wrap" style="margin-top:10px;gap:10px;align-items:center"><div class="seg" role="group" aria-label="Tamanho">${[1,2,3].map(n=>`<button class="${(t.tam||1)===n?'on':''}" onclick="mapaTok('tam',${n})">${n}×${n}</button>`).join('')}</div><div class="row" style="gap:6px" role="group" aria-label="Cor da borda">${MAPA_CORES.map(c=>`<button class="mcor ${t.cor===c?'on':''}" style="background:${c}" onclick="mapaTok('cor','${c}')" aria-label="Borda ${c}"></button>`).join('')}</div></div>
   <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>`
   :`<p class="small muted" style="margin:8px 0 0">${mapaPodeMover(t)?'É o seu personagem: arraste para mover.':'Só o mestre move este token.'}</p>`}</div>`; }
@@ -1872,7 +1944,7 @@ function mapaScreen(){ const mid=view.mesa, m=mid&&NET.mesaInfo&&NET.mesaInfo.id
   const bar=`<div class="bar"><button class="icon-btn" onclick="mapaVoltar()">‹ ${mid?'Mesa':view.back==='combat'?'Combate':view.back==='list'?'Heróis':'Mestre'}</button><h2 style="font-size:1.4rem;margin:0 0 0 6px;display:flex;gap:6px;align-items:center">${ic('map')} Mapa${mid&&m?' · '+esc(m.nome):''}</h2><div class="grow"></div><button class="icon-btn" onclick="mapaZoom(-1)" aria-label="Diminuir o mapa">−</button><button class="icon-btn" onclick="mapaZoom(1)" aria-label="Aumentar o mapa">+</button></div>`;
   if(mid&&!m) return `${bar}<div class="plate"><p class="muted" style="margin:0">${NET.mesaErro?esc(NET.mesaErro):'Carregando a mesa…'}</p></div>`;
   const erro=mid&&NET.mapaErro?`<div class="warnbox">${NET.mapaErro==='permission-denied'?'O servidor ainda não aceita o mapa compartilhado. O dono do app precisa publicar as regras novas do Firebase (arquivo firestore.rules).':'Não deu para sincronizar o mapa. Confira a internet.'}</div>`:'';
-  return `${bar}${erro}<div id="mvez">${mapaVezHTML()}</div><div class="mwrap" id="mwrap">${mapaBoardHTML()}</div><div id="mpanel">${mapaPainelHTML()}</div>${mestre?mapaFerramentasHTML():mapaJogadorHTML()}`; }
+  return `${bar}${erro}<div id="mvez">${mapaVezHTML()}</div><div id="mmodo">${mapaModoHTML()}</div><div class="mwrap" id="mwrap">${mapaBoardHTML()}</div><div id="mpanel">${mapaPainelHTML()}</div>${mestre?mapaFerramentasHTML():mapaJogadorHTML()}`; }
 /* redesenha só o que muda, sem perder a rolagem do mapa; tokens que se moveram deslizam até a casa nova */
 function mapaRedesenhar(full){ if(view.screen!=='mapa') return; if(MAPA.drag){ MAPA.pend=full?2:Math.max(MAPA.pend||0,1); return; }
   const w=$('#mwrap'), sl=w?w.scrollLeft:0, st=w?w.scrollTop:0;
@@ -1883,7 +1955,8 @@ function mapaRedesenhar(full){ if(view.screen!=='mapa') return; if(MAPA.drag){ M
     if(old){ old.className=n.className; old.setAttribute('style',n.getAttribute('style')); old.setAttribute('aria-label',n.getAttribute('aria-label')); if(old.innerHTML!==n.innerHTML) old.innerHTML=n.innerHTML; }
     else b.insertBefore(n,$('#mghost')); });
   [...b.querySelectorAll('.tok')].forEach(el=>{ if(!vivos.has(el.dataset.id)) el.remove(); });
-  $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); }
+  const fg=$('#mfog'), nf=nb.querySelector('#mfog'); if(fg&&nf) fg.outerHTML=nf.outerHTML; else if(fg) fg.remove(); else if(nf) b.insertBefore(nf,$('#mover'));
+  mapaMedPinta(); $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); }
 window.mapaAtualizou=function(full){ if(view.screen==='mapa') mapaRedesenhar(full); };
 /* arrastar: o token segue o dedo/mouse e encaixa na casa ao soltar */
 function mapaDown(e,id){ const t=mapaTokens()[id]; if(!t||e.button>0) return; const el=e.currentTarget, pode=mapaPodeMover(t);
@@ -1899,13 +1972,70 @@ function mapaUp(e,cancel){ const d=MAPA.drag; if(!d) return; MAPA.drag=null; d.e
   if(!cancel&&d.moved&&d.pode){ MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); }
   else if(!cancel&&!d.moved){ MAPA.sel=MAPA.sel===d.id?null:d.id; }
   const p=MAPA.pend; MAPA.pend=0; mapaRedesenhar(p===2); }
-function mapaClique(e){ if(e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return;
+function mapaClique(e){ if(MAPA.modo!=='mover'||e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return;
   const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell, tam=t.tam||1;
   const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam); mapaMover(id,x,y); mapaRedesenhar(); }
 function mapaTecla(e,id){ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; const t=mapaTokens()[id]; if(!t) return;
   if(k&&mapaPodeMover(t)){ e.preventDefault(); const C=mapaCfg(), tam=t.tam||1; MAPA.sel=id; mapaMover(id,clamp(t.x+k[0],0,C.cols-tam),clamp(t.y+k[1],0,C.rows-tam)); mapaRedesenhar(); setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus(); },0); }
   else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); MAPA.sel=MAPA.sel===id?null:id; mapaRedesenhar(); }
   else if((e.key==='Delete'||e.key==='Backspace')&&mapaEhMestre()){ e.preventDefault(); MAPA.sel=id; mapaTokDel(); } }
+/* condições no token: do combate, ou da ficha do herói */
+const MAPA_CCOR={'Amedrontado':'#7b3fb0','Atordoado':'#d08a12','Caído':'#6b5a45','Cego':'#333','Envenenado':'#2e8b4e','Indefeso':'#8a8a8a','Paralisado':'#2a5db0','Queimado':'#c0262d'};
+function mapaConds(t,o){ if(o&&o.cond&&o.cond.length) return o.cond;
+  if(t.cid){ const f=(NET.fichas||[]).find(f=>f.id===t.cid); if(f&&f.c&&f.c.cond&&f.c.cond.length) return f.c.cond; const c=store.chars.find(c=>c.id===t.cid); if(c&&c.cond) return c.cond; }
+  return []; }
+/* névoa de guerra: string com uma letra por casa ('1' = revelada) */
+function mapaNv(C){ if(!C.nevoa) return null; const n=C.cols*C.rows; return typeof C.nv==='string'&&C.nv.length===n?C.nv:'0'.repeat(n); }
+function mapaSobNevoa(t,C,nv){ const s=t.tam||1; for(let y=t.y;y<t.y+s;y++) for(let x=t.x;x<t.x+s;x++){ if(nv[y*C.cols+x]==='1') return false; } return true; }
+function mapaFogSVG(C){ const nv=MAPA.pinta?MAPA.pinta.nv:mapaNv(C); if(!nv) return ''; let d='';
+  for(let y=0;y<C.rows;y++){ let x=0; while(x<C.cols){ if(nv[y*C.cols+x]==='1'){ x++; continue; } let e=x; while(e<C.cols&&nv[y*C.cols+e]!=='1') e++; d+=`M${x} ${y}h${e-x}v1h${x-e}z`; x=e; } }
+  const transp=mapaEhMestre()&&!MAPA.comoJog;
+  return `<svg class="mfog${transp?' mestre':''}" id="mfog" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none" shape-rendering="crispEdges"><path d="${d}"/></svg>`; }
+/* régua e áreas (só neste aparelho) */
+const MAPA_FORMAS={circulo:'Círculo',cone:'Cone',linha:'Linha',quadrado:'Quadrado'};
+function mapaAreaCelulas(m,C){ const dx0=m.x1-m.x0, dy0=m.y1-m.y0, f=m.forma, set=new Set();
+  const L=f==='quadrado'?Math.max(1,Math.abs(dx0),Math.abs(dy0)):Math.max(1,Math.round(Math.hypot(dx0,dy0)));
+  const h=Math.hypot(dx0,dy0)||1, ux=dx0?dx0/h:(dy0?0:1), uy=dy0/h;
+  for(let y=Math.max(0,m.y0-L-1);y<=Math.min(C.rows-1,m.y0+L+1);y++) for(let x=Math.max(0,m.x0-L-1);x<=Math.min(C.cols-1,m.x0+L+1);x++){
+    const dx=x-m.x0, dy=y-m.y0, d=Math.hypot(dx,dy); let ok=false;
+    if(f==='circulo') ok=d<=L+.01; else if(f==='quadrado') ok=Math.max(Math.abs(dx),Math.abs(dy))<=L;
+    else if(f==='cone') ok=d>0&&d<=L+.5&&(dx*ux+dy*uy)/d>=.7071-1e-6;
+    else { const tt=dx*ux+dy*uy; ok=tt>0&&tt<=L+.5&&Math.abs(dx*uy-dy*ux)<=.5; }
+    if(ok) set.add(x+','+y); }
+  return {set,L}; }
+function mapaAtingidos(set){ return mapaVisiveis().filter(([,t])=>{ const s=t.tam||1; for(let y=t.y;y<t.y+s;y++) for(let x=t.x;x<t.x+s;x++) if(set.has(x+','+y)) return true; return false; }).map(([,t])=>t.nome||'Token'); }
+function mapaMedSVG(){ const m=MAPA.med; if(!m) return ''; const C=mapaCfg();
+  if(m.tipo==='regua') return `<line x1="${m.x0+.5}" y1="${m.y0+.5}" x2="${m.x1+.5}" y2="${m.y1+.5}"/><circle cx="${m.x0+.5}" cy="${m.y0+.5}" r=".18"/><circle cx="${m.x1+.5}" cy="${m.y1+.5}" r=".18"/>`;
+  const {set}=mapaAreaCelulas(m,C); return [...set].map(k=>{ const [x,y]=k.split(','); return `<rect class="ar" x="${x}" y="${y}" width="1" height="1"/>`; }).join('')+`<circle cx="${m.x0+.5}" cy="${m.y0+.5}" r=".2"/>`; }
+function mapaMedTexto(){ const m=MAPA.med; if(!m) return ''; const C=mapaCfg(), met=v=>(v*C.m).toLocaleString('pt-BR');
+  if(m.tipo==='regua'){ const n=Math.max(Math.abs(m.x1-m.x0),Math.abs(m.y1-m.y0)); return `${n} ${n===1?'casa':'casas'} · ${met(n)} m`; }
+  const {set,L}=mapaAreaCelulas(m,C), hit=mapaAtingidos(set);
+  return `${MAPA_FORMAS[m.forma]} · ${m.forma==='circulo'||m.forma==='quadrado'?'raio':'alcance'} ${L} ${L===1?'casa':'casas'} (${met(L)} m)${hit.length?' · atinge: '+hit.join(', '):''}`; }
+function mapaMedLabel(){ const m=MAPA.med; if(!m) return '<div class="mmed" id="mmed" style="display:none"></div>'; const cell=MAPA.cell||40;
+  return `<div class="mmed" id="mmed" style="left:${Math.max(0,(m.x1+.5)*cell+10)}px;top:${Math.max(0,m.y1*cell-26)}px">${esc(mapaMedTexto())}</div>`; }
+function mapaMedPinta(){ const s=$('#mover'), l=$('#mmed'); if(s) s.innerHTML=mapaMedSVG(); if(l) l.outerHTML=mapaMedLabel(); }
+function mapaModoHTML(){ const mestre=mapaEhMestre(), C=mapaCfg(), M=MAPA.modo;
+  const modos=[['mover','Mover'],['regua','Régua'],['area','Área de magia'],...(mestre?[['nevoa','Névoa']]:[])];
+  let extra='';
+  if(M==='regua') extra=`<p class="small muted" style="margin:0">Arraste no mapa de um ponto a outro para medir.${MAPA.med?` <button class="btn ghost sm" onclick="MAPA.med=null;mapaMedPinta()">Apagar medida</button>`:''}</p>`;
+  if(M==='area') extra=`<div class="chips">${Object.entries(MAPA_FORMAS).map(([k,l])=>`<button class="chip ${MAPA.forma===k?'on':''}" onclick="MAPA.forma='${k}';if(MAPA.med&&MAPA.med.tipo==='area'){MAPA.med.forma='${k}';}mapaRedesenhar(true)">${l}</button>`).join('')}</div><p class="small muted" style="margin:0">Toque na origem e arraste até o tamanho. O app mostra as casas e quem é atingido.${MAPA.med?` <button class="btn ghost sm" onclick="MAPA.med=null;mapaMedPinta()">Apagar área</button>`:''}</p>`;
+  if(M==='nevoa') extra=!C.nevoa?`<p class="small muted" style="margin:0">Com a névoa ligada o mapa começa coberto e você revela aos poucos. Os jogadores só veem o que estiver revelado.</p><div class="row wrap"><button class="btn red sm" onclick="mapaSalvarCfg({nevoa:true,nv:'0'.repeat(mapaCfg().cols*mapaCfg().rows)})">Ligar névoa</button></div>`
+    :`<div class="row wrap" style="gap:8px;align-items:center"><div class="seg" role="group" aria-label="Pincel"><button class="${MAPA.pincel==='1'?'on':''}" onclick="MAPA.pincel='1';mapaRedesenhar(true)">Revelar</button><button class="${MAPA.pincel==='0'?'on':''}" onclick="MAPA.pincel='0';mapaRedesenhar(true)">Cobrir</button></div><div class="seg" role="group" aria-label="Tamanho do pincel">${[1,3,5].map(n=>`<button class="${MAPA.pTam===n?'on':''}" onclick="MAPA.pTam=${n};mapaRedesenhar(true)">${n}×${n}</button>`).join('')}</div></div>
+    <div class="row wrap"><button class="btn ghost sm" onclick="mapaSalvarCfg({nv:'1'.repeat(mapaCfg().cols*mapaCfg().rows)})">Revelar tudo</button><button class="btn ghost sm" onclick="mapaSalvarCfg({nv:'0'.repeat(mapaCfg().cols*mapaCfg().rows)})">Cobrir tudo</button><button class="btn ghost sm" onclick="MAPA.comoJog=!MAPA.comoJog;mapaRedesenhar(true)">${MAPA.comoJog?'Ver como mestre':'Ver como jogador'}</button><button class="btn ghost sm" onclick="mapaSalvarCfg({nevoa:false})">Desligar névoa</button></div><p class="small muted" style="margin:0">Arraste no mapa para ${MAPA.pincel==='1'?'revelar':'cobrir'} casas.</p>`;
+  return `<div class="mmodo"><div class="seg" role="group" aria-label="Ferramenta do mapa">${modos.map(([k,l])=>`<button class="${M===k?'on':''}" onclick="MAPA.modo='${k}';MAPA.med=null;mapaRedesenhar(true)">${l}</button>`).join('')}</div>${extra}</div>`; }
+function mapaCasaEv(e){ const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell; return {x:clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-1),y:clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-1)}; }
+function mapaPintar(p){ const P=MAPA.pinta, C=mapaCfg(), h=Math.floor(MAPA.pTam/2);
+  for(let y=p.y-h;y<=p.y+h;y++) for(let x=p.x-h;x<=p.x+h;x++){ if(x<0||y<0||x>=C.cols||y>=C.rows) continue; P.a[y*C.cols+x]=MAPA.pincel; }
+  P.nv=P.a.join(''); const fg=$('#mfog'), tmp=document.createElement('div'); tmp.innerHTML=mapaFogSVG(C); if(fg&&tmp.firstElementChild) fg.outerHTML=tmp.firstElementChild.outerHTML; }
+function mapaBDown(e){ const M=MAPA.modo; if(M==='mover'||e.button>0) return; e.preventDefault(); try{ $('#mboard').setPointerCapture(e.pointerId); }catch(_){} const p=mapaCasaEv(e);
+  if(M==='nevoa'){ const C=mapaCfg(), nv=mapaNv(C); if(!nv) return; MAPA.pinta={a:nv.split(''),nv}; mapaPintar(p); return; }
+  MAPA.med={tipo:M==='regua'?'regua':'area',forma:MAPA.forma,x0:p.x,y0:p.y,x1:p.x,y1:p.y,on:true}; mapaMedPinta(); }
+function mapaBMove(e){ const M=MAPA.modo; if(M==='mover') return; const p=mapaCasaEv(e);
+  if(M==='nevoa'){ if(MAPA.pinta) mapaPintar(p); return; }
+  const m=MAPA.med; if(!m||!m.on||(m.x1===p.x&&m.y1===p.y)) return; m.x1=p.x; m.y1=p.y; mapaMedPinta(); }
+function mapaBUp(e,cancel){ const M=MAPA.modo; if(M==='mover') return;
+  if(M==='nevoa'){ const P=MAPA.pinta; MAPA.pinta=null; if(P&&!cancel) mapaSalvarCfg({nv:P.nv}); else mapaRedesenhar(true); return; }
+  if(MAPA.med){ MAPA.med.on=false; $('#mmodo').innerHTML=mapaModoHTML(); } }
 /* colocar tokens */
 function mapaLivre(lado,tam){ const C=mapaCfg(), T=Object.values(mapaTokens()); tam=tam||1;
   const oc=(x,y)=>T.some(t=>x<t.x+(t.tam||1)&&x+tam>t.x&&y<t.y+(t.tam||1)&&y+tam>t.y);
@@ -2007,7 +2137,7 @@ function heroFiltered(){ const q=UI.q.trim().toLowerCase().normalize('NFD').repl
 function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,def:'?'}; }
   const pvp=d.pvMax?Math.max(0,Math.min(100,c.pv/d.pvMax*100)):0, pmp=d.pmMax?Math.max(0,Math.min(100,c.pm/d.pmMax*100)):0;
   const ms=(c.mesas||[]), cond=(c.cond||[]);
-  const step=Math.min(STEPS.length,1+(c.nome?1:0)+(c.habs.length>=3?1:0)+(c.itens.length?1:0));
+  const step=Math.min(STEPS.length,Math.max(1+(c.passo||0),1+(c.nome?1:0)+(c.habs.length>=3?1:0)+(c.itens.length?1:0)));
   return `<div class="plate hcard"><button class="pic" onclick="openChar('${c.id}')" aria-label="Abrir ${esc(c.nome||'ficha')}">${portraitHTML(c)}<span class="lv">Nv ${c.nivel}</span></button>
   <button class="more" onclick="heroMenu('${c.id}')" aria-label="Opções de ${esc(c.nome||'ficha')}">${ic('dots')}</button>
   <div class="body"><button class="open" onclick="openChar('${c.id}')"><h3>${esc(c.nome||'Sem nome')}</h3><div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.conceito||'Sem conceito')}</div></button>
@@ -2114,13 +2244,30 @@ SCREENS.dados=function(){ const ms=NET.mesas||[];
   <div><label class="f" for="dzd">Dificuldade</label><select class="t" id="dzd" onchange="DZ.diff=this.value">${[['','Sem'],['8','8 · fácil'],['10','10 · médio'],['12','12 · difícil'],['14','14'],['16','16']].map(([v,l])=>`<option value="${v}" ${DZ.diff===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
   ${NET.user&&ms.length?`<label class="f" for="dzms">Mostrar na mesa</label><select class="t" id="dzms" onchange="DZ.mesa=this.value"><option value="">Só para mim</option>${ms.map(m=>`<option value="${esc(m.id)}" ${DZ.mesa===m.id?'selected':''}>${esc(m.nome)}</option>`).join('')}</select>`:''}
   <button class="btn red full" style="margin-top:14px;font-size:1.2rem;min-height:56px" onclick="dzRoll()">${ic('d6')} Rolar ${DZ.n}d6${DZ.mod?(DZ.mod>0?' + ':' − ')+Math.abs(DZ.mod):''}</button>
+  ${dzAtalhosHTML()}
   <div class="row wrap" style="margin-top:10px">${[['1d6',1,0],['2d6',2,0],['3d6',3,0],['2d6 + 2',2,2],['2d6 + 3',2,3]].map(([l,n,m])=>`<button class="chip" onclick="DZ.n=${n};DZ.mod=${m};dzRoll()">${l}</button>`).join('')}</div>
   <p class="small muted">Testes do manual: 2d6 + atributo contra a dificuldade. Com 2 ou 3 dados, dois 6 é acerto crítico e todos em 1 é falha crítica.</p></div>
-  <div class="plate"><h2>${ic('scroll')} Últimas rolagens</h2><div class="hist">${rolls.map(r=>`<div><b>${r.total}</b> · ${esc(r.label)} <span class="muted">(${r.dice.join(', ')}${r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''})</span>${r.crit?' · crítico':''}${r.fumble?' · falha crítica':''}</div>`).join('')||'<div class="muted">Nenhuma rolagem ainda.</div>'}</div></div>${credit()}`; };
+  ${dzHistHTML()}${credit()}`; };
+/* histórico com filtro por personagem */
+function dzHistHTML(){ const quem=[...new Map(rolls.filter(r=>r.cid).map(r=>[r.cid,r.quem])).entries()], f=DZ.filtro||'';
+  const l=rolls.filter(r=>!f||(f==='_'?!r.cid:r.cid===f)).slice(0,30);
+  return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('scroll')} Últimas rolagens</h2>${rolls.length?`<button class="btn ghost sm" onclick="confirmBox('Apagar o histórico','Todas as rolagens guardadas neste aparelho somem.','Apagar',()=>{rolls=[];try{localStorage.removeItem(\'steelblood.rolagens\')}catch(e){};render();},true)">Limpar</button>`:''}</div>
+  ${quem.length?`<div class="scroller" style="margin:8px 0">${[['','Todas'],...quem,['_','Dados avulsos']].map(([k,n])=>`<button class="chip ${f===k?'on':''}" onclick="DZ.filtro='${esc(k)}';render()">${esc(n)}</button>`).join('')}</div>`:''}
+  <div class="hist">${l.map(r=>`<div><b>${r.total}</b> · ${r.quem?`<b>${esc(r.quem)}</b> · `:''}${esc(r.label)} <span class="muted">(${r.dice.join(', ')}${r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''})${r.em?' · '+hhmm(r.em):''}</span>${r.crit?' · crítico':''}${r.fumble?' · falha crítica':''}</div>`).join('')||'<div class="muted">Nenhuma rolagem ainda.</div>'}</div></div>`; }
+/* atalhos salvos: rolagens que a pessoa usa sempre */
+function dzAtalhosHTML(){ const ed=DZ.edAt;
+  return `<label class="f">Meus atalhos</label><div class="row wrap" style="gap:6px">${ATALHOS.map((a,i)=>`<span class="row" style="gap:0"><button class="chip" onclick="dzAtalho(${i})">${esc(a.nome)} <span class="muted small">${a.n}d6${a.mod?(a.mod>0?'+':'−')+Math.abs(a.mod):''}</span></button>${ed?`<button class="chip" aria-label="Apagar ${esc(a.nome)}" onclick="ATALHOS.splice(${i},1);dzAtGuardar();render()">×</button>`:''}</span>`).join('')}
+  <button class="chip" onclick="dzAtalhoNovo()">${ic('plus')} Salvar a rolagem atual</button>${ATALHOS.length?`<button class="chip" onclick="DZ.edAt=!DZ.edAt;render()">${ed?'Pronto':'Editar'}</button>`:''}</div>`; }
+function dzAtGuardar(){ try{ localStorage.setItem('steelblood.atalhos',JSON.stringify(ATALHOS)); }catch(e){} }
+function dzAtalho(i){ const a=ATALHOS[i]; if(!a) return; DZ.n=a.n; DZ.mod=a.mod; DZ.diff=a.diff||''; DZ.label=a.nome; dzRoll(); DZ.label=null; }
+function dzAtalhoNovo(){ DZ.mod=+($('#dzm')||{}).value||0; DZ.diff=($('#dzd')||{}).value||'';
+  modal(`<h2>${ic('plus')} Novo atalho</h2><p class="small muted" style="margin:0">${DZ.n}d6${DZ.mod?(DZ.mod>0?' + ':' − ')+Math.abs(DZ.mod):''}${DZ.diff?' contra '+DZ.diff:''}</p><label class="f" for="atn">Nome</label><input class="t" id="atn" maxlength="30" placeholder="Ex.: Bola de fogo, Ataque do machado">
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" onclick="dzAtalhoOk()">Salvar</button></div>`); setTimeout(()=>$('#atn')&&$('#atn').focus(),50); }
+function dzAtalhoOk(){ const nome=($('#atn').value||'').trim(); if(!nome){ toast('Dê um nome ao atalho'); return; } ATALHOS.push({nome,n:DZ.n,mod:DZ.mod,diff:DZ.diff}); dzAtGuardar(); closeModal(); render(); toast('Atalho salvo'); }
 function dzRoll(){ const mi=$('#dzm'); if(mi) DZ.mod=+mi.value||0; const di=$('#dzd'); if(di) DZ.diff=di.value; const ms=$('#dzms'); if(ms) DZ.mesa=ms.value;
   const n=DZ.n, dice=Array.from({length:n},d6), total=dice.reduce((a,b)=>a+b,0)+DZ.mod, teste=n>=2&&n<=3;
-  const r={label:`${n}d6${DZ.mod?(DZ.mod>0?' + ':' − ')+Math.abs(DZ.mod):''}`,dice,mod:DZ.mod,total,crit:teste&&dice.filter(x=>x===6).length>=2,fumble:teste&&dice.every(x=>x===1),diff:DZ.diff?+DZ.diff:null,kind:'teste'};
-  lastRoll=r; DZ.last=r; rolls.unshift(r); rolls=rolls.slice(0,12);
+  const r={label:(DZ.label?DZ.label+' · ':'')+`${n}d6${DZ.mod?(DZ.mod>0?' + ':' − ')+Math.abs(DZ.mod):''}`,dice,mod:DZ.mod,total,crit:teste&&dice.filter(x=>x===6).length>=2,fumble:teste&&dice.every(x=>x===1),diff:DZ.diff?+DZ.diff:null,kind:'teste'};
+  lastRoll=r; DZ.last=r; registrarRolagem(r);
   if(r.crit){ sfx('critico'); fala('critico'); } else if(r.fumble){ sfx('falha'); fala('falha'); } else sfx('dado');
   if(DZ.mesa&&NET.user) sendEvento(DZ.mesa,{tipo:'rolagem',nome:(NET.user.displayName||'Mestre'),label:r.label,dados:r.dice,mod:r.mod||0,total:r.total,crit:!!r.crit,fumble:!!r.fumble});
   render(); document.querySelectorAll('#dzres .die').forEach(x=>x.classList.add('roll')); }
@@ -3224,7 +3371,7 @@ try{
       mesaUnsub.push(F.onSnapshot(F.query(F.collection(db,'mesas',id,'eventos'),F.orderBy('em','desc'),F.limit(30)),snap=>{
         const novos=snap.docChanges().filter(ch=>ch.type==='added'&&!ch.doc.metadata.hasPendingWrites).length;
         NET.eventos=snap.docs.map(d=>({id:d.id,...d.data()}));
-        if(view.screen==='mesa'){ softRender(); if(novos&&novos<5&&NET.eventos[0]&&NET.eventos[0].de!==me()) sfx('aviso'); }
+        if(view.screen==='mesa'){ const a=document.activeElement; if(a&&a.id==='mchat'&&$('#mlog')) $('#mlog').innerHTML=eventosLog(); else softRender(); if(novos&&novos<5&&NET.eventos[0]&&NET.eventos[0].de!==me()) sfx('aviso'); }
       },warn));
       let cenaPrimeira=true;
       mesaUnsub.push(F.onSnapshot(F.doc(db,'mesas',id,'cena','atual'),s=>{ NET.cena=s.exists()?{mesa:id,...s.data()}:null;
@@ -3240,7 +3387,7 @@ try{
     ajuste:(mid,a)=>F.addDoc(F.collection(db,'mesas',mid,'ajustes'),{...a,de:dn(),em:Date.now()}),
     evento:(mid,e)=>F.addDoc(F.collection(db,'mesas',mid,'eventos'),{...e,de:me(),em:Date.now()}),
     cena:(mid,d)=>d?F.setDoc(F.doc(db,'mesas',mid,'cena','atual'),{...d,em:Date.now()}):F.deleteDoc(F.doc(db,'mesas',mid,'cena','atual')),
-    mapaCfg:(mid,c)=>F.setDoc(F.doc(db,'mesas',mid,'mapa','atual'),{cols:c.cols,rows:c.rows,m:c.m,fundo:c.fundo||'',tex:c.tex||'papel',em:Date.now()}),
+    mapaCfg:(mid,c)=>F.setDoc(F.doc(db,'mesas',mid,'mapa','atual'),{cols:c.cols,rows:c.rows,m:c.m,fundo:c.fundo||'',tex:c.tex||'papel',nevoa:!!c.nevoa,nv:typeof c.nv==='string'?c.nv:'',em:Date.now()}),
     token:(mid,tid,d)=>d?F.setDoc(F.doc(db,'mesas',mid,'tokens',tid),{...JSON.parse(JSON.stringify(d)),em:Date.now()}):F.deleteDoc(F.doc(db,'mesas',mid,'tokens',tid)),
     tokenMover:(mid,tid,x,y)=>F.updateDoc(F.doc(db,'mesas',mid,'tokens',tid),{x,y,em:Date.now()}),
     mapaLimpar:async mid=>{ const s=await F.getDocs(F.collection(db,'mesas',mid,'tokens')); await Promise.all(s.docs.map(d=>F.deleteDoc(d.ref))); },
@@ -3266,7 +3413,9 @@ try{
     NET.ready=true; softRender();
   });
 }catch(e){ console.warn('[nuvem] indisponível',e); }
-if('serviceWorker' in navigator && location.protocol==='https:'){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
 </html>
