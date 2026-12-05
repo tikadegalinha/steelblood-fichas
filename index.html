@@ -1115,7 +1115,7 @@ function menu(){ modal(`<h2>${esc(cur().nome||'Ficha')}</h2><div style="display:
   <button class="btn ghost full" onclick="closeModal();openManual()">${ic('book')} Manual de regras</button>
   <button class="btn ghost full" onclick="view.screen='create';view.step=0;closeModal();render()">Refazer a criação</button>
   <button class="btn ghost full" onclick="closeModal();fichaImagem()">${ic('share')} Compartilhar como imagem</button>
-  ${window.AndroidBridge?'':`<button class="btn ghost full" onclick="closeModal();fichaImprimir()">${ic('scroll')} Imprimir ou salvar em PDF</button>`}
+  ${window.AndroidBridge&&!AndroidBridge.printHtml?'':`<button class="btn ghost full" onclick="closeModal();fichaImprimir()">${ic('scroll')} Imprimir ou salvar em PDF</button>`}
   <button class="btn ghost full" onclick="exportChar()">Fazer backup da ficha</button>
   <button class="btn ghost full" onclick="copyChar()">Copiar ficha como texto</button>
   <button class="btn red full" onclick="closeModal();delChar()">Excluir personagem</button>
@@ -1681,6 +1681,21 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612050001 pela data do build.
+   Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
+const APP_BUILD='202612050001', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
+function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
+async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
+  if(window.AndroidBridge){ const meu=apkVersao();
+    if(v.apk&&verMaior(v.apk,meu)) modal(`<h2>${ic('down')} Versão ${esc(v.apk)} disponível</h2><p class="muted">Você está com a ${esc(meu)}. Baixe e instale por cima: as fichas continuam no aparelho.</p><div style="display:grid;gap:8px;margin-top:12px"><a class="btn full" href="${DL_URL}#android" style="text-decoration:none;justify-content:center">${ic('down')} Baixar a versão ${esc(v.apk)}</a><button class="btn ghost full" onclick="closeModal()">Agora não</button></div>`);
+    else if(!quieto) toast(`Você já está na versão mais nova (${meu})`); return; }
+  if(APP_BUILD.startsWith('__')||!v.build||v.build===APP_BUILD){ if(!quieto) toast('Você já está na versão mais nova'); return; }
+  if(quieto){ toast('Tem versão nova do app: abra Ajustes → Procurar atualização'); return; }
+  toast('Atualizando…');
+  try{ const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(r) await r.update(); if(window.caches) for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
+  location.reload(); }
+setTimeout(()=>verAtualizacao(true),8000);
 function copiarLinkDl(){ const ok=()=>toast('Link copiado: é só colar e mandar'); const falha=()=>{ prompt('Copie o link:',DL_URL); };
   try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(DL_URL).then(ok,falha); else falha(); }catch(e){ falha(); } }
 function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
@@ -1696,6 +1711,7 @@ function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'
     ${VOZ?`<button class="btn ghost full" style="margin-top:6px" onclick="fala(VOZ.piada?'piada':'dica',1,true)">Contar uma piada agora</button>`:''}</div>
   <div class="aj-sec">${togRow('vib','Vibração','O celular treme nos dados, no dano e quando é a sua vez.')}</div>
   ${location.protocol==='https:'?`<div class="aj-sec"><b>Instalar como app</b><p class="small muted" style="margin:4px 0 8px">${window.SB_INSTALAR?'Coloca o ícone na tela inicial. Depois da primeira abertura funciona sem internet (a mesa online precisa de conexão).':'Funciona sem internet depois da primeira abertura. Para pôr na tela inicial: no Android, menu ⋮ › Instalar app; no iPhone, Compartilhar › Adicionar à Tela de Início.'}</p>${window.SB_INSTALAR?`<button class="btn full" onclick="instalarPwa()">${ic('down')} Instalar na tela inicial</button>`:''}</div>`:''}
+  <div class="aj-sec"><b>Atualização</b><p class="small muted" style="margin:4px 0 8px">${window.AndroidBridge?`App para Android, versão ${esc(apkVersao())}.`:'O app se atualiza sozinho quando abre. Se ficou aberto muito tempo, confira aqui.'}</p><button class="btn full" onclick="closeModal();verAtualizacao()">${ic('down')} Procurar atualização</button></div>
   <div class="aj-sec"><b>Baixar o app</b><p class="small muted" style="margin:4px 0 8px">Android, Windows, iPhone e Mac. Mande o link para os amigos: a página mostra o jeito certo para o aparelho de cada um.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${window.AndroidBridge?'':`<a class="btn full" href="${DL_URL}#android" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Android</a>`}<a class="btn full" href="${DL_URL}#windows" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Windows</a><button class="btn ghost full" onclick="copiarLinkDl()" style="grid-column:1/-1">${ic('link')} Copiar link da página de download</button></div>
     <p class="small muted" style="margin:8px 0 0"><a href="https://tikadegalinha.github.io/steelblood-fichas/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p></div>
@@ -1743,7 +1759,7 @@ function loadImg(src){ return new Promise(ok=>{ if(!src) return ok(null); const 
 function fitTxt(g,t,w){ t=String(t||''); if(g.measureText(t).width<=w) return t; while(t.length&&g.measureText(t+'…').width>w) t=t.slice(0,-1); return t+'…'; }
 /* ficha completa em página A4, para imprimir ou "Salvar como PDF" na janela de impressão */
 function fichaImprimir(){ const c=cur(); if(!c) return; let d; try{ d=derived(c); }catch(e){ toast('Termine a ficha antes de imprimir'); return; }
-  if(window.AndroidBridge){ toast('No app de celular use "Compartilhar como imagem". Para PDF, abra o site no navegador.'); return; }
+  if(window.AndroidBridge&&!AndroidBridge.printHtml){ toast('No app de celular use "Compartilhar como imagem". Para PDF, abra o site no navegador.'); return; }
   const E=s=>esc(String(s==null?'':s)); let atq=[]; try{ atq=attacks(c,d); }catch(e){}
   const habs=c.habs.map(h=>{ const r=h.tipo==='magia'?MAG[h.nome]:HAB[h.nome]; return `<div class="it"><b>${E(h.nome)}${h.nota?` (${E(h.nota)})`:''}</b>${r&&r.custo?` <i>${E(r.custo)}</i>`:''}<p>${E(r?r.desc:'')}</p></div>`; }).join('');
   const itens=c.itens.map(i=>`<li>${E(i.nome)}${(i.qtd||1)>1?` ×${i.qtd}`:''}${i.n?` (${i.n})`:''}${i.equipado?' — equipado':''}${i.desc?` · ${E(i.desc)}`:''}</li>`).join('');
@@ -1762,6 +1778,7 @@ function fichaImprimir(){ const c=cur(); if(!c) return; let d; try{ d=derived(c)
   <h2>EQUIPAMENTO</h2>${itens?`<ul>${itens}</ul>`:'<p class="muted">Nada.</p>'}
   ${c.notas?`<h2>NOTAS</h2><p style="white-space:pre-wrap">${E(c.notas)}</p>`:''}
   <div class="foot">Fichas Steel Blood · Steel Blood © Cezar Guida de Carvalho, licença CC BY 4.0</div></body></html>`;
+  if(window.AndroidBridge&&AndroidBridge.printHtml){ AndroidBridge.printHtml(html,c.nome||'Ficha'); return; } // app Android: janela de impressão do sistema, com "Salvar como PDF"
   let f=document.getElementById('printframe'); if(f) f.remove(); f=document.createElement('iframe'); f.id='printframe'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
   document.body.appendChild(f); const doc=f.contentWindow.document; doc.open(); doc.write(html); doc.close();
   const go=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Não deu para abrir a impressão'); } };
