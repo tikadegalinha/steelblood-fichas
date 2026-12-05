@@ -299,6 +299,14 @@ html.offline body::before{content:'Sem internet · modo offline';position:fixed;
 .mesa-ordem .mini.npc i{background:var(--blood)}
 .tag.crit{background:var(--blood);color:#fff;border-color:#000}
 .log.ev{max-height:300px}
+.msetas{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px);gap:4px;flex:none}
+.msetas .btn{width:100%;height:100%;padding:0;justify-content:center;font-size:15px;touch-action:manipulation}
+.msetas-c{align-self:center;justify-self:center;width:14px;height:14px;border-radius:50%;background:var(--blood);border:2px solid var(--ink)}
+.msetasf{position:fixed;left:calc(var(--side,0px) + 10px);bottom:calc(var(--gnav-h,0px) + 12px + env(safe-area-inset-bottom,0px));z-index:20;padding:6px;background:var(--card);border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--shadow,#000);opacity:.94}
+.msetasf .msetas{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,46px)}
+.mtokmov{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--blood);text-decoration:underline;cursor:pointer}
+.clv{display:grid;gap:6px;padding:10px;border:2px dashed var(--dash)}
 .vercanto{position:fixed;right:4px;bottom:calc(var(--gnav-h,0px) + 2px + env(safe-area-inset-bottom,0px));z-index:9;background:none;border:0;padding:2px 4px;font:600 10px/1.2 system-ui,sans-serif;color:var(--ink);opacity:.45;cursor:pointer;letter-spacing:.02em}
 body.sub .vercanto{bottom:calc(var(--gnav-h,0px) + 58px + env(safe-area-inset-bottom,0px))}
 .vercanto:hover,.vercanto:focus-visible{opacity:1}
@@ -951,7 +959,7 @@ function fichaTab(c,d){
   ${c.xp>=10&&c.nivel<10?`<button class="btn red full" style="margin-top:10px" onclick="levelUp()">${ic('up')} Subir para o nível ${c.nivel+1}</button>`:''}
   <div class="attrs">${Object.entries(ATTR).map(([k,l])=>`<button class="attr" onclick="quickTest('${k}')" aria-label="Rolar teste de ${l}"><span class="n">${ic(ATTR_ICON[k])}${l}</span><b>${d.a[k]}${d.a[k]!==d.base[k]?'<small style="font-size:1rem;color:var(--gold)"> fúria</small>':''}</b><span class="roll">${ic('d6')}</span></button>`).join('')}</div>
   <div class="stats five"><div class="stat"><b>${d.def}</b><span>${ic('shield')}Defesa</span></div><div class="stat"><b>${d.rd}</b><span>${ic('armor')}Redução</span></div><div class="stat"><b>${d.mov}<small style="font-size:.9rem">m</small></b><span>${ic('boot')}${d.voo?'Voo '+d.mov*2:'Mover'}</span></div><div class="stat"><b>+${d.ini}</b><span>${ic('bolt')}Inic.</span></div><div class="stat"><b style="color:${d.carga>d.cargaMax?'var(--blood)':'inherit'}">${d.carga}/${d.cargaMax}</b><span>${ic('pack')}Carga</span></div></div>
-  <p class="muted small" style="margin:8px 0 0">Toque num atributo para rolar 2d6 + valor${d.testB?` (+${d.testB} de Fortalecer)`:''}. Iniciativa: 2d6 + ${d.ini}.</p>
+  <p class="muted small" style="margin:8px 0 0">Toque num atributo para rolar 2d6 + valor${d.testB?` (+${d.testB} de Fortalecer)`:''}. Iniciativa: 2d6 + ${d.ini}.${view.ro?'':` <button class="linkbtn" onclick="corrigirAttrs()">Corrigir atributos</button>`}</p>
   <div class="plate">${gauge('pv','Vida',c.pv,d.pvMax)}${gauge('pm','Mana',c.pm,d.pmMax)}
   ${c.pv<=0?`<div class="warnbox"><b>À beira da morte.</b> Depois do combate, um aliado pode estabilizar com um teste de Inteligência (dif. 10); aí você acorda em 8 h com 1 PV. Sem isso, faça o teste de Força.${c.morto?'<br><b>Morreu.</b>':''}<div class="row wrap" style="margin-top:6px"><button class="btn red sm" onclick="deathTest()">${ic('skull')} Teste de morte (Força, dif. 10)</button><button class="btn ghost sm" onclick="cur().pv=1;cur().morto=false;save();render()">Estabilizado: 1 PV</button></div></div>`:''}
   <div class="row wrap"><button class="btn ghost sm" onclick="rest(false)">${ic('fire')} Descansar 2 h</button><button class="btn ghost sm" onclick="rest(true)">${ic('moon')} Dormir 8 h</button>${has(c,'Construto')?`<button class="btn ghost sm" onclick="repair()">${ic('axe')} Conserto 1 h</button>`:''}</div></div>${effectsPlate(c)}
@@ -1096,6 +1104,32 @@ function levelUp(opt={}){
   draw();
 }
 
+/* Corrigir atributos: troca a distribuição inicial e as escolhas de cada nível (ex.: +1 foi em Força mas era Agilidade) */
+function corrigirAttrs(id){ const c=id?store.chars.find(x=>x.id===id):cur(); if(!c) return;
+  const soma0=c.attr.for+c.attr.agi+c.attr.int, pool=Math.max(6,soma0), maxA=Math.max(3,...Object.values(c.attr));
+  const st={attr:{...c.attr}, niveis:c.niveis.map(n=>({n:n.n,vida:n.vida,attrs:[...(n.attrs||[])]}))};
+  const total=()=>{ const a={...st.attr}; for(const n of st.niveis) for(const k of n.attrs) a[k]++; return a; };
+  const okLv=n=>!n.attrs.length&&![4,7,10].includes(n.n)||n.attrs.length===2;
+  const draw=()=>{ const usado=st.attr.for+st.attr.agi+st.attr.int, t=total(), valido=usado===pool&&st.niveis.every(okLv);
+    modal(`<h2>${ic('edit')} Corrigir atributos</h2>
+    <p class="small muted" style="margin:0 0 10px">Use quando algo foi marcado errado. A vida, a mana e o resto da ficha se ajustam sozinhos.</p>
+    <label class="f">Pontos iniciais <span class="muted">(${usado} de ${pool})</span></label>
+    <div>${Object.entries(ATTR).map(([k,l])=>`<div class="stepper"><div class="nm">${ic(ATTR_ICON[k])}${l}</div><div class="ctl"><button aria-label="Diminuir ${l}" onclick="CA.b('${k}',-1)" ${st.attr[k]<=1?'disabled':''}>−</button><b>${st.attr[k]}</b><button aria-label="Aumentar ${l}" onclick="CA.b('${k}',1)" ${st.attr[k]>=maxA||usado>=pool?'disabled':''}>+</button></div></div>`).join('')}</div>
+    ${st.niveis.length?`<label class="f" style="margin-top:12px">Escolhas de cada nível</label>
+    <div style="display:grid;gap:8px">${st.niveis.map((n,i)=>`<div class="clv"><b>Nível ${n.n}</b>
+      <div class="seg"><button class="${n.vida==='pv'?'on':''}" onclick="CA.v(${i},'pv')">+10 Vida</button><button class="${n.vida==='pm'?'on':''}" onclick="CA.v(${i},'pm')">+10 Mana</button></div>
+      ${n.attrs.length||[4,7,10].includes(n.n)?`<div class="chips">${Object.entries(ATTR).map(([k,l])=>`<button class="chip ${n.attrs.includes(k)?'on':''}" onclick="CA.a(${i},'${k}')">+1 ${l}</button>`).join('')}</div>${n.attrs.length!==2?'<span class="small" style="color:var(--blood)">Escolha dois atributos diferentes</span>':''}`:''}</div>`).join('')}</div>`:''}
+    <div class="plate" style="margin:12px 0 0;padding:10px 12px"><span class="small muted">Vai ficar:</span> <b>${Object.entries(ATTR).map(([k,l])=>`${l} ${t[k]}`).join(' · ')}</b></div>
+    ${usado!==pool?`<p class="small" style="color:var(--blood);margin:8px 0 0">Distribua ${pool} pontos iniciais (faltam ${pool-usado}).</p>`:''}
+    <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" ${valido?'':'disabled'} onclick="CA.ok()">Salvar correção</button></div>`); };
+  window.CA={ b:(k,v)=>{ st.attr[k]=Math.max(1,Math.min(maxA,st.attr[k]+v)); draw(); },
+    v:(i,x)=>{ st.niveis[i].vida=x; draw(); },
+    a:(i,k)=>{ const n=st.niveis[i]; n.attrs=n.attrs.includes(k)?n.attrs.filter(x=>x!==k):[...n.attrs,k].slice(-2); draw(); },
+    ok:()=>{ const before=derived(c); c.attr={...st.attr}; st.niveis.forEach((s,i)=>{ c.niveis[i].vida=s.vida; c.niveis[i].attrs=[...s.attrs]; });
+      const after=derived(c); c.pv=Math.max(0,Math.min(after.pvMax,c.pv+after.pvMax-before.pvMax)); c.pm=Math.max(0,Math.min(after.pmMax,c.pm+after.pmMax-before.pmMax));
+      save(); closeModal(); render(); toast('Atributos corrigidos'); } };
+  draw(); }
+
 /* items */
 let shop={cat:'Arma corporal',pay:true};
 function itemsPlate(c,creating){
@@ -1183,6 +1217,7 @@ function menu(){ modal(`<h2>${esc(cur().nome||'Ficha')}</h2><div style="display:
   <button class="btn ghost full" onclick="closeModal();pickPortrait()">${ic('camera')} ${cur().retrato?'Trocar retrato':'Pôr retrato'}</button>${cur().retrato?`<button class="btn ghost full" onclick="delete cur().retrato;save();closeModal();render()">Tirar retrato</button>`:''}
   <button class="btn ghost full" onclick="closeModal();endAdventure()">${ic('scroll')} Fim da aventura (bônus de habilidades)</button>
   <button class="btn ghost full" onclick="closeModal();openManual()">${ic('book')} Manual de regras</button>
+  <button class="btn ghost full" onclick="closeModal();corrigirAttrs()">${ic('edit')} Corrigir atributos</button>
   <button class="btn ghost full" onclick="view.screen='create';view.step=0;closeModal();render()">Refazer a criação</button>
   <button class="btn ghost full" onclick="closeModal();fichaImagem()">${ic('share')} Compartilhar como imagem</button>
   ${window.AndroidBridge&&!AndroidBridge.printHtml?'':`<button class="btn ghost full" onclick="closeModal();fichaImprimir()">${ic('scroll')} Imprimir ou salvar em PDF</button>`}
@@ -1751,9 +1786,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612051432 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612051514 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612051432', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612051514', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2220,6 +2255,7 @@ function mapaPainelHTML(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; const mest
   if(!t) return `<p class="small muted" style="margin:8px 2px">${Object.keys(mapaTokens()).length?(mestre?'Arraste os tokens para mover. Toque num token para ver opções; com ele selecionado, toque numa casa vazia para levá-lo até lá.':'Arraste o seu personagem para mover. Toque nos outros para ver quem são.'):(mestre?'O mapa está vazio. Coloque personagens e criaturas logo abaixo.':'O mestre ainda não colocou ninguém no mapa.')}</p>`;
   const o=mapaOrdem().l.find(x=>mapaCasa(t,x)), img=mapaImg(t), part=t.pid&&CB().parts.find(p=>p.id===t.pid), acoes=part&&(!view.mesa||(mestre&&CB().mesa===view.mesa));
   return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}</div>${mapaConds(t,o).map(n=>`<span class="tag warn" title="${esc((DATA.condicoes.find(x=>x.nome===n)||{}).desc||'')}">${esc(n)}</span>`).join('')}</div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>
+  ${!mapaPodeMover(t)?'':matchMedia('(pointer:coarse)').matches?`<div class="msetasf">${mapaSetasHTML(id)}</div><p class="small muted" style="margin:8px 0 0">Use as setas no canto da tela para andar uma casa.</p>`:`<div class="mtokmov">${mapaSetasHTML(id)}<span class="small muted" style="flex:1;min-width:160px">Clique nas setas ou use as setas do teclado para andar uma casa.</span></div>`}
   ${mestre?`<div class="row wrap" style="margin-top:10px;gap:10px;align-items:center"><div class="seg" role="group" aria-label="Tamanho">${[1,2,3].map(n=>`<button class="${(t.tam||1)===n?'on':''}" onclick="mapaTok('tam',${n})">${n}×${n}</button>`).join('')}</div><div class="row" style="gap:6px" role="group" aria-label="Cor da borda">${MAPA_CORES.map(c=>`<button class="mcor ${t.cor===c?'on':''}" style="background:${c}" onclick="mapaTok('cor','${c}')" aria-label="Borda ${c}"></button>`).join('')}</div></div>
   <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>${mapaAuraHTML(t)}${mapaDonoHTML(t)}`
   :mapaPodeMover(t)?`<p class="small muted" style="margin:8px 0 0">${t.cid?'É o seu personagem: arraste para mover.':'Este token é seu: arraste para mover.'}</p>${mapaAuraHTML(t)}${t.cid?'':`<div class="row wrap" style="margin-top:8px"><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>`}`
@@ -2274,8 +2310,19 @@ function mapaUp(e,cancel){ const d=MAPA.drag; if(!d) return; MAPA.drag=null; d.e
 function mapaClique(e){ if(MAPA.lpFeito){ MAPA.lpFeito=false; return; } if(MAPA.modo!=='mover'||e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return;
   const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell, tam=t.tam||1;
   const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam); mapaMover(id,x,y); mapaRedesenhar(); }
-function mapaTecla(e,id){ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]; const t=mapaTokens()[id]; if(!t) return;
-  if(k&&mapaPodeMover(t)){ e.preventDefault(); const C=mapaCfg(), tam=t.tam||1; MAPA.sel=id; mapaMover(id,clamp(t.x+k[0],0,C.cols-tam),clamp(t.y+k[1],0,C.rows-tam)); mapaRedesenhar(); setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus(); },0); }
+const MAPA_SETAS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+/* anda uma casa com o token (setas do teclado ou setas na tela) */
+function mapaPasso(id,dx,dy,foco){ const t=mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return; const C=mapaCfg(), tam=t.tam||1;
+  MAPA.sel=id; mapaMover(id,clamp(t.x+dx,0,C.cols-tam),clamp(t.y+dy,0,C.rows-tam)); mapaRedesenhar();
+  if(foco) setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus({preventScroll:true}); },0); }
+function mapaSetasHTML(id){ const b=(dx,dy,s,l)=>`<button class="btn ghost sm" onclick="mapaPasso('${esc(id)}',${dx},${dy})" aria-label="Mover para ${l}">${s}</button>`;
+  return `<div class="msetas" role="group" aria-label="Mover uma casa"><span></span>${b(0,-1,'▲','cima')}<span></span>${b(-1,0,'◀','a esquerda')}<span class="msetas-c" aria-hidden="true"></span>${b(1,0,'▶','a direita')}<span></span>${b(0,1,'▼','baixo')}<span></span></div>`; }
+document.addEventListener('keydown',e=>{ const k=MAPA_SETAS[e.key]; if(!k||view.screen!=='mapa'||!MAPA.sel||e.altKey||e.ctrlKey||e.metaKey) return;
+  const a=document.activeElement; if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||a.classList.contains('tok'))) return;
+  if(document.querySelector('.modal-bg')) return; const t=mapaTokens()[MAPA.sel]; if(!t||!mapaPodeMover(t)) return;
+  e.preventDefault(); mapaPasso(MAPA.sel,k[0],k[1]); });
+function mapaTecla(e,id){ const k=MAPA_SETAS[e.key]; const t=mapaTokens()[id]; if(!t) return;
+  if(k&&mapaPodeMover(t)){ e.preventDefault(); mapaPasso(id,k[0],k[1],true); }
   else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); MAPA.sel=MAPA.sel===id?null:id; mapaRedesenhar(); }
   else if((e.key==='Delete'||e.key==='Backspace')&&mapaEhMestre()){ e.preventDefault(); MAPA.sel=id; mapaTokDel(); } }
 /* condições no token: do combate, ou da ficha do herói */
@@ -2760,6 +2807,7 @@ function heroMenu(id){ const c=store.chars.find(x=>x.id===id); if(!c) return; co
   modal(`<h2>${nm}</h2><div style="display:grid;gap:8px">
   <button class="btn red full" onclick="closeModal();openChar('${id}')">${ic('scroll')} Abrir ficha</button>
   <button class="btn ghost full" onclick="closeModal();heroEditar('${id}')">${ic('edit')} Editar personagem</button>
+  <button class="btn ghost full" onclick="closeModal();corrigirAttrs('${id}')">${ic('edit')} Corrigir atributos</button>
   <button class="btn ghost full" onclick="heroDuplicar('${id}')">${ic('copy')} Duplicar</button>
   <button class="btn ghost full" onclick="heroRenomear('${id}')">${ic('quill')} Renomear</button>
   <button class="btn ghost full" onclick="heroVincular('${id}')">${ic('link')} Vincular a uma mesa</button>
