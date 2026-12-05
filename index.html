@@ -263,6 +263,17 @@ textarea.t{min-height:110px;resize:vertical}
 .tok .mcond i{font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--cc,#7b3fb0);border:1.5px solid #000;border-radius:3px;padding:2px 3px;text-transform:uppercase}
 .mdist{position:absolute;display:none;padding:2px 7px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;white-space:nowrap}
 .mvez{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mfila{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
+.mfila .mf{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:74px;padding:6px 9px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer;position:relative;text-align:left}
+.mfila .mf[disabled]{cursor:default;opacity:.75}
+.mfila .mf.pc{border-left-width:5px}
+.mfila .mf.vez{background:var(--blood);color:#fff;box-shadow:3px 3px 0 var(--shadow)}
+.mfila .mf.caido b{text-decoration:line-through;opacity:.6}
+.mfila .mf small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}
+.mfila .mf em{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;opacity:.75}
+.mfila .mf .hp{display:block;width:100%;height:4px;background:rgba(0,0,0,.18)}
+.mfila .mf .hp b{display:block;height:100%;background:var(--ok)}
+.mfila .mf.vez .hp{background:rgba(255,255,255,.3)}.mfila .mf.vez .hp b{background:#fff}
 .mcor{width:28px;height:28px;padding:0;border:2px solid var(--ink);border-radius:50%;cursor:pointer}.mcor.on{outline:3px solid var(--ink);outline-offset:2px}
 .mpic{width:46px;height:46px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);flex:none;display:grid;place-items:center;background:var(--soft)}
 .mpic img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
@@ -288,6 +299,14 @@ html.offline body::before{content:'Sem internet · modo offline';position:fixed;
 .mesa-ordem .mini.npc i{background:var(--blood)}
 .tag.crit{background:var(--blood);color:#fff;border-color:#000}
 .log.ev{max-height:300px}
+.atualaviso{position:fixed;left:50%;bottom:calc(var(--gnav-h,0px) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(560px,calc(100vw - 24px));padding:10px 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:4px 4px 0 var(--blood);font-size:14px}
+.atualaviso>span{flex:1 1 220px}
+.coprow{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--dash)}
+.coprow>span{flex:1;display:flex;flex-direction:column}.coprow small{font-size:12px}
+.atualbar{height:12px;border:2px solid var(--line);background:var(--soft);overflow:hidden}
+.atualbar i{display:block;height:100%;background:var(--blood);transition:width .2s}
+.atualbar i.ind{animation:atualInd 1s linear infinite alternate;opacity:.6}
+@keyframes atualInd{from{opacity:.3}to{opacity:.9}}
 .log.ev .priv{background:rgba(123,63,176,.10);border-left:3px solid #7b3fb0;padding-left:6px}
 .tag.priv{border-color:#7b3fb0;color:#7b3fb0;display:inline-flex;align-items:center;gap:3px}.tag.priv svg{width:12px;height:12px}
 .lkb{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:.92em}.lkb:focus-visible{outline:2px solid var(--blood)}
@@ -297,6 +316,7 @@ html.offline body::before{content:'Sem internet · modo offline';position:fixed;
 .entmini{flex:none;width:46px;height:46px;border:2px solid currentColor;border-radius:6px;overflow:hidden;display:grid;place-items:center}.entmini img{width:100%;height:100%;object-fit:cover}
 .favs{display:grid;gap:8px;margin-top:10px}.fav{display:flex;gap:6px;align-items:stretch}.fav .btn.red{flex:1;justify-content:flex-start;gap:10px;text-align:left}.fav .btn.red span{display:flex;flex-direction:column;min-width:0}.fav .btn.red small{font-weight:500;opacity:.85;font-size:.8rem}
 .tabres{font-family:var(--display);font-size:1.6rem;line-height:1.25;padding:16px 14px;margin:10px 0;border:3px solid currentColor;border-radius:6px;text-align:center}
+.cnotas{margin-top:10px;padding:10px;border:2px solid var(--line);background:var(--soft)}.cntxt{white-space:pre-wrap;margin-top:6px;font-size:14px;max-height:260px;overflow:auto}
 .cenas{display:grid;gap:8px;margin-top:10px}.cena{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:2px dashed var(--dash)}.cpic{flex:none;width:78px;height:52px;padding:0;border:2px solid currentColor;border-radius:5px;overflow:hidden;background:#222;color:#ddd;display:grid;place-items:center;cursor:pointer}.cpic img{width:100%;height:100%;object-fit:cover}
 .maura{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .mvis{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5}.mvis .sb{fill:#060505}.mvis.mestre .sb{fill:rgba(0,0,0,.45)}
@@ -614,7 +634,38 @@ let store={chars:[]};
 try{ const raw=localStorage.getItem(KEY); if(raw) store=JSON.parse(raw); }catch(e){}
 function migrate(){ for(const c of store.chars||[]) for(const i of c.itens||[]){ if(ITEM[i.nome]?.cat==='Munição'&&i.n==null) i.n=(i.qtd||1)*(AMMO_SIZE[i.nome]||1);
   if(i.balas==null&&AMMO[i.nome]&&ITEM[i.nome]&&weaponCap(ITEM[i.nome])) i.balas=weaponCap(ITEM[i.nome]); } }
-function saveLocal(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} try{ copAgendar(); }catch(e){} }
+/* Cópias de segurança automáticas, guardadas no próprio aparelho (IndexedDB, que aguenta fichas com retrato):
+   - uma cópia das fichas por dia, dos últimos 7 dias;
+   - a lixeira: fichas excluídas ficam 30 dias e dá para trazer de volta. */
+const COP={db:null,t:null};
+function copDB(){ if(!COP.db) COP.db=new Promise((ok,no)=>{ try{ const r=indexedDB.open('steelblood-copias',1); r.onupgradeneeded=()=>r.result.createObjectStore('k'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }catch(e){ no(e); } }); return COP.db; }
+async function copOp(modo,fn){ const db=await copDB(); return new Promise((ok,no)=>{ const t=db.transaction('k',modo), r=fn(t.objectStore('k')); t.oncomplete=()=>ok(r&&r.result); t.onerror=()=>no(t.error); }); }
+const copGet=k=>copOp('readonly',s=>s.get(k)), copPut=(k,v)=>copOp('readwrite',s=>s.put(v,k)), copDel=k=>copOp('readwrite',s=>s.delete(k)), copKeys=()=>copOp('readonly',s=>s.getAllKeys());
+const copDia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const copClone=x=>JSON.parse(JSON.stringify(x));
+function copAgendar(){ clearTimeout(COP.t); COP.t=setTimeout(copRetrato,5000); }
+async function copRetrato(){ try{ if(!store.chars.length) return; await copPut('dia-'+copDia(),{em:Date.now(),chars:copClone(store.chars)});
+  const dias=(await copKeys()).filter(x=>String(x).startsWith('dia-')).sort(); for(const x of dias.slice(0,-7)) await copDel(x); }catch(e){ console.warn('[copias]',e); } }
+async function copLixo(c){ try{ if(!c) return; const lim=Date.now()-30*864e5, l=((await copGet('lixo'))||[]).filter(x=>x.em>lim&&x.c.id!==c.id);
+  l.unshift({em:Date.now(),c:copClone(c)}); await copPut('lixo',l.slice(0,60)); }catch(e){ console.warn('[copias]',e); } }
+const copData=t=>new Date(t).toLocaleString(i18nLang()==='en'?'en-US':i18nLang()==='es'?'es-ES':'pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+async function openCopias(){ modal(`<h2>${ic('pack')} Lixeira e cópias</h2><p class="muted">Carregando…</p>`);
+  let lixo=[], dias=[]; try{ const lim=Date.now()-30*864e5; lixo=((await copGet('lixo'))||[]).filter(x=>x.em>lim); const ks=(await copKeys()).filter(x=>String(x).startsWith('dia-')).sort().reverse(); for(const k of ks){ const v=await copGet(k); if(v) dias.push({k,...v}); } }catch(e){ modal(`<h2>${ic('pack')} Lixeira e cópias</h2><p class="muted">Este navegador não deixou guardar cópias no aparelho.</p><button class="btn full" onclick="closeModal()">Fechar</button>`); return; }
+  COP.lista={lixo,dias};
+  modal(`<h2>${ic('pack')} Lixeira e cópias</h2>
+  <div class="aj-sec"><b>Lixeira</b><p class="small muted" style="margin:4px 0 8px">Fichas excluídas ficam aqui por 30 dias.</p>${lixo.length?lixo.map((x,i)=>`<div class="coprow"><span><b>${esc(x.c.nome||'Sem nome')}</b><small class="muted">Excluída em ${esc(copData(x.em))}</small></span><button class="btn sm" onclick="copVoltar(${i})">Trazer de volta</button></div>`).join(''):'<p class="small muted">A lixeira está vazia.</p>'}</div>
+  <div class="aj-sec"><b>Cópias automáticas</b><p class="small muted" style="margin:4px 0 8px">O app guarda sozinho como as fichas estavam em cada um dos últimos 7 dias.</p>${dias.length?dias.map((x,i)=>`<div class="coprow"><span><b>${esc(copData(x.em))}</b><small class="muted">${x.chars.length} ${x.chars.length===1?'ficha':'fichas'}: ${esc(x.chars.slice(0,4).map(c=>c.nome||'Sem nome').join(', '))}${x.chars.length>4?'…':''}</small></span><button class="btn ghost sm" onclick="copRestaurar(${i})">Restaurar</button></div>`).join(''):'<p class="small muted">Ainda não tem cópia. Ela é feita sozinha quando você mexe nas fichas.</p>'}</div>
+  <button class="btn full" style="margin-top:12px" onclick="closeModal()">Fechar</button>`); }
+async function copVoltar(i){ const x=COP.lista&&COP.lista.lixo[i]; if(!x) return; const c=copClone(x.c);
+  if(store.chars.some(y=>y.id===c.id)) c.id=uid(); delete c.mesas; c.upd=Date.now(); store.chars.push(c); save(); render();
+  try{ const l=((await copGet('lixo'))||[]).filter(y=>!(y.em===x.em&&y.c.id===x.c.id)); await copPut('lixo',l); }catch(e){}
+  toast(`${c.nome||'A ficha'} voltou`); openCopias(); }
+function copRestaurar(i){ const x=COP.lista&&COP.lista.dias[i]; if(!x) return;
+  confirmBox('Restaurar cópia',`As fichas voltam a ficar como estavam em ${esc(copData(x.em))}. Fichas criadas depois disso continuam na lista.`,'Restaurar',async()=>{
+    await copPut('antes-restaurar',{em:Date.now(),chars:copClone(store.chars)}).catch(()=>{});
+    for(const s of copClone(x.chars)){ s.upd=Date.now(); const k=store.chars.findIndex(y=>y.id===s.id); if(k>=0) store.chars[k]=s; else store.chars.push(s); }
+    save(); render(); toast('Cópia restaurada'); }); }
 function save(){ trackUndo(); saveLocal(); try{ window.SB&&window.SB.onSave(); }catch(e){} }
 /* desfazer: guarda o estado anterior da ficha aberta (alterações seguidas em menos de 1,2 s viram um passo só) */
 const UNDO={}, SNAP={}; let undoT=0;
@@ -871,7 +922,7 @@ function finishChar(){ const c=cur(); const used=c.habs.reduce((a,e)=>a+slotValu
     if((c.nivelInicial||1)>c.nivel) levelUp({free:true}); else toast('Ficha concluída'); };
   if(issues.length) confirmBox('Faltou algo',`Ainda dá para ${issues.join(' e ')}. Concluir mesmo assim?`,'Concluir',go); else go();
 }
-function delChar(){ confirmBox('Excluir personagem',`A ficha de ${esc(cur().nome||'sem nome')} será apagada${NET.user?' deste aparelho e da sua conta':' deste aparelho'}. Isso não pode ser desfeito.`,'Excluir',()=>{ const c=cur(); try{ if(window.SB&&NET.user) (c.mesas||[]).forEach(m=>SB.tirar(m,c.id).catch(()=>{})); }catch(e){} store.chars=store.chars.filter(x=>x.id!==view.id); save(); view.fromMesa=null; back(); },true); }
+function delChar(){ confirmBox('Excluir personagem',`A ficha de ${esc(cur().nome||'sem nome')} será apagada${NET.user?' deste aparelho e da sua conta':' deste aparelho'}. Ela fica 30 dias na lixeira (Ajustes › Lixeira e cópias).`,'Excluir',()=>{ const c=cur(); try{ if(window.SB&&NET.user) (c.mesas||[]).forEach(m=>SB.tirar(m,c.id).catch(()=>{})); }catch(e){} copLixo(c); store.chars=store.chars.filter(x=>x.id!==view.id); save(); view.fromMesa=null; back(); },true); }
 
 /* sheet */
 function sheetScreen(){
@@ -1694,21 +1745,46 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612050037 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612050142 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612050037', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612050142', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
   if(window.AndroidBridge){ const meu=apkVersao();
-    if(v.apk&&verMaior(v.apk,meu)) modal(`<h2>${ic('down')} Versão ${esc(v.apk)} disponível</h2><p class="muted">Você está com a ${esc(meu)}. Baixe e instale por cima: as fichas continuam no aparelho.</p><div style="display:grid;gap:8px;margin-top:12px"><a class="btn full" href="${DL_URL}#android" style="text-decoration:none;justify-content:center">${ic('down')} Baixar a versão ${esc(v.apk)}</a><button class="btn ghost full" onclick="closeModal()">Agora não</button></div>`);
+    if(v.apk&&verMaior(v.apk,meu)) modal(`<h2>${ic('down')} Versão ${esc(v.apk)} disponível</h2><p class="muted">Você está com a ${esc(meu)}. Baixe e instale por cima: as fichas continuam no aparelho.</p><div id="atualBox" style="display:grid;gap:8px;margin-top:12px">${AndroidBridge.baixarAtualizacao?`<button class="btn full" onclick="atualBaixar()">${ic('down')} Baixar e instalar</button>`:`<a class="btn full" href="${DL_URL}#android" style="text-decoration:none;justify-content:center">${ic('down')} Baixar a versão ${esc(v.apk)}</a>`}<button class="btn ghost full" onclick="closeModal()">Agora não</button></div>`);
     else if(!quieto) toast(`Você já está na versão mais nova (${meu})`); return; }
   if(APP_BUILD.startsWith('__')||!v.build||v.build===APP_BUILD){ if(!quieto) toast('Você já está na versão mais nova'); return; }
-  if(quieto){ toast('Tem versão nova do app: abra Ajustes → Procurar atualização'); return; }
-  toast('Atualizando…');
+  if(quieto){ atualAviso(); return; }
+  atualAplicar(); }
+async function atualAplicar(){ toast('Atualizando…'); try{ saveLocal(); }catch(e){}
   try{ const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); if(r) await r.update(); if(window.caches) for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
   location.reload(); }
+/* Site, programa do Windows e iPhone: quando sai versão nova, o app se atualiza sozinho.
+   Se a pessoa estiver no meio de algo (janela aberta ou digitando), avisa e espera; se o app estiver em segundo plano, atualiza na hora. */
+let ATUAL_ADIADO=0, ATUAL_T=null;
+function atualOcupado(){ const a=document.activeElement; return !!(document.querySelector('.modal-bg,.modal.open,#modal:not(:empty)')||MAPA.drag||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); }
+function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUAL_ADIADO<30*60e3) return;
+  if(document.hidden){ atualAplicar(); return; }
+  let s=15; const d=document.createElement('div'); d.id='atualAviso'; d.className='atualaviso'; d.setAttribute('role','status');
+  const pinta=()=>{ d.innerHTML=`<span>${ic('down')} <b>Versão nova do app.</b> <span class="muted">${atualOcupado()?'Atualiza quando você terminar o que está fazendo.':'Atualizando em '+s+' s.'}</span></span><button class="btn sm" onclick="atualAplicar()">Atualizar agora</button><button class="btn ghost sm" onclick="atualDepois()">Depois</button>`; };
+  pinta(); document.body.appendChild(d);
+  ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
+function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 setTimeout(()=>verAtualizacao(true),8000);
+if(!window.AndroidBridge){ setInterval(()=>{ if(!document.hidden) verAtualizacao(true); },30*60e3);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-(window._atualVisto||0)>10*60e3){ window._atualVisto=Date.now(); verAtualizacao(true); } }); }
+// Atualização dentro do APK: o Android baixa o arquivo e avisa o progresso por estas funções.
+const APK_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/SteelBlood-Fichas.apk';
+function atualBox(h){ const b=document.getElementById('atualBox'); if(b) b.innerHTML=h; }
+function atualBaixar(){ atualBox(`<p class="muted" id="atualTxt">Baixando…</p><div class="atualbar"><i id="atualPct" style="width:0%"></i></div><p class="muted" style="font-size:12px">Pode deixar o app aberto. Quando terminar, o Android pergunta se quer instalar.</p>`);
+  try{ AndroidBridge.baixarAtualizacao(APK_URL); }catch(e){ sbAtualErro('rede'); } }
+window.sbAtualProgresso=p=>{ const i=document.getElementById('atualPct'), t=document.getElementById('atualTxt'); if(!i) return;
+  if(p<0){ i.style.width='100%'; i.classList.add('ind'); return; }
+  i.classList.remove('ind'); i.style.width=p+'%'; if(t) t.textContent=p>=100?'Download concluído':'Baixando… '+p+'%'; };
+window.sbAtualPermissao=()=>atualBox(`<p><b>Falta uma permissão</b></p><p class="muted">Ative <b>Permitir desta fonte</b> para o Steel Blood e volte para o app. Isso só é pedido uma vez.</p>`);
+window.sbAtualPronto=()=>atualBox(`<p><b>Toque em Instalar</b></p><p class="muted">Na tela do Android, confirme a instalação. As fichas continuam no aparelho.</p><button class="btn ghost full" onclick="closeModal()">Fechar</button>`);
+window.sbAtualErro=k=>atualBox(`<p><b>${k==='permissao'?'A instalação não foi liberada':k==='instalar'?'Não deu para abrir a instalação':'Não deu para baixar'}</b></p><p class="muted">${k==='permissao'?'Sem essa permissão o Android não deixa instalar a versão nova.':'Confira a internet e tente de novo.'}</p><button class="btn full" onclick="atualBaixar()">${ic('down')} Tentar de novo</button><a class="btn ghost full" href="${DL_URL}#android" style="text-decoration:none;justify-content:center">Baixar pela página</a>`);
 function copiarLinkDl(){ const ok=()=>toast('Link copiado: é só colar e mandar'); const falha=()=>{ prompt('Copie o link:',DL_URL); };
   try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(DL_URL).then(ok,falha); else falha(); }catch(e){ falha(); } }
 function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
@@ -1728,6 +1804,7 @@ function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'
   <div class="aj-sec"><b>Baixar o app</b><p class="small muted" style="margin:4px 0 8px">Android, Windows, iPhone e Mac. Mande o link para os amigos: a página mostra o jeito certo para o aparelho de cada um.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${window.AndroidBridge?'':`<a class="btn full" href="${DL_URL}#android" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Android</a>`}<a class="btn full" href="${DL_URL}#windows" target="_blank" rel="noopener" style="text-decoration:none;justify-content:center">${ic('down')} Windows</a><button class="btn ghost full" onclick="copiarLinkDl()" style="grid-column:1/-1">${ic('link')} Copiar link da página de download</button></div>
     <p class="small muted" style="margin:8px 0 0"><a href="https://tikadegalinha.github.io/steelblood-fichas/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p></div>
+  <div class="aj-sec"><b>Cópias de segurança</b><p class="small muted" style="margin:4px 0 8px">${NET.user?'Suas fichas ficam salvas na sua conta e aparecem em qualquer aparelho em que você entrar.':'Entre com sua conta (em Mesas) para as fichas ficarem salvas na nuvem e aparecerem em outros aparelhos.'} O app também guarda sozinho uma cópia por dia e uma lixeira neste aparelho.</p><button class="btn ghost full" onclick="openCopias()">${ic('pack')} Lixeira e cópias automáticas</button></div>
   <div style="display:grid;gap:8px;margin-top:14px"><button class="btn ghost full" onclick="backupAll()">${ic('pack')} Backup de todas as fichas</button><button class="btn ghost full" onclick="closeModal();importChar()">Importar ficha ou restaurar backup</button><button class="btn ghost full" onclick="closeModal();tutorial(0)">${ic('book')} Ver o tutorial</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); window.SB_INSTALAR=e; });
 window.addEventListener('appinstalled',()=>{ window.SB_INSTALAR=null; toast('App instalado na tela inicial'); });
@@ -2106,7 +2183,7 @@ function mapaImg(t){ if(t.img) return t.img;
 const mapaIni=n=>(String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('')||'?').toUpperCase();
 /* ordem de combate: na mesa vem do documento da mesa; sozinho, do combate do aparelho */
 function mapaOrdem(){ if(view.mesa){ const cb=NET.mesaInfo&&NET.mesaInfo.combate; if(!cb||!cb.ordem) return {l:[],vez:null,rodada:0}; return {l:cb.ordem,vez:cb.rodada?cb.ordem[cb.turno]:null,rodada:cb.rodada||0}; }
-  const cb=CB(); const l=cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,cid:p.charId||p.mesaCid||null,nome:st.nome,pv:st.pv,pvMax:st.pvMax,cond:st.cond||[]}; }); return {l,vez:cb.rodada?l[cb.turno]:null,rodada:cb.rodada||0}; }
+  const cb=CB(); const l=cb.parts.map(p=>{ const st=pstat(p); return {id:p.id,cid:p.charId||p.mesaCid||null,ini:p.ini??null,nome:st.nome,pv:st.pv,pvMax:st.pvMax,cond:st.cond||[]}; }); return {l,vez:cb.rodada?l[cb.turno]:null,rodada:cb.rodada||0}; }
 const mapaCasa=(t,o)=>!!(o&&((t.pid&&o.id===t.pid)||(t.cid&&o.cid===t.cid)));
 function mapaCelula(){ const C=mapaCfg(), app=$('#app'); const w=Math.min(app&&app.clientWidth?app.clientWidth-56:innerWidth-40,1400); return Math.round(Math.max(26,Math.min(72,w/C.cols))*MAPA.zoom); }
 function mapaZoom(d){ MAPA.zoom=clamp(Math.round((MAPA.zoom+d*.25)*100)/100,.5,2.5); mapaRedesenhar(true); }
@@ -2120,7 +2197,13 @@ function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(), C=mapaCfg(
 function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(), vis=mapaVisiveis(); MAPA.cell=cell;
   return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)" oncontextmenu="mapaMenuCtx(event)">${mapaDesSVG(C)}${mapaAuraSVG(C,vis)}${vis.map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaVisSVG()}${mapaFogSVG(C)}<svg class="mover marea" id="marea" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaAreaMesaSVG()}</svg><svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg>${mapaAreaMesaLabel()}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div>${mapaMedLabel()}</div>`; }
 function mapaVezHTML(){ const o=mapaOrdem(); if(!o.vez) return ''; const pode=!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa);
-  return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>`; }
+  return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>${mapaFilaHTML(o)}`; }
+/* Fila da iniciativa em cima do mapa: começa por quem está na vez; tocar num nome seleciona o token. */
+function mapaFilaHTML(o){ const L=o.l||[]; if(L.length<2) return ''; const i0=Math.max(0,L.indexOf(o.vez)), mestre=mapaEhMestre(), T=mapaTokens(), vis=new Set(mapaVisiveis().map(([id])=>id));
+  const fila=L.slice(i0).concat(L.slice(0,i0));
+  return `<div class="mfila" role="list" aria-label="Ordem da iniciativa">${fila.map((p,k)=>{ const tid=Object.keys(T).find(id=>vis.has(id)&&mapaCasa(T[id],p)), pc=p.tipo==='pc'||!!p.cid, mostraPv=(mestre||pc)&&p.pvMax, pct=mostraPv?Math.max(0,Math.min(100,p.pv/p.pvMax*100)):null, caido=p.pvMax&&p.pv<=0;
+    return `<button role="listitem" class="mf${k===0?' vez':''}${caido?' caido':''}${pc?' pc':''}" ${tid?`onclick="mapaFilaSel('${esc(tid)}')"`:'disabled'} aria-label="${esc(p.nome||'?')}${k===0?', é a vez':k===1?', é o próximo':''}${caido?', caído':''}">${k===1?'<small>depois</small>':''}<b>${esc(String(p.nome||'?').split(' ')[0])}</b>${p.ini!=null&&p.ini!==99?`<em>${esc(p.ini)}</em>`:''}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}</button>`; }).join('')}</div>`; }
+function mapaFilaSel(id){ MAPA.sel=id; mapaRedesenhar(); setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el){ el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}); el.focus({preventScroll:true}); } },0); }
 function mapaPainelHTML(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; const mestre=mapaEhMestre();
   if(!t) return `<p class="small muted" style="margin:8px 2px">${Object.keys(mapaTokens()).length?(mestre?'Arraste os tokens para mover. Toque num token para ver opções; com ele selecionado, toque numa casa vazia para levá-lo até lá.':'Arraste o seu personagem para mover. Toque nos outros para ver quem são.'):(mestre?'O mapa está vazio. Coloque personagens e criaturas logo abaixo.':'O mestre ainda não colocou ninguém no mapa.')}</p>`;
   const o=mapaOrdem().l.find(x=>mapaCasa(t,x)), img=mapaImg(t), part=t.pid&&CB().parts.find(p=>p.id===t.pid), acoes=part&&(!view.mesa||(mestre&&CB().mesa===view.mesa));
@@ -2544,11 +2627,30 @@ function cenasPlate(){ const de=view.mesa||'local';
   if(CENAS_DE!==de){ CENAS_DE=de; CENAS=null; setTimeout(()=>cenasCarregar().then(()=>{ const el=$('#mcenas'); if(el&&view.screen==='mapa') el.outerHTML=cenasPlate(); }),0); }
   const l=CENAS, img=c=>{ const f=c.cfg&&c.cfg.fundo; return f&&/^[\w\/.:;,+=%-]+$/.test(f)?`<img src="${esc(f)}" alt="" loading="lazy">`:ic('map'); };
   return `<div class="plate" id="mcenas"><div class="row between"><h2 style="margin:0">${ic('folder')} Cenas preparadas</h2><button class="btn sm" onclick="cenaGuardar()">${ic('plus')} Guardar este mapa</button></div><p class="small muted" style="margin:6px 0 0">Monte os mapas antes da sessão (cenário, desenhos, névoa e tokens) e troque com um toque.${view.mesa?' Os jogadores não veem as cenas guardadas.':''}</p>
-  ${l==null?'<p class="loading small">Carregando cenas…</p>':l.length?`<div class="cenas">${l.map(c=>`<div class="cena"><button class="cpic" onclick="cenaAbrir('${esc(c.id)}')" aria-label="Abrir a cena ${esc(c.nome)}">${img(c)}</button><div class="grow" style="min-width:0"><b>${esc(c.nome)}</b><div class="small muted">${Object.keys(c.tokens||{}).length} tokens</div></div><button class="btn red sm" onclick="cenaAbrir('${esc(c.id)}')">Abrir</button><button class="btn ghost sm" onclick="cenaMenu('${esc(c.id)}')" aria-label="Opções da cena ${esc(c.nome)}">${ic('dots')}</button></div>`).join('')}</div>`:'<p class="small muted" style="margin:8px 0 0">Nenhuma cena guardada ainda.</p>'}</div>`; }
+  ${l==null?'':cenaAtivaHTML()}
+  ${l==null?'<p class="loading small">Carregando cenas…</p>':l.length?`<div class="cenas">${l.map(c=>`<div class="cena"><button class="cpic" onclick="cenaAbrir('${esc(c.id)}')" aria-label="Abrir a cena ${esc(c.nome)}">${img(c)}</button><div class="grow" style="min-width:0"><b>${esc(c.nome)}</b><div class="small muted">${Object.keys(c.tokens||{}).length} tokens${c.notas?' · com notas':''}${c.enc&&(BEST.encontros||[]).some(e=>e.id===c.enc)?' · com encontro':''}</div></div><button class="btn red sm" onclick="cenaAbrir('${esc(c.id)}')">Abrir</button><button class="btn ghost sm" onclick="cenaMenu('${esc(c.id)}')" aria-label="Opções da cena ${esc(c.nome)}">${ic('dots')}</button></div>`).join('')}</div>`:'<p class="small muted" style="margin:8px 0 0">Nenhuma cena guardada ainda.</p>'}</div>`; }
+/* Notas do mestre e encontro ligados a cada cena (os jogadores não veem). */
+function cenaCamposHTML(c){ const encs=(BEST.encontros||[]);
+  return `<label class="f" for="cnt">Notas do mestre</label><textarea class="t" id="cnt" rows="5" maxlength="4000" placeholder="O que acontece aqui, segredos, falas dos NPCs, pistas, tesouro…">${esc(c&&c.notas||'')}</textarea>
+  <label class="f" for="cne">Encontro desta cena</label><select class="t" id="cne"><option value="">Nenhum</option>${encs.map(e=>`<option value="${esc(e.id)}" ${c&&c.enc===e.id?'selected':''}>${esc(e.nome)}</option>`).join('')}</select>${encs.length?'':'<p class="small muted" style="margin:4px 0 0">Monte e salve encontros em Mestre › Encontro para ligar os monstros à cena.</p>'}`; }
+const cenaCamposLer=()=>({notas:(($('#cnt')||{}).value||'').trim().slice(0,4000),enc:($('#cne')||{}).value||''});
 function cenaGuardar(id){ const c=id&&(CENAS||[]).find(x=>x.id===id), q=c?esc(c.id):'';
-  modal(`<h2>${ic('folder')} ${c?'Trocar a cena pelo mapa atual':'Guardar cena'}</h2><p class="small muted" style="margin:0">Guarda o mapa como está agora: cenário, desenhos, névoa, visão e tokens.</p><label class="f" for="cnn">Nome</label><input class="t" id="cnn" maxlength="50" value="${esc(c?c.nome:'')}" placeholder="Ex.: Taverna do Javali, Cripta" onkeydown="if(event.key==='Enter')cenaGuardarOk('${q}')">
+  modal(`<h2>${ic('folder')} ${c?'Trocar a cena pelo mapa atual':'Guardar cena'}</h2><p class="small muted" style="margin:0">Guarda o mapa como está agora: cenário, desenhos, névoa, visão e tokens.</p><label class="f" for="cnn">Nome</label><input class="t" id="cnn" maxlength="50" value="${esc(c?c.nome:'')}" placeholder="Ex.: Taverna do Javali, Cripta">
+  ${cenaCamposHTML(c)}
   <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" onclick="cenaGuardarOk('${q}')">Guardar</button></div>`); setTimeout(()=>{ const i=$('#cnn'); if(i) i.focus(); },50); }
-function cenaGuardarOk(id){ const nome=($('#cnn').value||'').trim()||'Cena sem nome', cid=id||('c_'+uid()), d={nome,cfg:mapaCfgLimpo(mapaCfg()),tokens:JSON.parse(JSON.stringify(mapaTokens()))}; closeModal();
+function cenaNotas(id){ const c=(CENAS||[]).find(x=>x.id===id); if(!c) return;
+  modal(`<h2>${ic('book')} ${esc(c.nome)}</h2><label class="f" for="cnn">Nome</label><input class="t" id="cnn" maxlength="50" value="${esc(c.nome)}">${cenaCamposHTML(c)}
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" onclick="cenaNotasOk('${esc(id)}')">Salvar</button></div>`); }
+function cenaNotasOk(id){ const c=(CENAS||[]).find(x=>x.id===id); if(!c) return; const nome=($('#cnn').value||'').trim()||c.nome, x=cenaCamposLer(); closeModal();
+  const {id:_i,...d}=c; Object.assign(d,{nome},x);
+  if(!view.mesa){ const l=cenasLocais().map(y=>y.id===id?{...y,nome,...x}:y); if(cenasGuardarLocal(l)){ CENAS=l; toast('Notas salvas'); mapaRedesenhar(true); } return; }
+  netCall('cenaSalvar',view.mesa,id,d).then(()=>{ Object.assign(c,{nome},x); toast('Notas salvas'); mapaRedesenhar(true); }).catch(e=>{ if(e) toast('Não deu para salvar as notas. Confira a internet.'); }); }
+function cenaAtivaId(){ try{ return (JSON.parse(localStorage.getItem('steelblood.cenaAtiva')||'{}'))[view.mesa||'local']||null; }catch(e){ return null; } }
+function cenaAtivaPor(id){ try{ const o=JSON.parse(localStorage.getItem('steelblood.cenaAtiva')||'{}'); o[view.mesa||'local']=id; localStorage.setItem('steelblood.cenaAtiva',JSON.stringify(o)); }catch(e){} }
+function cenaAtivaHTML(){ const id=cenaAtivaId(), c=id&&(CENAS||[]).find(x=>x.id===id); if(!c) return ''; const e=c.enc&&(BEST.encontros||[]).find(x=>x.id===c.enc);
+  return `<div class="cnotas"><div class="row between"><b>${ic('book')} Cena aberta: ${esc(c.nome)}</b><button class="btn ghost sm" onclick="cenaNotas('${esc(c.id)}')">Editar notas</button></div>${c.notas?`<div class="cntxt">${esc(c.notas)}</div>`:'<p class="small muted" style="margin:6px 0 0">Sem notas. Toque em Editar notas para anotar o que acontece aqui.</p>'}${e?`<button class="btn red full" style="margin-top:8px" onclick="cenaEncontro('${esc(e.id)}')">${ic('swords')} Preparar o encontro: ${esc(e.nome)}</button>`:''}</div>`; }
+function cenaEncontro(eid){ if(!(BEST.encontros||[]).some(x=>x.id===eid)){ toast('Esse encontro foi apagado'); return; } encCarregar(eid); if(view.mesa){ encAtual().mesa=view.mesa; saveBest(); } abrirEncontro(); }
+function cenaGuardarOk(id){ const nome=($('#cnn').value||'').trim()||'Cena sem nome', cid=id||('c_'+uid()), d={nome,...cenaCamposLer(),cfg:mapaCfgLimpo(mapaCfg()),tokens:JSON.parse(JSON.stringify(mapaTokens()))}; closeModal();
   if(!view.mesa){ const l=cenasLocais().filter(x=>x.id!==cid); l.unshift({id:cid,...d,em:Date.now()}); if(cenasGuardarLocal(l)){ CENAS=l; toast('Cena guardada'); mapaRedesenhar(true); } return; }
   netCall('cenaSalvar',view.mesa,cid,d).then(()=>{ toast('Cena guardada'); return cenasCarregar(); }).then(()=>mapaRedesenhar(true))
     .catch(e=>{ if(e) toast(e.code==='permission-denied'?'O servidor não aceitou a cena. O dono do app precisa publicar as regras novas do Firebase.':/size|exceed|large|maximum|bytes/i.test(e.message||'')?'A cena ficou grande demais: use uma imagem de mapa menor.':'Não deu para guardar a cena. Confira a internet.'); }); }
@@ -2556,9 +2658,9 @@ function cenaAbrir(id){ const c=(CENAS||[]).find(x=>x.id===id); if(!c) return;
   confirmBox('Abrir cena',`O mapa atual vira "${esc(c.nome)}"${view.mesa?' para todos da mesa':''}. Se quiser voltar ao mapa de agora depois, guarde-o antes como cena.`,'Abrir',()=>{ const cfg={...MAPA_PAD,...(c.cfg||{})}, tk=JSON.parse(JSON.stringify(c.tokens||{})); MAPA.sel=null; MAPA.med=null;
     if(view.mesa){ NET.mapa=cfg; NET.tokens=tk; netCall('cenaAtivar',view.mesa,cfg,tk).then(()=>{ toast(`Cena: ${c.nome}`); sendEvento(view.mesa,{tipo:'aviso',texto:`O mestre abriu a cena: ${c.nome}`}); }).catch(e=>{ if(e) toast('Não deu para trocar a cena. Confira a internet.'); }); }
     else { MAPA_LOCAL={cfg,tokens:tk}; mapaGuardarLocal(); toast(`Cena: ${c.nome}`); }
-    mapaRedesenhar(true); }); }
+    cenaAtivaPor(c.id); mapaRedesenhar(true); }); }
 function cenaMenu(id){ const c=(CENAS||[]).find(x=>x.id===id); if(!c) return;
-  modal(`<h2>${ic('folder')} ${esc(c.nome)}</h2><div style="display:grid;gap:8px"><button class="btn full" onclick="cenaGuardar('${esc(id)}')">${ic('refresh')} Trocar pelo mapa atual ou renomear</button><button class="btn ghost full" onclick="cenaApagar('${esc(id)}')">${ic('trash')} Apagar cena</button></div><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`); }
+  modal(`<h2>${ic('folder')} ${esc(c.nome)}</h2><div style="display:grid;gap:8px"><button class="btn full" onclick="cenaNotas('${esc(id)}')">${ic('book')} Notas, encontro e nome</button><button class="btn ghost full" onclick="cenaGuardar('${esc(id)}')">${ic('refresh')} Trocar pelo mapa atual</button><button class="btn ghost full" onclick="cenaApagar('${esc(id)}')">${ic('trash')} Apagar cena</button></div><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`); }
 function cenaApagar(id){ confirmBox('Apagar cena','A cena guardada some. O mapa atual não muda.','Apagar',()=>{ if(view.mesa){ netCall('cenaApagar',view.mesa,id).catch(()=>{}); CENAS=(CENAS||[]).filter(x=>x.id!==id); } else { CENAS=cenasLocais().filter(x=>x.id!==id); cenasGuardarLocal(CENAS); } mapaRedesenhar(true); },true); }
 
 /* =====================================================================
@@ -2673,7 +2775,7 @@ function heroExportar(id){ const c=store.chars.find(x=>x.id===id); if(!c) return
 function fileSafe(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'ficha'; }
 function saveJson(name,text){ saveFile(name,new Blob([text],{type:'application/json'}),name); }
 function heroExcluir(id){ const c=store.chars.find(x=>x.id===id); if(!c) return;
-  confirmBox('Excluir personagem',`A ficha de ${esc(c.nome||'sem nome')} será apagada${NET.user?' deste aparelho e da sua conta':' deste aparelho'}. Isso não pode ser desfeito.`,'Excluir',()=>{ try{ if(window.SB&&NET.user) (c.mesas||[]).forEach(m=>SB.tirar(m,c.id).catch(()=>{})); }catch(e){} store.chars=store.chars.filter(x=>x.id!==id); save(); render(); toast('Personagem excluído'); },true); }
+  confirmBox('Excluir personagem',`A ficha de ${esc(c.nome||'sem nome')} será apagada${NET.user?' deste aparelho e da sua conta':' deste aparelho'}. Ela fica 30 dias na lixeira (Ajustes › Lixeira e cópias).`,'Excluir',()=>{ try{ if(window.SB&&NET.user) (c.mesas||[]).forEach(m=>SB.tirar(m,c.id).catch(()=>{})); }catch(e){} copLixo(c); store.chars=store.chars.filter(x=>x.id!==id); save(); render(); toast('Personagem excluído: fica 30 dias na lixeira'); },true); }
 
 /* ---------- Compêndio ---------- */
 let CP={tab:'habs',q:'',el:'',cat:'',sec:''};
@@ -3767,7 +3869,7 @@ try{
       let touched=false;
       for(const ch of snap.docChanges()){ const id=ch.doc.id;
         if(ch.doc.metadata.hasPendingWrites) continue;
-        if(ch.type==='removed'){ const i=store.chars.findIndex(c=>c.id===id); if(i>=0&&sent.has(id)){ store.chars.splice(i,1); sent.delete(id); known.delete(id); touched=true; } continue; }
+        if(ch.type==='removed'){ const i=store.chars.findIndex(c=>c.id===id); if(i>=0&&sent.has(id)){ try{ copLixo(store.chars[i]); }catch(e){} store.chars.splice(i,1); sent.delete(id); known.delete(id); touched=true; } continue; }
         let c; try{ c=JSON.parse(ch.doc.data().j); }catch(e){ continue; } if(!c||!c.id) continue;
         const rj=body(c), l=store.chars.find(x=>x.id===id);
         if(!l){ store.chars.push(c); sent.set(id,rj); known.add(id); touched=true; }
