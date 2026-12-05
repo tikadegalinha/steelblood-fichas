@@ -1,4 +1,4 @@
-const CACHE='steelblood-202612050001';
+const CACHE='steelblood-202612050023';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','biblioteca/biblioteca.json','biblioteca/mapas.json'];
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const FBX=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(x=>FB+x);
