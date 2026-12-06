@@ -264,6 +264,15 @@ textarea.t{min-height:110px;resize:vertical}
 .prow:first-child{border-top:0}button.prow{cursor:pointer}button.prow:hover{background:var(--soft)}
 .prow .pn{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.prow .tag{margin:0}
 .hres{margin:6px 0 0}
+.tag.cnd{border-color:#7b3fb0;color:#7b3fb0}
+.cndbox{margin:8px 0 0;padding:6px 9px;border:2px solid #7b3fb0;border-left-width:5px;border-radius:6px;background:rgba(123,63,176,.08);font-size:.88rem}
+.cndbox p{margin:5px 0 0}.cndbox .tag{margin:0 4px 0 0}
+:root[data-tema=escuro] .tag.cnd{color:#c59bff;border-color:#c59bff}
+.vmini{flex:1;min-width:0;max-width:260px;display:grid;gap:3px;background:none;border:0;padding:0;margin-left:4px}
+.vm{position:relative;display:block;height:19px;border:2px solid var(--ink);border-radius:4px;background:var(--card);overflow:hidden;text-align:left}
+.vm i{position:absolute;left:0;top:0;bottom:0;background:var(--blood);transition:width .25s}.vm.pm i{background:var(--mana)}
+.vm b{position:relative;font-size:.74rem;line-height:15px;padding:0 6px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000;white-space:nowrap}
+.vezbox{border-width:3px;box-shadow:3px 3px 0 var(--shadow)}
 .invsec{font-family:var(--display);font-size:1.05rem;letter-spacing:.03em;text-transform:uppercase;margin:14px 0 2px;display:flex;gap:6px;align-items:center}
 @media(min-width:1100px){.mlayout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}.mlado{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding:0 6px 8px 2px;overscroll-behavior:contain}.mlado .plate{margin:12px 0}}
 .mabas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
@@ -962,7 +971,7 @@ function delChar(){ confirmBox('Excluir personagem',`A ficha de ${esc(cur().nome
 /* sheet */
 function sheetScreen(){
   const c=cur(), d=derived(c);
-  const top=`<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">‹ ${view.fromMesa?'Mesa':'Fichas'}</button><div class="grow"></div>${!view.ro&&(UNDO[c.id]||[]).length?`<button class="icon-btn" onclick="undo()" aria-label="Desfazer a última alteração">${ic('undo')} Desfazer</button>`:''}${view.ro?'':`<button class="icon-btn" onclick="menu()">Opções</button>`}</div>${view.ro?`<div class="warnbox" style="margin-top:8px"><b>Ficha de ${esc(view.roDono||'outro jogador')}.</b> Só para ver: ela atualiza sozinha quando o dono muda algo, e o que você mexer aqui não é salvo.</div>`:''}${mesaCombatBanner()}`;
+  const top=`<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">‹ ${view.fromMesa?'Mesa':'Fichas'}</button>${vminiHTML(c,d)}<div class="grow"></div>${!view.ro&&(UNDO[c.id]||[]).length?`<button class="icon-btn" onclick="undo()" aria-label="Desfazer a última alteração">${ic('undo')} Desfazer</button>`:''}${view.ro?'':`<button class="icon-btn" onclick="menu()">Opções</button>`}</div>${view.ro?`<div class="warnbox" style="margin-top:8px"><b>Ficha de ${esc(view.roDono||'outro jogador')}.</b> Só para ver: ela atualiza sozinha quando o dono muda algo, e o que você mexer aqui não é salvo.</div>`:''}${mesaCombatBanner()}`;
   let body='';
   if(view.tab==='ficha') body=fichaTab(c,d);
   if(view.tab==='habs') body=habsTab(c,d);
@@ -989,10 +998,14 @@ function fichaTab(c,d){
   ${c.habs.filter(h=>h.tipo==='magia'&&MAG[h.nome]&&spellDmg(MAG[h.nome])).map(h=>`<div class="entry"><div class="head"><div><div class="name">${ic('book')}${esc(h.nome)}</div><div class="small muted">Dano ${esc(dmgText('Int + '+spellDmg(MAG[h.nome])+'d6',d))} · ${esc(MAG[h.nome].custo)}</div></div><button class="btn sm blue" onclick="openAttack(null,'${esc(h.nome)}')">${ic('d6')} Conjurar</button></div></div>`).join('')}
   <p class="muted small">Equipe armas na aba Itens para que apareçam aqui. O botão Atacar abre as opções: manobras, Ataque Especial e encantamentos.</p></div>
   ${equipResumoPlate(c,d)}${poderesResumoPlate(c)}
-  <div class="plate"><h2>${ic('skull')} Condições</h2><div class="chips">${DATA.condicoes.map(x=>`<button class="chip cond ${c.cond.includes(x.nome)?'on':''}" onclick="toggleCond('${x.nome}')" aria-pressed="${c.cond.includes(x.nome)}">${x.nome}</button>`).join('')}</div>
-  ${c.cond.map(n=>`<p class="small" style="margin:8px 0 0"><b>${n}:</b> ${esc(DATA.condicoes.find(x=>x.nome===n).desc)}</p>`).join('')}</div>
-  <div class="plate"><div class="row between"><h2 style="margin:0">${ic('coin','coin')} Moedas</h2><b class="pool"><b>${c.moedas}</b></b></div><div class="row wrap" style="margin-top:8px">${[-100,-10,10,100].map(v=>`<button class="btn ghost sm" onclick="coins(${v})">${v>0?'+':''}${v}</button>`).join('')}<button class="btn ghost sm" onclick="coinsAsk()">Outro valor</button></div></div>${credit()}`;
+  <div class="plate"><h2>${ic('skull')} Condições${c.cond.length?` · ${c.cond.length}`:''}</h2><div class="chips">${DATA.condicoes.map(x=>`<button class="chip cond ${c.cond.includes(x.nome)?'on':''}" onclick="toggleCond('${x.nome}')" aria-pressed="${c.cond.includes(x.nome)}" title="${esc(x.desc)}">${x.nome}</button>`).join('')}</div>
+  ${c.cond.map(n=>`<p class="small" style="margin:8px 0 0"><b>${n}:</b> ${esc(DATA.condicoes.find(x=>x.nome===n).desc)}</p>`).join('')}
+  <div class="row wrap" style="gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:2px dashed var(--dash)"><span class="pool coin" style="margin:0">${ic('coin','coin')}<b style="color:var(--ink)">${c.moedas}</b><span style="color:var(--ink)">moedas</span></span><span class="grow"></span>${[-10,10].map(v=>`<button class="btn ghost sm" onclick="coins(${v})">${v>0?'+':''}${v}</button>`).join('')}<button class="btn ghost sm" onclick="coinsAsk()">Outro valor</button></div></div>${credit()}`;
 }
+/* Vida e Mana pequenas na barra do topo: ficam à vista enquanto a ficha rola */
+function vminiHTML(c,d){ const pv=d.pvMax?Math.max(0,Math.min(100,c.pv/d.pvMax*100)):0, pm=d.pmMax?Math.max(0,Math.min(100,c.pm/d.pmMax*100)):0;
+  return `<button class="vmini" onclick="vmIr()" aria-label="Vida ${c.pv} de ${d.pvMax}, mana ${c.pm} de ${d.pmMax}. Toque para ajustar"><span class="vm pv"><i style="width:${pv}%"></i><b>♥ ${c.pv}/${d.pvMax}</b></span><span class="vm pm"><i style="width:${pm}%"></i><b>✦ ${c.pm}/${d.pmMax}</b></span></button>`; }
+function vmIr(){ if(view.tab!=='ficha') setTab('ficha'); setTimeout(()=>{ const g=document.querySelector('.gauge.pv'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'}); },30); }
 function gauge(k,l,v,max){ const pct=max?Math.max(0,Math.min(100,v/max*100)):0;
   return `<div class="gauge ${k}"><div class="top"><span class="lbl">${ic(k==='pv'?'heart':'mana')}${l}${k==='pv'&&v<=0?' · à beira da morte':''}</span><span><b>${v}</b> <span class="muted">/ ${max}</span></span></div><div class="track"><div class="fill" style="width:${pct}%;${pct===0?'border:0':''}"></div></div>
   <div class="steps">${[-10,-5,-1,1,5,10].map(x=>`<button class="${x<0?'neg':'pos'}" onclick="bump('${k}',${x})" aria-label="${x>0?'Somar':'Tirar'} ${Math.abs(x)} de ${l}">${x>0?'+':''}${x}</button>`).join('')}</div></div>`; }
@@ -1042,8 +1055,14 @@ function equipResumoPlate(c,d){ const eq=c.itens.filter(i=>i.equipado||c.acessor
 function poderesResumoPlate(c){ const L=c.habs.map((e,i)=>[e,i]).filter(([e])=>e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]); if(!L.length) return '';
   return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('star')} Habilidades e magias</h2><button class="btn ghost sm" onclick="setTab('habs')">Poderes ›</button></div>
   <div style="margin-top:6px">${L.map(([e,i])=>{ const isM=e.tipo==='magia', ref=isM?MAG[e.nome]:HAB[e.nome];
-    return `<button class="prow" onclick="habVer(${i})" aria-label="Ver a regra de ${esc(e.nome)}"><span class="pn">${ic(isM?'book':'star')} <b>${esc(e.nome)}</b>${e.nota?` <span class="muted small">(${esc(e.nota)})</span>`:''}${habTags(c,e,ref)}</span><span class="small muted">${esc(resumoRegra(ref.desc))}</span></button>`; }).join('')}</div>
+    return `<button class="prow" onclick="habVer(${i})" aria-label="Ver a regra de ${esc(e.nome)}"><span class="pn">${ic(isM?'book':'star')} <b>${esc(e.nome)}</b>${e.nota?` <span class="muted small">(${esc(e.nota)})</span>`:''}${habTags(c,e,ref)}${condsTagsHTML(ref)}</span><span class="small muted">${esc(resumoRegra(ref.desc))}</span></button>`; }).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">Toque numa linha para ler a regra inteira e usar.</p></div>`; }
+/* condições que uma magia ou habilidade aplica, tira ou cita (Atordoado, Queimado…), com o que cada uma faz */
+const COND_RE={'Amedrontado':/amedront/,'Atordoado':/atordo/,'Caído':/\bcaid[oa]s?\b|derrub/,'Cego':/\bceg[oa]s?\b|cegueira/,'Envenenado':/envenen/,'Indefeso':/indefes/,'Paralisado':/parali/,'Queimado':/\bqueimad[oa]s?\b/};
+function condsDe(ref){ if(!ref) return []; const t=semAcento((ref.intro||'')+' '+(ref.desc||'')); return DATA.condicoes.filter(x=>COND_RE[x.nome]&&COND_RE[x.nome].test(t)); }
+function condsTagsHTML(ref){ return condsDe(ref).map(x=>`<span class="tag cnd" title="${esc(x.desc)}">${ic('skull')}${esc(x.nome)}</span>`).join(''); }
+function condsBlocoHTML(ref,curto){ const L=condsDe(ref); if(!L.length) return '';
+  return `<div class="cndbox"><b>${ic('skull')} ${L.length===1?'Condição':'Condições'} desta regra</b>${L.map(x=>`<p><span class="tag cnd">${esc(x.nome)}</span> ${esc(curto?resumoRegra(x.desc):x.desc)}</p>`).join('')}</div>`; }
 function habTags(c,e,ref){ const isM=e.tipo==='magia', cost=isM?spellCost(c,ref):habCost(ref), ativo=c.efeitos&&c.efeitos[e.nome];
   return `${isM?`<span class="tag">${ref.truque?'Truque':'Magia'}</span>`:''}${cost?`<span class="tag" style="color:var(--mana)">${ic('mana')}${cost} PM</span>`:isM?'':EFFECTS[e.nome]?'<span class="tag">Ativável</span>':'<span class="tag">Passiva: sempre vale</span>'}${ativo?'<span class="tag crit">Ativa agora</span>':''}`; }
 function habAcaoBtn(c,e,ref){ const isM=e.tipo==='magia', cost=isM?spellCost(c,ref):habCost(ref);
@@ -1051,7 +1070,7 @@ function habAcaoBtn(c,e,ref){ const isM=e.tipo==='magia', cost=isM?spellCost(c,r
   if(cost||EFFECTS[e.nome]) return `<button class="btn blue sm" onclick="closeModal();spend(${cost||0},'${esc(e.nome)}')">${cost?`Usar · −${cost} PM`:'Ativar'}</button>`; return ''; }
 function habVer(i){ const c=cur(), e=c&&c.habs[i]; if(!e) return; const isM=e.tipo==='magia', ref=isM?MAG[e.nome]:HAB[e.nome]; if(!ref) return;
   modal(`<h2>${ic(isM?'book':'star')} ${esc(e.nome)}${e.nota?` <span class="muted" style="font-size:1rem">(${esc(e.nota)})</span>`:''}</h2><div>${isM?elTags(ref.elemento):''}${habTags(c,e,ref)}${isM&&ref.custo?`<span class="tag">Custo base: ${esc(ref.custo)}</span>`:''}</div>
-  <div class="desc" style="margin-top:10px">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div>
+  <div class="desc" style="margin-top:10px">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div>${condsBlocoHTML(ref,false)}
   <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button><div style="flex:1"></div>${view.ro?'':habAcaoBtn(c,e,ref)}</div>`); }
 /* habilidades tab */
 function habRow(c,e,i,creating){
@@ -1061,9 +1080,9 @@ function habRow(c,e,i,creating){
   const resumo=resumoRegra(ref.desc), mais=ref.intro||ref.requisito||ref.req||String(ref.desc||'').replace(/\s+/g,' ').trim().length>resumo.length+2;
   return `<div class="entry"><div class="head"><div style="min-width:0"><div class="name">${esc(e.nome)}${e.nota?` <span class="muted">(${esc(e.nota)})</span>`:''}</div>${tags}</div>
   <div class="row" style="flex:none">${!creating&&dmgSpell?`<button class="btn blue sm" onclick="openAttack(null,'${esc(e.nome)}')">${ic('d6')} Conjurar</button>`:!creating&&(cost||EFFECTS[e.nome])?`<button class="btn blue sm" onclick="spend(${cost||0},'${esc(e.nome)}')">${cost?`Usar −${cost}`:'Ativar'}</button>`:''}<button class="btn ghost sm" onclick="removeHab(${i})" aria-label="Remover ${esc(e.nome)}">✕</button></div></div>
-  <p class="small hres">${esc(resumo)}</p>${mais?`<details><summary>Ver regra completa</summary><div class="desc">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div></details>`:''}</div>`;
+  <p class="small hres">${esc(resumo)}</p>${condsBlocoHTML(ref,true)}${mais?`<details><summary>Ver regra completa</summary><div class="desc">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div></details>`:''}</div>`;
 }
-function spend(n,nome){ const c=cur(); if(c.pm<n){ toast(`Mana insuficiente para ${nome}`); return; } c.pm-=n; if(EFFECTS[nome]){ c.efeitos=c.efeitos||{}; c.efeitos[nome]=true; } save(); render(); toast(`${nome}${n?`: −${n} PM`:''}${EFFECTS[nome]?' · efeito ativo na ficha':''}`); }
+function spend(n,nome){ const c=cur(); if(c.pm<n){ toast(`Mana insuficiente para ${nome}`); return; } c.pm-=n; if(EFFECTS[nome]) marcaEfeito(c,nome); save(); render(); toast(`${nome}${n?`: −${n} PM`:''}${EFFECTS[nome]?' · efeito ativo na ficha':''}`); }
 function removeHab(i){ const c=cur(); const nome=c.habs[i].nome; confirmBox('Remover',`Tirar ${esc(nome)} da ficha?`,'Remover',()=>{ c.habs.splice(i,1); if(!c.criado&&nome==='Recursos') c.moedas=Math.max(0,c.moedas-400); if(!c.criado&&nome==='Alquimista') c.credPocao=Math.max(0,(c.credPocao||0)-2); if(c.efeitos) delete c.efeitos[nome]; save(); render(); }); }
 function habsTab(c,d){
   const hs=c.habs.map((e,i)=>[e,i]);
@@ -1115,7 +1134,7 @@ function pickerList(list,c,nivel){
     const blockCreation=x.criacao && c.criado;
     const dis=(owned&&!x.repetivel)||blockCreation;
     return `<div class="entry"><div class="head"><div style="min-width:0"><div class="name">${esc(x.nome)}</div>
-    ${x.tipo==='magia'?`${elTags(x.elemento)}<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:(x.custo?`<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:'')}
+    ${x.tipo==='magia'?`${elTags(x.elemento)}<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:(x.custo?`<span class="tag">${ic('mana')}${esc(x.custo)}</span>`:'')}${condsTagsHTML(x)}
     ${(x.req||x.requisito)?`<span class="tag ${miss.length?'warn':''}">Requisito: ${esc(x.req||x.requisito)}</span>`:''}${x.criacao?'<span class="tag">Só na criação</span>':''}${x.repetivel?'<span class="tag">Pode repetir</span>':''}${owned?'<span class="tag">Você já tem</span>':''}</div>
     <button class="btn sm ${dis?'ghost':''}" ${dis?'disabled':''} onclick="pick('${x.tipo}','${esc(x.nome).replace(/'/g,"\\'")}')">Adicionar</button></div>
     <div class="resumo small">${esc(resumoRegra(x.desc))}</div>
@@ -1526,13 +1545,16 @@ function showAttackResult(){ const r=lastRoll;
 function rollDmg(mult){ const dm=lastRoll.dmg; rollFormula(`Dano: ${dm.nome}`,dm.f,false); if(mult>1){ lastRoll.total*=mult; lastRoll.dobro=true; lastRoll.mult=mult; } showRollModal(); }
 
 /* ---------- efeitos, fim de aventura, morte ---------- */
-function toggleEffect(n,on){ const c=cur(); c.efeitos=c.efeitos||{}; if(on===undefined) on=!c.efeitos[n]; if(on) c.efeitos[n]=true; else delete c.efeitos[n]; save(); render(); }
+function toggleEffect(n,on){ const c=cur(); c.efeitos=c.efeitos||{}; if(on===undefined) on=!c.efeitos[n]; if(on) marcaEfeito(c,n); else delete c.efeitos[n]; save(); render(); }
 function clearEffects(){ const c=cur(); c.efeitos={}; save(); render(); toast('Efeitos de combate encerrados'); }
 function effectsPlate(c){ const on=Object.keys(c.efeitos||{}).filter(n=>EFFECTS[n]);
   const avail=Object.keys(EFFECTS).filter(n=>has(c,n)&&!on.includes(n));
   if(!on.length&&!avail.length) return '';
   return `<div class="plate"><h2>${ic('star')} Efeitos ativos</h2>
-  ${on.map(n=>`<div class="entry"><div class="head"><div><div class="name">${esc(n)}</div><div class="small muted">${esc(EFFECTS[n].t(c))}</div></div><button class="btn ghost sm" onclick="toggleEffect('${n}',false)">Encerrar</button></div></div>`).join('')||'<p class="muted small" style="margin:0">Nenhum agora. Ao usar uma habilidade ou magia com efeito contínuo, ela aparece aqui e entra nas contas.</p>'}
+  ${on.map(n=>{ const q=efeitoRodadas(c,n), e=c.efeitos[n], acabou=EFF_DUR[n]&&q!=null&&q>=EFF_DUR[n], fimComb=e&&typeof e==='object'&&e.r>0&&!rodadaDe(c);
+    return `<div class="entry"><div class="head"><div><div class="name">${esc(n)}</div><div class="small muted">${esc(EFFECTS[n].t(c))}</div>
+    ${q!=null?`<span class="tag ${acabou?'warn':''}">${ic('swords')}${q===0?'Começou nesta rodada':`Ativo há ${q} ${q===1?'rodada':'rodadas'}`}</span>`:''}${EFF_DUR[n]?`<span class="tag">Dura até o seu próximo turno</span>`:''}${acabou?'<span class="tag warn">Já acabou</span>':''}${fimComb?'<span class="tag warn">O combate acabou</span>':''}</div>
+    <button class="btn ${acabou||fimComb?'red':'ghost'} sm" onclick="toggleEffect('${n}',false)">Encerrar</button></div></div>`; }).join('')||'<p class="muted small" style="margin:0">Nenhum agora. Ao usar uma habilidade ou magia com efeito contínuo, ela aparece aqui e entra nas contas.</p>'}
   ${on.length?`<button class="btn ghost sm" style="margin-top:8px" onclick="clearEffects()">Fim do combate: encerrar todos</button>`:''}</div>`; }
 function endAdventure(){ const c=cur(); const out=[];
   if(has(c,'Recursos')){ c.moedas+=200; out.push('+200 moedas (Recursos)'); }
@@ -1811,9 +1833,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052330 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052350 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612052330', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612052350', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2207,8 +2229,33 @@ function combatePlate(m,mestre){ const cb=m.combate, on=cb&&cb.ordem&&cb.ordem.l
   return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('swords')} Combate${cb.rodada?` · rodada ${cb.rodada}`:' · preparando'}</h2>${mestre?`<button class="btn sm red" onclick="openMesaCombat()">Controlar</button>`:''}</div>
   <div class="mesa-ordem">${cb.ordem.map((p,i)=>{ const now=cb.rodada&&i===cb.turno, pct=p.pvMax?Math.max(0,Math.min(100,p.pv/p.pvMax*100)):null;
     return `<div class="mo ${now?'now':''} ${p.pvMax&&p.pv<=0?'down':''}"><b class="n">${cb.rodada?i+1:'–'}</b><div style="flex:1;min-width:0"><div class="name">${esc(p.nome)}${p.cid&&meus.has(p.cid)?' <span class="small muted">(seu)</span>':''}${now?' <span class="tag crit">VEZ</span>':''}</div>${pct!=null?`<div class="mini ${p.tipo==='npc'?'npc':''}"><i style="width:${pct}%"></i></div>`:''}${(p.cond||[]).length?`<div>${p.cond.map(x=>`<span class="tag warn">${esc(x)}</span>`).join('')}</div>`:''}</div><span class="small muted">${p.tipo==='npc'?'Inimigo':p.ini!=null?'ini '+(p.ini===99?'★':p.ini):''}</span></div>`; }).join('')}</div></div>`; }
-function mesaCombatBanner(){ const m=NET.mesaInfo; if(!view.fromMesa||!m||m.id!==view.fromMesa) return ''; const cb=m.combate; if(!cb||!cb.rodada||!cb.ordem||!cb.ordem[cb.turno]) return '';
-  const p=cb.ordem[cb.turno], mine=p.cid===(view.ro?null:view.id); return `<div class="warnbox" style="margin-top:8px;${mine?'':'border-color:var(--ink);background:var(--soft)'}">${ic('swords')} <b>Rodada ${cb.rodada}</b> · ${mine?'<b>é a sua vez!</b>':`vez de <b>${esc(p.nome)}</b>`}</div>`; }
+/* combate em que este personagem está: o da mesa (vindo do mestre) ou o do próprio aparelho */
+function combateDe(c){ if(!c) return null; const m=NET.mesaInfo, cb=m&&m.combate;
+  if(cb&&cb.rodada&&cb.ordem&&cb.ordem[cb.turno]&&(view.fromMesa===m.id||(c.mesas||[]).includes(m.id))&&cb.ordem.some(p=>p.cid===c.id)){ const p=cb.ordem[cb.turno]; return {fonte:'mesa',mesa:m.id,rodada:cb.rodada,turno:cb.turno,vez:p.nome,mine:p.cid===c.id}; }
+  const L=CB(); if(L&&L.rodada&&L.parts&&L.parts.some(p=>p.charId===c.id||p.mesaCid===c.id)){ const p=L.parts[L.turno]; let nome='?'; try{ nome=pstat(p).nome; }catch(e){} return {fonte:'local',rodada:L.rodada,turno:L.turno,vez:nome,mine:!!p&&(p.charId===c.id||p.mesaCid===c.id)}; }
+  return null; }
+const rodadaDe=c=>{ const k=combateDe(c); return k?k.rodada:0; };
+let VEZ_FEITA='';
+function mesaCombatBanner(){ const c=view.ro?null:cur();
+  const k=c?combateDe(c):null;
+  if(!k){ const m=NET.mesaInfo; if(!view.fromMesa||!m||m.id!==view.fromMesa) return ''; const cb=m.combate; if(!cb||!cb.rodada||!cb.ordem||!cb.ordem[cb.turno]) return '';
+    return `<div class="warnbox" style="margin-top:8px;border-color:var(--ink);background:var(--soft)">${ic('swords')} <b>Rodada ${cb.rodada}</b> · vez de <b>${esc(cb.ordem[cb.turno].nome)}</b></div>`; }
+  if(!k.mine) return `<div class="warnbox" style="margin-top:8px;border-color:var(--ink);background:var(--soft)">${ic('swords')} <b>Rodada ${k.rodada}</b> · vez de <b>${esc(k.vez)}</b></div>`;
+  const chave=(k.mesa||'local')+':'+k.rodada+':'+k.turno;
+  if(VEZ_FEITA===chave) return `<div class="warnbox" style="margin-top:8px;border-color:var(--ink);background:var(--soft)">${ic('swords')} <b>Rodada ${k.rodada}</b> · você terminou a vez. Esperando o mestre passar o turno.</div>`;
+  const d=derived(c), A=attacks(c,d), arma=A.find(x=>!x.unarmed)||A[0], acab=efeitosAcabando(c);
+  return `<div class="warnbox vezbox" style="margin-top:8px">${ic('swords')} <b>Rodada ${k.rodada} · é a sua vez!</b>
+  <div class="row wrap" style="gap:6px;margin-top:8px"><button class="btn red sm" onclick="openAttack('${esc(arma.id)}')">${ic('d6')} Atacar${arma.unarmed?'':' com '+esc(arma.nome)}</button><button class="btn blue sm" onclick="setTab('habs')">${ic('star')} Usar poder</button><button class="btn ghost sm" onclick="passarVez()">Terminar a vez</button></div>
+  ${acab.length?`<p class="small" style="margin:8px 0 0">${ic('bolt')} Acabou agora: <b>${acab.map(esc).join(', ')}</b>. <button class="btn ghost sm" onclick="encerrarAcabando()">Encerrar</button></p>`:''}</div>`; }
+function passarVez(){ const c=cur(), k=combateDe(c); if(!k||!k.mine) return;
+  if(k.fonte==='local'){ nextTurn(); return; }
+  VEZ_FEITA=k.mesa+':'+k.rodada+':'+k.turno; sendEvento(k.mesa,{tipo:'aviso',texto:`${c.nome||'Um jogador'} terminou a vez`}); sfx('clique'); toast('O mestre foi avisado que você terminou a vez'); render(); }
+/* efeitos ativos: guardam a rodada em que começaram; os que duram até o próximo turno avisam quando acabam */
+const EFF_DUR={'Guarda de Ferro':1,'Bastião':1};
+function marcaEfeito(c,n){ c.efeitos=c.efeitos||{}; c.efeitos[n]={r:rodadaDe(c)||0,em:Date.now()}; }
+function efeitoRodadas(c,n){ const e=c.efeitos&&c.efeitos[n], r=rodadaDe(c); if(!e||typeof e!=='object'||!e.r||!r) return null; return Math.max(0,r-e.r); }
+function efeitosAcabando(c){ return Object.keys(c.efeitos||{}).filter(n=>EFF_DUR[n]&&(efeitoRodadas(c,n)??-1)>=EFF_DUR[n]); }
+function encerrarAcabando(){ const c=cur(); for(const n of efeitosAcabando(c)) delete c.efeitos[n]; save(); render(); toast('Efeitos encerrados'); }
 let vezKey='';
 function checkMinhaVez(m){ const cb=m&&m.combate; if(!cb||!cb.rodada||!cb.ordem||!cb.ordem[cb.turno]){ return; } const p=cb.ordem[cb.turno], key=m.id+':'+cb.rodada+':'+cb.turno; if(key===vezKey) return; vezKey=key;
   if(m.mestre===(NET.user&&NET.user.uid)) return; if(p.cid&&store.chars.some(c=>c.id===p.cid)){ sfx('vez'); fala('vez',.6); toast(`Sua vez: ${p.nome}!`); } }
