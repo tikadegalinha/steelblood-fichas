@@ -684,7 +684,7 @@ async function copRetrato(){ try{ if(!store.chars.length) return; await copPut('
   const dias=(await copKeys()).filter(x=>String(x).startsWith('dia-')).sort(); for(const x of dias.slice(0,-7)) await copDel(x); }catch(e){ console.warn('[copias]',e); } }
 async function copLixo(c){ try{ if(!c) return; const lim=Date.now()-30*864e5, l=((await copGet('lixo'))||[]).filter(x=>x.em>lim&&x.c.id!==c.id);
   l.unshift({em:Date.now(),c:copClone(c)}); await copPut('lixo',l.slice(0,60)); }catch(e){ console.warn('[copias]',e); } }
-const copData=t=>new Date(t).toLocaleString(i18nLang()==='en'?'en-US':i18nLang()==='es'?'es-ES':'pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const copData=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function openCopias(){ modal(`<h2>${ic('pack')} Lixeira e cópias</h2><p class="muted">Carregando…</p>`);
   let lixo=[], dias=[]; try{ const lim=Date.now()-30*864e5; lixo=((await copGet('lixo'))||[]).filter(x=>x.em>lim); const ks=(await copKeys()).filter(x=>String(x).startsWith('dia-')).sort().reverse(); for(const k of ks){ const v=await copGet(k); if(v) dias.push({k,...v}); } }catch(e){ modal(`<h2>${ic('pack')} Lixeira e cópias</h2><p class="muted">Este navegador não deixou guardar cópias no aparelho.</p><button class="btn full" onclick="closeModal()">Fechar</button>`); return; }
   COP.lista={lixo,dias};
@@ -1730,36 +1730,8 @@ function viewFicha(cid){ const f=NET.fichas.find(x=>x.id===cid); if(!f) return; 
 const CFG_KEY='steelblood.cfg';
 let CFG={tema:'auto',geral:80,som:true,volSom:80,vib:true,voz:true,volVoz:100,piadas:true,musica:false,volMus:35,trilha:'auto'}; try{ Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY,JSON.stringify(CFG)); }catch(e){} }
-/* Idioma da interface: o app é escrito em português; inglês e espanhol vêm de biblioteca/i18n/<lang>.json ({"texto em PT":"tradução"}).
-   Um observador troca os textos da tela e os atributos placeholder/aria-label/title/alt assim que aparecem. */
-const I18N={d:null,re:null,cache:new Map(),feito:new WeakMap()};
-const I18N_ATTR=['placeholder','aria-label','title','alt'];
-function i18nLang(){ return ['en','es'].includes(CFG.lang)?CFG.lang:'pt'; }
-function i18nTxt(s){ const d=I18N.d; if(!d||!s) return s; const t=s.trim(); if(t.length<2||!/[A-Za-zÀ-ú]/.test(t)) return s;
-  let r=I18N.cache.get(t);
-  if(r===undefined){ r=d[t];
-    if(r==null){ const m=t.match(/^(.*?)([:.…!?]+)$/); if(m&&d[m[1]]!=null) r=d[m[1]]+m[2]; }
-    if(r==null&&I18N.re&&t.length>=5){ // texto montado (ex.: "Vida de Ana", "Força 3 · Agilidade 2"): só troca se quase tudo for conhecido, para não misturar idiomas
-      const resto=t.replace(I18N.re,' ').match(/[A-Za-zÀ-ú]{3,}/g)||[];
-      if(resto.length<=2){ const x=t.replace(I18N.re,k=>d[k]); if(x!==t) r=x; } }
-    if(r==null) r=null; I18N.cache.set(t,r); }
-  return r==null?s:s.replace(t,r); }
-function i18nNo(n){ if(n.nodeType===3){ const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest&&p.closest('[contenteditable],[data-noi18n]')) return;
-    if(I18N.feito.get(n)===n.data) return; const v=i18nTxt(n.data); if(v!==n.data) n.data=v; I18N.feito.set(n,n.data); return; }
-  if(n.nodeType!==1||n.closest('[data-noi18n]')) return;
-  for(const a of I18N_ATTR){ const v=n.getAttribute(a); if(v){ const t=i18nTxt(v); if(t!==v) n.setAttribute(a,t); } } }
-function i18nTudo(raiz){ if(!I18N.d||!raiz) return; if(raiz.nodeType===3){ i18nNo(raiz); return; } if(raiz.nodeType!==1) return; i18nNo(raiz);
-  const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT); let n; while((n=w.nextNode())) i18nNo(n); }
-function i18nIniciar(){ const l=i18nLang(); document.documentElement.lang=l==='pt'?'pt-BR':l; if(l==='pt') return;
-  fetch('biblioteca/i18n/'+l+'.json').then(r=>r.json()).then(d=>{ I18N.d=d;
-    const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), ks=Object.keys(d).filter(k=>k.trim().length>=3).sort((a,b)=>b.length-a.length);
-    try{ I18N.re=new RegExp('(?<![\\p{L}\\p{N}])(?:'+ks.map(esc).join('|')+')(?![\\p{L}\\p{N}])','gu'); }catch(e){ I18N.re=null; }
-    i18nTudo(document.body);
-    new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='childList') m.addedNodes.forEach(i18nTudo); else if(m.type==='characterData') i18nNo(m.target); else i18nNo(m.target); } })
-      .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:I18N_ATTR});
-  }).catch(()=>{}); }
-function setLang(l){ CFG.lang=l; saveCfg(); location.reload(); }
-i18nIniciar();
+/* O app é só em português do Brasil. */
+document.documentElement.lang='pt-BR';
 let AC=null, BUS={};
 function actx(){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)();
     BUS.geral=AC.createGain(); BUS.geral.connect(AC.destination); BUS.sfx=AC.createGain(); BUS.sfx.connect(BUS.geral); BUS.mus=AC.createGain(); BUS.mus.connect(BUS.geral); aplicarVolumes(); }
@@ -1839,9 +1811,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052328 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052330 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612052328', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612052330', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -1890,7 +1862,6 @@ function copiarLinkDl(){ const ok=()=>toast('Link copiado: é só colar e mandar
 function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate']];
   modal(`<h2>${ic('gear')} Ajustes</h2>
   <div class="aj-sec"><b>Atualização</b><p class="small muted" style="margin:4px 0 8px">${window.AndroidBridge?`App para Android, versão ${esc(apkVersao())}.`:'O app se atualiza sozinho quando abre. Se ficou aberto muito tempo, confira aqui.'}</p><button class="btn full" onclick="closeModal();verAtualizacao()">${ic('down')} Procurar atualização</button></div>
-  <div class="aj-sec" data-noi18n><b>Idioma · Language · Idioma</b><div class="seg" style="margin-top:8px" role="group" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español']].map(([v,n])=>`<button class="${i18nLang()===v?'on':''}" onclick="${i18nLang()===v?'':`setLang('${v}')`}" aria-pressed="${i18nLang()===v}">${n}</button>`).join('')}</div>${i18nLang()==='pt'?'':`<p class="small muted" style="margin:6px 0 0">${i18nLang()==='en'?'Rule descriptions from the manual and the narrator voice are still in Portuguese.':'Las descripciones de las reglas del manual y la voz del narrador siguen en portugués.'}</p>`}</div>
   <div class="aj-sec"><b>Aparência</b><div class="seg" style="margin-top:8px" role="group" aria-label="Tema">${[['claro','sol','Claro'],['escuro','lua','Escuro'],['auto','gear','Automático']].map(([v,i,n])=>`<button class="${CFG.tema===v?'on':''}" onclick="setTema('${v}');ajustesBox()" aria-pressed="${CFG.tema===v}">${ic(i)} ${n}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Automático segue o tema do celular ou do computador.</p></div>
   <div class="aj-sec"><b>Volume geral</b>${volRow('geral','Tudo')}</div>
   <div class="aj-sec">${togRow('som','Efeitos sonoros','Dados rolando, crítico, dano, cura, moedas e subida de nível.')}${volRow('volSom','Volume')}</div>
