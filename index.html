@@ -291,6 +291,8 @@ textarea.t{min-height:110px;resize:vertical}
 .mdres .die{width:44px;height:44px;padding:5px;border-radius:8px;box-shadow:2px 2px 0 var(--shadow)}
 .tok .mcond{position:absolute;right:-3px;top:-3px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:1}
 .tok .mcond i{font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--cc,#7b3fb0);border:1.5px solid #000;border-radius:3px;padding:2px 3px;text-transform:uppercase}
+.mrota{z-index:8}.mrota .rb{fill:none;stroke:rgba(0,0,0,.55);stroke-width:.26;stroke-linecap:round;stroke-linejoin:round}.mrota .rl{fill:none;stroke:#ffd34d;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}.mrota .rl.l2{stroke:#ff9f43}.mrota .rl.l3{stroke:#ff4b3e}.mrota .rd{fill:#ffd34d;stroke:#000;stroke-width:.03}.mrota .rs{fill:#ffd34d;stroke:#000;stroke-width:.05}.mrota .re{fill:none;stroke:#ffd34d;stroke-width:.08;stroke-dasharray:.16 .1}.mrota .rn{font:700 .32px system-ui,sans-serif;fill:#111;text-anchor:middle;dominant-baseline:central}
+.munrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.munrow .lbl{width:150px;font-weight:700}.munrow input.t{width:76px;min-height:38px;padding:4px 8px;text-align:center}.munrow .btn{min-width:40px}
 .mdist{position:absolute;display:none;padding:2px 7px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;white-space:nowrap}
 .mvez{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .mfila{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
@@ -1463,7 +1465,7 @@ function itemsPlate(c,creating,modo){
   const row=(i,idx)=>{ const it=ITEM[i.nome]; const equipable=it&&['Arma corporal','Arma à distância','Arma de fogo','Armadura','Escudo','Item de conjuração'].includes(it.cat); const isAcc=it&&it.cat==='Acessório';
     const info=it?(it.dano?`Dano ${dmgText(it.dano,d)} · ${it.tipo} · ${it.alcance}${weaponCap(it)&&AMMO[it.nome]?` · carregada ${i.balas||0}/${weaponCap(it)}`:''}`:it.def!=null?`Defesa +${it.def}${it.rd?` · RD ${it.rd}`:''}`:it.cat==='Munição'&&i.n!=null?`${i.n} ${AMMO_WORD[i.nome]||'unidades'}`:it.desc):(i.desc||'');
     return `<div class="entry"><div class="head"><div class="row" style="align-items:flex-start;min-width:0"><span class="shopicon">${ic(it?CAT_ICON[it.cat]:'chest')}</span><div style="min-width:0"><div class="name">${esc(i.nome)}${(i.qtd||1)>1?` ×${i.qtd}`:''}</div><div class="small muted">${esc(info)}</div>${encs(i).map(e=>`<span class="tag">${ic('star')}${esc(e.nome)}${e.nota?' ('+esc(e.nota)+')':''}</span>`).join('')}${i.duasMaos?'<span class="tag">Segurando com as duas mãos</span>':''}${it&&!reqMet(c,it,i)?`<span class="tag warn">Requer ${esc(it.req)}: −1d6</span>`:''}${it&&isHeavy(i)&&i.equipado?'<span class="tag warn">Pesada: −1d6 furtividade, acrobacia e natação</span>':''}</div></div>
-    <div class="row" style="flex:none">${equipable?`<button class="btn sm ${i.equipado?'':'ghost'}" aria-pressed="${!!i.equipado}" onclick="equip(${idx})">${i.equipado?'Equipado':'Equipar'}</button>`:''}${isAcc?`<button class="btn sm ${c.acessorio===i.id?'':'ghost'}" onclick="useAcc('${i.id}')">${c.acessorio===i.id?'Em uso':'Usar'}</button>`:''}<button class="btn ghost sm" onclick="itemMenu(${idx})" aria-label="Mais ações para ${esc(i.nome)}">⋯</button></div></div></div>`; };
+    <div class="row" style="flex:none">${(()=>{ const m=munInfo(c,i); return m&&!m.ilim?`<button class="btn ghost sm" onclick="munBox('${i.id}',0)" title="Munição: ajustar e gasto automático" aria-label="Munição de ${esc(i.nome)}: ${munCurto(m)}">${ic('arrow')} ${munCurto(m)}</button>`:''; })()}${equipable?`<button class="btn sm ${i.equipado?'':'ghost'}" aria-pressed="${!!i.equipado}" onclick="equip(${idx})">${i.equipado?'Equipado':'Equipar'}</button>`:''}${isAcc?`<button class="btn sm ${c.acessorio===i.id?'':'ghost'}" onclick="useAcc('${i.id}')">${c.acessorio===i.id?'Em uso':'Usar'}</button>`:''}<button class="btn ghost sm" onclick="itemMenu(${idx})" aria-label="Mais ações para ${esc(i.nome)}">⋯</button></div></div></div>`; };
   const usando=i=>!!(i.equipado||c.acessorio===i.id), L=c.itens.map((i,idx)=>[i,idx]), eqL=L.filter(([i])=>usando(i)), moL=L.filter(([i])=>!usando(i));
   const inv=c.itens.length?`<div class="invsec">${ic('shield')} Equipado</div>${eqL.map(([i,idx])=>row(i,idx)).join('')||'<p class="small muted" style="margin:4px 0">Nada equipado. Toque em <b>Equipar</b> numa arma ou armadura abaixo.</p>'}
     ${moL.length?`<div class="invsec">${ic('pack')} Na mochila</div>${moL.map(([i,idx])=>row(i,idx)).join('')}`:''}`:'';
@@ -1831,9 +1833,11 @@ function drawAttack(){
   const ammo=!w.spell&&!w.melee&&w.item&&AMMO[w.nome]&&!hasEnc(w.item,'Munição Ilimitada');
   const cap=w.it?weaponCap(w.it):0; const stack=ammo?ammoOf(c,w):null;
   const shotsLeft=ammo?(cap?(w.item.balas||0):(stack?.n||0)):null;
+  const livre=!w.spell&&!w.melee&&w.item&&!ammo&&w.item.mun!=null;
+  const munAj=w.item&&!w.spell&&!w.melee&&munInfo(c,w.item)?` <button class="btn sm ghost" onclick="munBox('${w.item.id}',1)">Ajustar</button>${munAuto(c)?'':' <span class="small muted">· gasto automático desligado</span>'}`:'';
   modal(`<h2>${ic(w.spell?'book':w.melee?'sword':'bow')} ${esc(w.nome)}</h2>
   <p class="small muted" style="margin:0">Dano ${esc(dmgText(w.base,derived(c)))} · ${esc(w.tipo)}${w.alcance?' · '+esc(w.alcance):''}${w.spell?' · '+(spellCost(c,w.spell)??esc(w.spell.custo))+' PM':''}</p>
-  ${ammo?`<div class="warnbox" style="border-color:${shotsLeft?'var(--ink)':'var(--blood)'};background:${shotsLeft?'var(--soft)':'var(--warnbg)'}">${cap?`Carregada: <b>${shotsLeft}</b> de ${cap}${stack?` · reserva ${stack.n} ${AMMO_WORD[stack.nome]}`:''} <button class="btn sm ghost" onclick="reload('${w.item.id}')">Recarregar (movimento)</button>`:`${AMMO_WORD[AMMO[w.nome]]}: <b>${shotsLeft}</b>`}${!shotsLeft?' · sem munição':''}</div>`:''}
+  ${ammo?`<div class="warnbox" style="border-color:${shotsLeft?'var(--ink)':'var(--blood)'};background:${shotsLeft?'var(--soft)':'var(--warnbg)'}">${cap?`Carregada: <b>${shotsLeft}</b> de ${cap}${stack?` · reserva ${stack.n} ${AMMO_WORD[stack.nome]}`:''} <button class="btn sm ghost" onclick="reload('${w.item.id}')">Recarregar (movimento)</button>`:`${AMMO_WORD[AMMO[w.nome]]}: <b>${shotsLeft}</b>`}${!shotsLeft?' · sem munição':''}${munAj}</div>`:livre?`<div class="warnbox" style="border-color:${w.item.mun?'var(--ink)':'var(--blood)'};background:${w.item.mun?'var(--soft)':'var(--warnbg)'}">Disparos: <b>${w.item.mun}</b>${w.item.mun?'':' · sem munição'}${munAj}</div>`:''}
   <label class="f">Situação</label><div class="chips">
   ${chip('total','Ataque total +1d6')}${chip('loc','Localizado −4, dano ×2')}${chip('finta','Venceu a finta +1d6')}${chip('indef','Alvo indefeso +1d6')}
   ${has(c,'Flanquear')&&w.melee?chip('flanq','Flanqueando +2'):''}${has(c,'Inimigo')?chip('inim',`Contra ${esc(c.habs.find(h=>h.nome==='Inimigo').nota||'inimigo')} +2`):''}${has(c,'Arena')?chip('arena',`Em ${esc(c.habs.find(h=>h.nome==='Arena').nota||'arena')} +2`):''}
@@ -1848,14 +1852,48 @@ function drawAttack(){
   <p class="small muted" style="margin:6px 0 0">${esc(k.notes.join(' · '))}${k.adam?' · Adamante: crítico triplica':''}</p></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" onclick="fireAttack()">${ic('d6')} Rolar ataque</button></div>`);
 }
+/* munição: ajuste à mão e gasto automático a cada ataque (dá para desligar) */
+const munAuto=c=>c.munAuto!==false;
+function munInfo(c,i){ const it=ITEM[i.nome]; if(!it) return null;
+  if(it.cat==='Munição') return {stack:true,res:i.n||0,palavra:AMMO_WORD[i.nome]||'unidades',tipo:i.nome};
+  if(!['Arma à distância','Arma de fogo'].includes(it.cat)) return null; if(hasEnc(i,'Munição Ilimitada')) return {ilim:true};
+  const tipo=AMMO[i.nome];
+  if(tipo){ const cap=weaponCap(it), st=c.itens.find(x=>x.nome===tipo); return {tipo,cap,carr:cap?(i.balas||0):null,res:st?(st.n||0):0,palavra:AMMO_WORD[tipo]||'unidades'}; }
+  return {livre:true,n:i.mun==null?null:i.mun,palavra:'disparos'}; }
+function munCurto(m){ if(!m) return ''; if(m.ilim) return '∞'; if(m.stack) return String(m.res); if(m.livre) return m.n==null?'contar':String(m.n); return m.cap?`${m.carr}/${m.cap}`:String(m.res); }
+let MUNV=null;
+function munBox(id,voltar){ const c=cur(); if(!c) return; const i=c.itens.find(x=>x.id===id); if(!i) return; const m=munInfo(c,i); if(!m) return; if(voltar!==undefined) MUNV=voltar||null;
+  const linha=(lbl,campo,v,max)=>`<div class="munrow"><span class="lbl">${lbl}</span><button class="btn ghost sm" onclick="munAjusta('${id}','${campo}',-1)" aria-label="Menos um">−</button><input class="t" type="number" inputmode="numeric" min="0" ${max?`max="${max}"`:''} value="${v}" onchange="munAjusta('${id}','${campo}',null,this.value)" aria-label="${lbl}"><button class="btn ghost sm" onclick="munAjusta('${id}','${campo}',1)" aria-label="Mais um">+</button>${max?`<span class="muted small">de ${max}</span>`:''}</div>`;
+  let corpo='';
+  if(m.ilim) corpo='<p>Esta arma tem <b>Munição Ilimitada</b>: não precisa contar.</p>';
+  else if(m.stack) corpo=linha(`${m.palavra[0].toUpperCase()+m.palavra.slice(1)} na mochila`,'res',m.res);
+  else if(m.livre) corpo=m.n==null?`<p class="small muted">Esta arma não tem munição de loja. Se quiser, conte os disparos à mão.</p><button class="btn full" onclick="munAjusta('${id}','livre',null,10)">Começar a contar (10 disparos)</button>`
+    :linha('Disparos','livre',m.n)+`<button class="btn ghost sm" onclick="munAjusta('${id}','livre',null,'')">Parar de contar</button>`;
+  else corpo=(m.cap?linha('Carregada','carr',m.carr,m.cap):'')+linha(`${m.palavra[0].toUpperCase()+m.palavra.slice(1)} na mochila`,'res',m.res)
+    +(m.cap?`<div class="row wrap" style="gap:6px;margin-top:4px"><button class="btn sm" onclick="munRecarregar('${id}')">Recarregar com a mochila</button><button class="btn ghost sm" onclick="munAjusta('${id}','carr',null,${m.cap})">Encher sem gastar</button></div>`:'');
+  modal(`<h2>${ic('arrow')} Munição · ${esc(i.nome)}</h2>${corpo}
+  <label class="row" style="margin:14px 0 4px;gap:8px;align-items:flex-start"><input type="checkbox" ${munAuto(c)?'checked':''} onchange="cur().munAuto=this.checked;save();render();munBox('${id}')"><span><b>Gastar sozinho a cada ataque</b><br><span class="small muted">${munAuto(c)?'Cada disparo desconta 1 (ou mais, com Repetição). Sem munição, o app avisa e não deixa atirar.':'Desligado: o ataque não mexe na munição. Você ajusta aqui.'}</span></span></label>
+  <div class="row" style="margin-top:12px">${MUNV?`<button class="btn ghost" onclick="MUNV=null;drawAttack()">‹ Voltar ao ataque</button>`:''}<div style="flex:1"></div><button class="btn" onclick="MUNV=null;closeModal()">Pronto</button></div>`); }
+function munAjusta(id,campo,delta,valor){ const c=cur(), i=c&&c.itens.find(x=>x.id===id); if(!i) return; const it=ITEM[i.nome], novo=v=>Math.max(0,Math.floor(+v||0));
+  if(campo==='carr'){ const cap=weaponCap(it); i.balas=Math.min(cap,delta!=null?(i.balas||0)+delta:novo(valor)); }
+  else if(campo==='livre'){ if(valor===''&&delta==null) delete i.mun; else i.mun=delta!=null?Math.max(0,(i.mun||0)+delta):novo(valor); }
+  else if(campo==='res'){ const tipo=it.cat==='Munição'?i.nome:AMMO[i.nome]; let st=it.cat==='Munição'?i:c.itens.find(x=>x.nome===tipo);
+    const v=delta!=null?Math.max(0,((st&&st.n)||0)+delta):novo(valor);
+    if(!st){ if(v<=0) return; st={id:uid(),nome:tipo,qtd:1,n:0}; c.itens.push(st); }
+    st.n=v; if(st.n<=0){ c.itens.splice(c.itens.indexOf(st),1); if(st===i){ save(); render(); closeModal(); toast('Acabou a munição'); return; } } }
+  save(); render(); munBox(id); }
+function munRecarregar(id){ const c=cur(), i=c.itens.find(x=>x.id===id); if(!i) return; const it=ITEM[i.nome], cap=weaponCap(it), st=c.itens.find(x=>x.nome===AMMO[it.nome]);
+  if(!st||!st.n){ toast('Sem munição na mochila'); return; } const got=Math.min(cap-(i.balas||0),st.n); i.balas=(i.balas||0)+got; st.n-=got; if(st.n<=0) c.itens.splice(c.itens.indexOf(st),1); save(); render(); munBox(id); toast(got?`Recarregou ${got}`:'Já está cheia'); }
 function reload(itemId){ const c=cur(), i=c.itens.find(x=>x.id===itemId), it=ITEM[i.nome], cap=weaponCap(it), st=c.itens.find(x=>x.nome===AMMO[it.nome]);
   if(!st||!st.n){ toast('Sem munição na mochila'); return; } const need=cap-(i.balas||0); const got=Math.min(need,st.n); i.balas=(i.balas||0)+got; st.n-=got; if(st.n<=0) c.itens.splice(c.itens.indexOf(st),1); save(); drawAttack(); toast(`Recarregou ${got}`); }
 function fireAttack(){ const c=cur(), w=AT.w, k=atkCalc();
   if(k.cost>c.pm){ toast(`Mana insuficiente: precisa de ${k.cost} PM`); return; }
   const ammo=!w.spell&&!w.melee&&w.item&&AMMO[w.nome]&&!hasEnc(w.item,'Munição Ilimitada');
-  if(ammo){ const cap=weaponCap(w.it), shots=AT.o.rep||1;
+  const shots=AT.o.rep||1;
+  if(ammo&&munAuto(c)){ const cap=weaponCap(w.it);
     if(cap){ if((w.item.balas||0)<shots){ toast('Arma descarregada: recarregue primeiro'); return; } w.item.balas-=shots; }
-    else { const st=ammoOf(c,w); if(!st||st.n<1){ toast(`Sem ${AMMO_WORD[AMMO[w.nome]]}`); return; } st.n--; if(st.n<=0) c.itens.splice(c.itens.indexOf(st),1); } }
+    else { const st=ammoOf(c,w); if(!st||st.n<shots){ toast(`Sem ${AMMO_WORD[AMMO[w.nome]]} suficientes`); return; } st.n-=shots; if(st.n<=0) c.itens.splice(c.itens.indexOf(st),1); } }
+  else if(!ammo&&munAuto(c)&&w.item&&!w.spell&&!w.melee&&w.item.mun!=null){ if(w.item.mun<shots){ toast('Sem munição: ajuste em Munição'); return; } w.item.mun-=shots; }
   c.pm-=k.cost; save();
   rollTest(`Ataque: ${w.nome}`,k.mod,k.dice,AT.def?+AT.def:null);
   lastRoll.dmg={f:k.f,loc:!!AT.o.loc,adam:k.adam,nome:w.nome}; lastRoll.cost=k.cost;
@@ -2157,9 +2195,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060342 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612061228 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612060342', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612061228', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2637,7 +2675,7 @@ function mapaBoardStyle(C,cell){ const W=C.cols*cell, H=C.rows*cell, tx=MAPA_TEX
   return `width:${W}px;height:${H}px;background-color:${tx[1]};background-image:linear-gradient(to right,${ln} 1px,transparent 1px),linear-gradient(to bottom,${ln} 1px,transparent 1px)${fundo?`,url(${fundo})`:''};background-size:${cell}px ${cell}px,${cell}px ${cell}px${fundo?`,${W}px ${H}px`:''}`; }
 function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(), C=mapaCfg(), nv=mapaNv(C), V=mestre?null:mapaVisInfo(); return Object.entries(T).filter(([,t])=>t&&(mestre||!t.oculto)&&(mestre||!nv||mapaPodeMover(t)||!mapaSobNevoa(t,C,nv))&&(!V||mapaPodeMover(t)||mapaVisVe(t,V))); }
 function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(), vis=mapaVisiveis(); MAPA.cell=cell;
-  return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)" oncontextmenu="mapaMenuCtx(event)">${mapaDesSVG(C)}${mapaAuraSVG(C,vis)}${vis.map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaVisSVG()}${mapaFogSVG(C)}<svg class="mover marea" id="marea" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaAreaMesaSVG()}</svg><svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg>${mapaAreaMesaLabel()}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div>${mapaMedLabel()}</div>`; }
+  return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)" oncontextmenu="mapaMenuCtx(event)">${mapaDesSVG(C)}${mapaAuraSVG(C,vis)}${vis.map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaVisSVG()}${mapaFogSVG(C)}<svg class="mover marea" id="marea" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaAreaMesaSVG()}</svg><svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg><svg class="mover mrota" id="mrota" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaRotaSVG()}</svg>${mapaAreaMesaLabel()}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div>${mapaMedLabel()}</div>`; }
 function mapaVezHTML(){ const o=mapaOrdem(); if(!o.vez) return ''; const pode=!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa);
   return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>${mapaFilaHTML(o)}`; }
 /* Fila da iniciativa em cima do mapa: começa por quem está na vez; tocar num nome seleciona o token. */
@@ -2757,30 +2795,50 @@ function mapaRedesenhar(full){ if(view.screen!=='mapa') return; if(MAPA.drag){ M
   const ds=$('#mdes'), nd=nb.querySelector('#mdes'); if(ds&&nd) ds.outerHTML=nd.outerHTML; const ar=$('#marea'); if(ar) ar.innerHTML=mapaAreaMesaSVG(); const al=$('#mamesa'), nal=nb.querySelector('#mamesa'); if(al&&nal) al.outerHTML=nal.outerHTML;
   mapaMedPinta(); $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); mapaAbasAtualizar(); }
 window.mapaAtualizou=function(full){ if(view.screen==='mapa') mapaRedesenhar(full); };
+/* régua automática: sempre que um token anda, mostra o caminho feito (com curvas) e a distância */
+function mapaRotaPasso(path,x,y){ const i=path.findIndex(p=>p.x===x&&p.y===y); if(i>=0){ path.length=i+1; return; }
+  let l=path[path.length-1], guarda=0; while((l.x!==x||l.y!==y)&&guarda++<400){ l={x:l.x+Math.sign(x-l.x),y:l.y+Math.sign(y-l.y)}; const j=path.findIndex(p=>p.x===l.x&&p.y===l.y); if(j>=0) path.length=j+1; else path.push(l); } }
+function mapaRotaLim(r){ const C=mapaCfg(); return r&&r.mov?Math.floor(r.mov/C.m+1e-9):null; }
+function mapaRotaSVG(){ const r=MAPA.rota; if(!r||!r.path||r.path.length<2) return ''; const h=(r.tam||1)/2, P=r.path, pt=p=>`${p.x+h},${p.y+h}`, n=P.length-1, lim=mapaRotaLim(r);
+  const seg=(a,b,cl)=>b>a?`<polyline class="rl ${cl}" points="${P.slice(a,b+1).map(pt).join(' ')}"/>`:'';
+  let linhas; if(lim==null||n<=lim) linhas=seg(0,n,''); else if(n<=lim*2) linhas=seg(0,lim,'')+seg(lim,n,'l2'); else linhas=seg(0,lim,'')+seg(lim,lim*2,'l2')+seg(lim*2,n,'l3');
+  const meio=P.slice(1,-1).map(p=>`<circle class="rd" cx="${p.x+h}" cy="${p.y+h}" r=".08"/>`).join(''), e=P[n];
+  return `<polyline class="rb" points="${P.map(pt).join(' ')}"/>${linhas}${meio}<circle class="rs" cx="${P[0].x+h}" cy="${P[0].y+h}" r=".17"/><circle class="re" cx="${e.x+h}" cy="${e.y+h}" r="${Math.max(.32,h-.08)}"/><circle class="rs" cx="${e.x+h}" cy="${e.y+h}" r=".22"/><text class="rn" x="${e.x+h}" y="${e.y+h}">${n}</text>`; }
+function mapaRotaPinta(){ const s=$('#mrota'); if(s) s.innerHTML=mapaRotaSVG(); }
+function mapaRotaRotulo(){ const r=MAPA.rota, lb=$('#mdist'); if(!r||!r.path) return false; const C=mapaCfg(), cell=MAPA.cell, P=r.path, e=P[P.length-1], n=P.length-1, mv=r.mov, lim=mapaRotaLim(r), longe=lim!=null&&n>lim, dobro=longe&&n<=lim*2;
+  const reta=Math.max(Math.abs(e.x-P[0].x),Math.abs(e.y-P[0].y)), curva=n>reta;
+  if(lb){ lb.textContent=`${n} ${n===1?'casa':'casas'} · ${(n*C.m).toLocaleString('pt-BR')} m${mv?` de ${mv.toLocaleString('pt-BR')} m`:''}${curva?' · com curvas':''}${longe?(dobro?' · 2 movimentos (troca a ação)':' · passou do deslocamento'):''}`; lb.classList.toggle('longe',longe); lb.style.cssText=`display:block;left:${e.x*cell}px;top:${Math.max(0,e.y*cell-22)}px`; }
+  return longe; }
+function mapaRotaLimpa(){ clearTimeout(MAPA.rotaT); MAPA.rota=null; mapaRotaPinta(); const lb=$('#mdist'); if(lb&&!MAPA.drag) lb.style.display='none'; }
+function mapaRotaMostrar(r,ms){ if(!r) return; r.t=Date.now(); MAPA.rota=r; mapaRotaPinta(); mapaRotaRotulo(); clearTimeout(MAPA.rotaT); MAPA.rotaT=setTimeout(()=>{ if(!MAPA.drag) mapaRotaLimpa(); },ms||3500); }
 /* arrastar: o token segue o dedo/mouse e encaixa na casa ao soltar */
 function mapaDown(e,id){ const t=mapaTokens()[id]; if(!t||e.button>0) return; const el=e.currentTarget, pode=mapaPodeMover(t);
-  MAPA.drag={id,el,ox:e.clientX,oy:e.clientY,x0:t.x,y0:t.y,nx:t.x,ny:t.y,moved:false,pode,tam:t.tam||1,mov:pode?mapaDesl(t):null};
+  MAPA.drag={id,el,ox:e.clientX,oy:e.clientY,x0:t.x,y0:t.y,nx:t.x,ny:t.y,moved:false,pode,tam:t.tam||1,mov:pode?mapaDesl(t):null,path:[{x:t.x,y:t.y}]};
   if(pode){ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} } }
 function mapaMove(e){ const d=MAPA.drag; if(!d||!d.pode) return; const dx=e.clientX-d.ox, dy=e.clientY-d.oy; if(!d.moved&&Math.abs(dx)+Math.abs(dy)<6) return;
   if(!d.moved){ d.moved=true; d.el.classList.add('drag'); }
   const C=mapaCfg(), cell=MAPA.cell; d.el.style.transform=`translate(${dx}px,${dy}px)`;
   d.nx=clamp(Math.round(d.x0+dx/cell),0,C.cols-d.tam); d.ny=clamp(Math.round(d.y0+dy/cell),0,C.rows-d.tam);
   const g=$('#mghost'), lb=$('#mdist'); if(g){ g.style.cssText=`display:block;left:${d.nx*cell}px;top:${d.ny*cell}px;width:${d.tam*cell}px;height:${d.tam*cell}px`; }
-  const n=Math.max(Math.abs(d.nx-d.x0),Math.abs(d.ny-d.y0)), mv=d.mov, lim=mv?Math.floor(mv/C.m+1e-9):null, longe=lim!=null&&n>lim, dobro=longe&&n<=lim*2;
-  if(g) g.classList.toggle('longe',longe);
-  if(lb){ lb.textContent=`${n} ${n===1?'casa':'casas'} · ${(n*C.m).toLocaleString('pt-BR')} m${mv?` de ${mv.toLocaleString('pt-BR')} m`:''}${longe?(dobro?' · 2 movimentos (troca a ação)':' · passou do deslocamento'):''}`; lb.classList.toggle('longe',longe); lb.style.cssText=`display:block;left:${d.nx*cell}px;top:${Math.max(0,d.ny*cell-22)}px`; } }
+  mapaRotaPasso(d.path,d.nx,d.ny); clearTimeout(MAPA.rotaT); MAPA.rota={id:d.id,path:d.path,tam:d.tam,mov:d.mov,t:Date.now()}; mapaRotaPinta();
+  const longe=mapaRotaRotulo(); if(g) g.classList.toggle('longe',longe); }
 function mapaUp(e,cancel){ const d=MAPA.drag; if(!d) return; MAPA.drag=null; d.el.classList.remove('drag'); d.el.style.transform=''; const g=$('#mghost'), lb=$('#mdist'); if(g) g.style.display='none'; if(lb) lb.style.display='none';
-  if(!cancel&&d.moved&&d.pode){ MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); }
-  else if(!cancel&&!d.moved){ MAPA.sel=MAPA.sel===d.id?null:d.id; }
+  if(!cancel&&d.moved&&d.pode){ MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); if(d.path.length>1) mapaRotaMostrar(MAPA.rota,3500); else mapaRotaLimpa(); }
+  else if(d.moved) mapaRotaLimpa();
+  if(!cancel&&!d.moved){ MAPA.sel=MAPA.sel===d.id?null:d.id; }
   const p=MAPA.pend; MAPA.pend=0; mapaRedesenhar(p===2); }
 function mapaClique(e){ if(MAPA.lpFeito){ MAPA.lpFeito=false; return; } if(MAPA.arrastou){ MAPA.arrastou=false; return; } if(MAPA.modo!=='mover'||e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id];
   if(!t||!mapaPodeMover(t)){ const p=mapaCasaEv(e); mapaPingEnviar(p.x,p.y); return; }
   const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell, tam=t.tam||1;
-  const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam); mapaMover(id,x,y); mapaRedesenhar(); }
+  const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam);
+  const path=[{x:t.x,y:t.y}]; mapaRotaPasso(path,x,y); mapaMover(id,x,y); mapaRedesenhar(); if(path.length>1) mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},3500); }
 const MAPA_SETAS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 /* anda uma casa com o token (setas do teclado ou setas na tela) */
 function mapaPasso(id,dx,dy,foco){ const t=mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return; const C=mapaCfg(), tam=t.tam||1;
-  MAPA.sel=id; mapaMover(id,clamp(t.x+dx,0,C.cols-tam),clamp(t.y+dy,0,C.rows-tam)); mapaRedesenhar();
+  const nx=clamp(t.x+dx,0,C.cols-tam), ny=clamp(t.y+dy,0,C.rows-tam), R=MAPA.rota, ult=R&&R.path[R.path.length-1];
+  /* passos seguidos com as setas continuam a mesma régua, com as curvas que o personagem fizer */
+  const path=R&&R.id===id&&Date.now()-R.t<6000&&ult&&ult.x===t.x&&ult.y===t.y?R.path:[{x:t.x,y:t.y}];
+  MAPA.sel=id; mapaMover(id,nx,ny); mapaRedesenhar(); mapaRotaPasso(path,nx,ny); if(path.length>1) mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},6000); else mapaRotaLimpa();
   if(foco) setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus({preventScroll:true}); },0); }
 function mapaSetasHTML(id){ const b=(dx,dy,s,l)=>`<button class="btn ghost sm" onclick="mapaPasso('${esc(id)}',${dx},${dy})" aria-label="Mover para ${l}">${s}</button>`;
   return `<div class="msetas" role="group" aria-label="Mover uma casa"><span></span>${b(0,-1,'▲','cima')}<span></span>${b(-1,0,'◀','a esquerda')}<span class="msetas-c" aria-hidden="true"></span>${b(1,0,'▶','a direita')}<span></span>${b(0,1,'▼','baixo')}<span></span></div>`; }
@@ -2832,7 +2890,7 @@ function mapaModoHTML(){ const mestre=mapaEhMestre(), C=mapaCfg(), M=MAPA.modo;
   let extra='';
   const compart=view.mesa&&MAPA.med?` <button class="btn sm" onclick="mapaAreaCompartilhar()">${ic('share')} Mostrar para a mesa</button>`:'';
   const tirar=view.mesa&&mapaAreaMesa()?` <button class="btn ghost sm" onclick="mapaAreaCompartilhar(true)">Tirar da mesa</button>`:'';
-  if(M==='mover') extra=`<p class="small muted" style="margin:0"><b>Arraste</b> um token para mover. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p>`;
+  if(M==='mover') extra=`<p class="small muted" style="margin:0"><b>Arraste</b> um token para mover: a régua aparece sozinha e segue as curvas que você fizer. Passe por onde quiser antes de soltar; voltar pelo caminho desfaz a curva. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p>`;
   if(M==='ping') extra=`<p class="small muted" style="margin:0">Toque numa casa para chamar a atenção de todos${view.mesa?' da mesa':''} para ela.</p>`;
   if(M==='desenho') extra=mapaDesFerrHTML();
   if(M==='regua') extra=`<p class="small muted" style="margin:0">Arraste no mapa de um ponto a outro para medir.${MAPA.med?` <button class="btn ghost sm" onclick="MAPA.med=null;mapaMedPinta()">Apagar medida</button>`:''}${compart}${tirar}</p>`;
