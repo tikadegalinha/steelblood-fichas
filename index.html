@@ -410,6 +410,29 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
   .toast{left:calc(50% + var(--side)/2);bottom:28px}
 }
 .app.wide{max-width:1040px}
+/* modo simples, levei dano, o que eu faço, sugestões */
+.modoseg{margin:10px 0 2px}
+.bigacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(min-width:640px){.bigacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bigact{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:96px;padding:12px;border:3px solid var(--ink);border-radius:6px;background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--shadow);cursor:pointer;font-family:var(--body)}
+.bigact:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.bigact svg.i{width:30px;height:30px}
+.bigact b{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.05}
+.bigact span{font-size:.8rem;opacity:.85;line-height:1.2}
+.bigact.red{background:var(--blood);color:#fff}
+.bigact.blue{background:var(--mana);color:#fff}
+.bigact.gold{background:var(--nowbg)}
+.tbtn{display:flex;gap:10px;align-items:center;justify-content:flex-start;text-align:left;margin-top:8px}
+.tbtn svg.i{width:28px;height:28px;flex:none}
+.dnres{margin-top:12px;padding:10px;border:2px dashed var(--dash);border-radius:6px;min-height:3em}
+.dnbig{font-size:1.15rem}.dnbig b{font-family:var(--display);font-weight:400;font-size:2rem;color:var(--blood);margin:0 2px}
+.oqf{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:2px dashed var(--dash)}
+.oqf:last-of-type{border-bottom:0}
+.oqf .n{flex:none;width:30px;height:30px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--blood);color:#fff;font-family:var(--display);font-size:1.05rem}
+.oqf p{margin:2px 0 6px}
+.sugl{display:grid;gap:6px}
+.sugc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 10px;border:2px solid var(--ink);border-left:6px solid var(--blood);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--body)}
+.sugc b{font-size:.95rem}.sugc span{font-size:.8rem;color:var(--ink2)}
 /* guias: lugares abertos ao mesmo tempo */
 .guias{position:sticky;top:0;z-index:7;background:var(--ink);border-bottom:3px solid var(--blood);padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
 .guias .in{display:flex;gap:6px;overflow-x:auto;max-width:1040px;margin:0 auto;align-items:center;scrollbar-width:none}
@@ -996,16 +1019,18 @@ function sheetScreen(){
   return top+body;
 }
 function fichaTab(c,d){
+  if(SIMPLES&&!view.ro) return simplesTab(c,d);
   const atks=attacks(c,d);
   return `<div class="hero"><button class="portrait" onclick="pickPortrait()" aria-label="Trocar retrato">${portraitHTML(c)}<span class="hint">${c.retrato?'Trocar':'Pôr retrato'}</span></button>
   <div><h1>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div></div></div>
+  ${view.ro?'':modoSeg()}
   <div class="xp"><span class="lvbadge">Nível ${c.nivel}</span><div class="pips" title="${c.xp} de 10 PE">${Array.from({length:10},(_,i)=>`<i class="${i<c.xp?'on':''}"></i>`).join('')}</div>
   <button class="btn ghost sm" onclick="addXP(-1)" aria-label="Remover 1 PE">−</button><button class="btn ghost sm" onclick="addXP(1)" aria-label="Somar 1 PE">+ PE</button></div>
   ${c.xp>=10&&c.nivel<10?`<button class="btn red full" style="margin-top:10px" onclick="levelUp()">${ic('up')} Subir para o nível ${c.nivel+1}</button>`:''}
   <div class="attrs">${Object.entries(ATTR).map(([k,l])=>`<button class="attr" onclick="quickTest('${k}')" aria-label="Rolar teste de ${l}"><span class="n">${ic(ATTR_ICON[k])}${l}</span><b>${d.a[k]}${d.a[k]!==d.base[k]?'<small style="font-size:1rem;color:var(--gold)"> fúria</small>':''}</b><span class="roll">${ic('d6')}</span></button>`).join('')}</div>
   <div class="stats five"><div class="stat"><b>${d.def}</b><span>${ic('shield')}Defesa</span></div><div class="stat"><b>${d.rd}</b><span>${ic('armor')}Redução</span></div><div class="stat"><b>${d.mov}<small style="font-size:.9rem">m</small></b><span>${ic('boot')}${d.voo?'Voo '+d.mov*2:'Mover'}</span></div><div class="stat"><b>+${d.ini}</b><span>${ic('bolt')}Inic.</span></div><div class="stat"><b style="color:${d.carga>d.cargaMax?'var(--blood)':'inherit'}">${d.carga}/${d.cargaMax}</b><span>${ic('pack')}Carga</span></div></div>
   <p class="muted small" style="margin:8px 0 0">Toque num atributo para rolar 2d6 + valor${d.testB?` (+${d.testB} de Fortalecer)`:''}. Iniciativa: 2d6 + ${d.ini}.${view.ro?'':` <button class="linkbtn" onclick="corrigirAttrs()">Corrigir atributos</button>`}</p>
-  <div class="plate">${gauge('pv','Vida',c.pv,d.pvMax)}${gauge('pm','Mana',c.pm,d.pmMax)}
+  <div class="plate">${gauge('pv','Vida',c.pv,d.pvMax)}${view.ro?'':`<div class="row wrap" style="gap:6px;margin:-2px 0 12px"><button class="btn red sm" onclick="danoBox()">${ic('heart')} Levei dano</button><button class="btn ghost sm" onclick="curaBox()">${ic('potion')} Curar</button><button class="btn ghost sm" onclick="oqueFazer()">${ic('star')} O que eu faço agora?</button></div>`}${gauge('pm','Mana',c.pm,d.pmMax)}
   ${c.pv<=0?`<div class="warnbox"><b>À beira da morte.</b> Depois do combate, um aliado pode estabilizar com um teste de Inteligência (dif. 10); aí você acorda em 8 h com 1 PV. Sem isso, faça o teste de Força.${c.morto?'<br><b>Morreu.</b>':''}<div class="row wrap" style="margin-top:6px"><button class="btn red sm" onclick="deathTest()">${ic('skull')} Teste de morte (Força, dif. 10)</button><button class="btn ghost sm" onclick="cur().pv=1;cur().morto=false;save();render()">Estabilizado: 1 PV</button></div></div>`:''}
   <div class="row wrap"><button class="btn ghost sm" onclick="rest(false)">${ic('fire')} Descansar 2 h</button><button class="btn ghost sm" onclick="rest(true)">${ic('moon')} Dormir 8 h</button>${has(c,'Construto')?`<button class="btn ghost sm" onclick="repair()">${ic('axe')} Conserto 1 h</button>`:''}</div></div>${effectsPlate(c)}
   <div class="plate"><h2>${ic('sword')} Ataques</h2>${atks.map((a,i)=>`<div class="entry"><div class="head"><div><div class="name">${esc(a.nome)}</div><div class="small muted">Dano ${esc(dmgText(a.base,d))} · ${esc(a.tipo)} · ${esc(a.alcance)}</div>${a.prop?`<span class="tag">${esc(a.prop)}</span>`:''}${(a.enc||[]).map(e=>`<span class="tag">${ic('star')}${esc(e.nome)}</span>`).join('')}${a.pen?`<span class="tag warn">Sem o requisito: −1d6 no ataque</span>`:''}${a.item&&AMMO[a.nome]&&!hasEnc(a.item,'Munição Ilimitada')?`<span class="tag">${weaponCap(a.it)?`Carregada ${a.item.balas||0}/${weaponCap(a.it)}`:`${ammoOf(c,a)?.n||0} ${AMMO_WORD[AMMO[a.nome]]}`}</span>`:''}</div>
@@ -1098,6 +1123,178 @@ function habRow(c,e,i,creating){
   <p class="small hres">${esc(resumo)}</p>${condsBlocoHTML(ref,true)}${mais?`<details><summary>Ver regra completa</summary><div class="desc">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div></details>`:''}</div>`;
 }
 function spend(n,nome){ const c=cur(); if(c.pm<n){ toast(`Mana insuficiente para ${nome}`); return; } c.pm-=n; if(EFFECTS[nome]) marcaEfeito(c,nome); save(); render(); toast(`${nome}${n?`: −${n} PM`:''}${EFFECTS[nome]?' · efeito ativo na ficha':''}`); }
+/* ---------- Modo simples: só o essencial, com botões grandes (vale para este aparelho) ---------- */
+let SIMPLES=false; try{ SIMPLES=localStorage.getItem('steelblood.simples')==='1'; }catch(e){}
+function modoSimples(on){ SIMPLES=!!on; try{ localStorage.setItem('steelblood.simples',on?'1':'0'); }catch(e){} render(); scrollTo(0,0); toast(on?'Modo simples ligado: só o essencial':'Ficha completa'); }
+function modoSeg(){ return `<div class="seg modoseg" role="group" aria-label="Jeito de ver a ficha"><button class="${SIMPLES?'':'on'}" onclick="modoSimples(false)" aria-pressed="${!SIMPLES}">${ic('scroll')} Ficha completa</button><button class="${SIMPLES?'on':''}" onclick="modoSimples(true)" aria-pressed="${SIMPLES}">${ic('star')} Modo simples</button></div>`; }
+function simplesTab(c,d){ const arma=ataquesOrdenados(c,d)[0];
+  const pocoes=c.itens.map((i,k)=>[i,k]).filter(([i])=>ITEM[i.nome]&&ITEM[i.nome].cat==='Poção');
+  const poderes=c.habs.filter(e=>{ const ref=e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]; return ref&&habAcaoBtn(c,e,ref); }).length;
+  return `<div class="hero"><button class="portrait" onclick="pickPortrait()" aria-label="Trocar retrato">${portraitHTML(c)}<span class="hint">${c.retrato?'Trocar':'Pôr retrato'}</span></button>
+  <div><h1>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div></div></div>
+  ${modoSeg()}
+  ${c.xp>=10&&c.nivel<10?`<button class="btn red full" style="margin-top:10px" onclick="levelUp()">${ic('up')} Subir para o nível ${c.nivel+1}</button>`:''}
+  <div class="bigacts">
+   <button class="bigact red" onclick="${arma.fn}">${ic('sword')}<b>Atacar</b><span>${esc(arma.un?'Sem arma: soco':arma.nome+(arma.cost?` · ${arma.cost} mana`:''))} · uns ${Math.round(arma.med)} de dano</span></button>
+   <button class="bigact blue" onclick="poderesBox()">${ic('star')}<b>Usar poder</b><span>${poderes?`${poderes} ${poderes===1?'poder':'poderes'} · mana ${c.pm}`:'Nenhum para ativar'}</span></button>
+   <button class="bigact" onclick="danoBox()">${ic('heart')}<b>Levei dano</b><span>O app desconta a armadura</span></button>
+   <button class="bigact" onclick="curaBox()">${ic('potion')}<b>Curar</b><span>${pocoes.length?`${pocoes.reduce((s,[i])=>s+(i.qtd||1),0)} ${pocoes.length===1&&(pocoes[0][0].qtd||1)===1?'poção':'poções'}`:'Somar vida'}</span></button>
+   <button class="bigact" onclick="testeBox()">${ic('d6')}<b>Rolar teste</b><span>Força, Agilidade ou Inteligência</span></button>
+   <button class="bigact gold" onclick="oqueFazer()">${ic('bolt')}<b>O que eu faço?</b><span>Dicas para agora</span></button>
+  </div>
+  <div class="plate">${gauge('pv','Vida',c.pv,d.pvMax)}${gauge('pm','Mana',c.pm,d.pmMax)}
+  ${c.pv<=0?`<div class="warnbox"><b>Você caiu (0 de vida).</b> Não pode agir. Um aliado pode te salvar depois do combate.<div class="row wrap" style="margin-top:6px"><button class="btn red sm" onclick="deathTest()">${ic('skull')} Teste de morte</button><button class="btn ghost sm" onclick="cur().pv=1;cur().morto=false;save();render()">Fui salvo: 1 de vida</button></div></div>`:''}</div>
+  ${c.cond.length?`<div class="warnbox"><b>${ic('skull')} Você está: ${c.cond.map(esc).join(', ')}</b>${c.cond.map(n=>`<p class="small" style="margin:6px 0 0"><b>${esc(n)}:</b> ${esc(DATA.condicoes.find(x=>x.nome===n)?.desc||'')}</p>`).join('')}<button class="btn ghost sm" style="margin-top:8px" onclick="condBox()">Mudar condições</button></div>`:''}
+  ${effectsPlate(c)}
+  <p class="small muted" style="text-align:center">Defesa ${d.def} · Redução de dano ${d.rd} · Anda ${d.mov} m${c.cond.length?'':` · <button class="linkbtn" onclick="condBox()">Condições</button>`}</p>${credit()}`; }
+function condBox(){ const c=cur(); modal(`<div class="row between"><h2>${ic('skull')} Condições</h2><button class="icon-btn" onclick="closeModal()">Fechar</button></div><p class="small muted" style="margin:0 0 6px">Marque o que o mestre disser que aconteceu com você.</p>
+  ${DATA.condicoes.map(x=>`<label class="checkrow" style="align-items:flex-start"><input type="checkbox" ${c.cond.includes(x.nome)?'checked':''} onchange="toggleCond('${x.nome}');condBox()"> <span><b>${x.nome}</b><br><span class="small muted">${esc(resumoRegra(x.desc))}</span></span></label>`).join('')}`); }
+function testeBox(){ const c=cur(), d=derived(c); const T={for:'levantar, empurrar, quebrar, aguentar veneno e dor',agi:'pular, correr, se esconder, desviar, mirar',int:'perceber, lembrar, convencer, mentir, entender magia'};
+  modal(`<h2>${ic('d6')} Rolar um teste</h2><p class="small muted" style="margin:0 0 4px">O mestre diz qual atributo usar. Na dúvida, pergunte a ele.</p>
+  ${Object.keys(T).map(k=>`<button class="btn full tbtn" onclick="closeModal();quickTest('${k}')">${ic(ATTR_ICON[k])}<span><b>${ATTR[k]} (+${d.a[k]})</b><br><span class="small">${T[k]}</span></span></button>`).join('')}
+  <button class="btn ghost full" style="margin-top:10px" onclick="closeModal()">Fechar</button>`); }
+function poderesBox(){ const c=cur(), d=derived(c); const L=c.habs.map((e,i)=>[e,i,e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]]).filter(([e,i,r])=>r);
+  const at=L.filter(([e,i,r])=>habAcaoBtn(c,e,r)), pas=L.filter(([e,i,r])=>!habAcaoBtn(c,e,r));
+  modal(`<div class="row between"><h2>${ic('star')} Usar poder</h2><button class="icon-btn" onclick="closeModal()">Fechar</button></div>
+  <p class="small muted" style="margin:0 0 6px">Você tem <b style="color:var(--mana)">${c.pm} de mana</b>. Toque no botão azul para usar.</p>
+  ${at.length?at.map(([e,i,r])=>{ const cost=e.tipo==='magia'?spellCost(c,r):habCost(r), falta=cost&&c.pm<cost;
+    return `<div class="entry"><div class="head"><div style="min-width:0"><div class="name">${esc(e.nome)}${e.nota?` <span class="muted small">(${esc(e.nota)})</span>`:''}</div>${habTags(c,e,r)}${falta?'<span class="tag warn">Falta mana</span>':''}</div>${habAcaoBtn(c,e,r)}</div><p class="small hres">${esc(resumoRegra(r.desc))}</p>${condsBlocoHTML(r,true)}</div>`; }).join(''):'<p class="muted">Você não tem poderes para ativar.</p>'}
+  ${pas.length?`<p class="small muted" style="margin:10px 0 0"><b>Já valem sozinhos, sem apertar nada:</b> ${pas.map(([e])=>esc(e.nome)).join(', ')}.</p>`:''}
+  <button class="btn ghost full" style="margin-top:10px" onclick="closeModal();setTab('habs')">Ver regras completas na aba Poderes</button>`); }
+
+/* ---------- Levei dano / Curar: o app faz a conta da armadura ---------- */
+const TIPOS_DANO=['Corte','Contusão','Perfuração','Fogo','Frio','Elétrico','Químico','Luz','Trevas'];
+function danoBox(){ const c=cur(), d=derived(c);
+  modal(`<h2>${ic('heart')} Levei dano</h2>
+  <label class="f" for="dnv">Quanto de dano o mestre falou?</label><input class="t" id="dnv" type="number" inputmode="numeric" min="0" style="font-size:1.6rem;font-weight:800" oninput="danoCalc()">
+  <label class="f" for="dnt">Tipo de dano (se o mestre falou)</label><select class="t" id="dnt" onchange="danoCalc()"><option value="">Não sei</option>${TIPOS_DANO.map(t=>`<option>${t}</option>`).join('')}</select>
+  ${has(c,'Bloqueio')?`<label class="checkrow"><input type="checkbox" id="dnb" onchange="danoCalc()" ${c.pm<15?'disabled':''}> Usar Bloqueio: gasta 15 de mana e corta o dano pela metade${c.pm<15?' (falta mana)':''}</label>`:''}
+  <label class="checkrow"><input type="checkbox" id="dni" onchange="danoCalc()"> O mestre disse que este dano passa direto (ignora a armadura)</label>
+  <div id="dnres" class="dnres"><span class="muted">Digite o dano. A sua redução de dano é <b>${d.rd}</b>: o app tira isso sozinho.</span></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" id="dnok" onclick="danoAplicar()" disabled>Tirar da vida</button></div>`);
+  setTimeout(()=>$('#dnv')?.focus(),50); }
+function danoConta(){ const c=cur(), d=derived(c); const bruto=Math.max(0,Math.floor(+($('#dnv')?.value)||0)), tipo=$('#dnt')?.value||'', bloq=!!$('#dnb')?.checked, ign=!!$('#dni')?.checked;
+  let v=bruto; const P=[];
+  const res=tipo&&c.habs.some(h=>h.nome==='Resistência a Dano'&&semAcento(h.nota).includes(semAcento(tipo)));
+  if(res){ v=Math.floor(v/2); P.push(`metade por Resistência a Dano (${tipo})`); }
+  if(bloq){ v=Math.floor(v/2); P.push('metade pelo Bloqueio'); }
+  if(!ign&&d.rd&&v>0){ const r=Math.min(v,d.rd); v-=r; P.push(`−${r} da sua redução de dano`); }
+  return {bruto,v,P,bloq,d}; }
+function danoCalc(){ const k=danoConta(), c=cur(), el=$('#dnres'), ok=$('#dnok'); if(!el) return; ok.disabled=!k.bruto;
+  if(!k.bruto){ el.innerHTML=`<span class="muted">Digite o dano. A sua redução de dano é <b>${k.d.rd}</b>: o app tira isso sozinho.</span>`; return; }
+  const fica=Math.max(0,c.pv-k.v);
+  el.innerHTML=`<div class="dnbig">Você perde <b>${k.v}</b> de vida</div><div class="small">${k.bruto}${k.P.map(p=>' → '+esc(p)).join('')}${k.P.length?' = '+k.v:''}</div><div class="small" style="margin-top:4px">Vida: ${c.pv} → <b style="color:${fica?'inherit':'var(--blood)'}">${fica}</b> de ${k.d.pvMax}${fica?'':' · você cai!'}</div>`; }
+function danoAplicar(){ const k=danoConta(), c=cur(); if(!k.bruto) return; const was=c.pv; c.pv=Math.max(0,c.pv-k.v); if(k.bloq) c.pm=Math.max(0,c.pm-15);
+  save(); closeModal(); render(); if(k.v) sfx('dano'); if(c.pv===0&&was>0) fala('caiu'); else if(k.v>=10) fala('dano',.35);
+  toast(k.v?`−${k.v} de vida${k.bruto!==k.v?` (de ${k.bruto})`:''}${k.bloq?' · Bloqueio: −15 mana':''}`:`A armadura segurou tudo: 0 de dano`); }
+function curaBox(){ const c=cur(), d=derived(c); const pocoes=c.itens.map((i,k)=>[i,k]).filter(([i])=>ITEM[i.nome]&&ITEM[i.nome].cat==='Poção');
+  modal(`<h2>${ic('potion')} Curar</h2><p class="small muted" style="margin:0 0 6px">Vida ${c.pv}/${d.pvMax} · Mana ${c.pm}/${d.pmMax}</p>
+  ${pocoes.length?`<b class="small">Beber uma poção (gasta o movimento, ainda dá para atacar):</b><div style="display:grid;gap:6px;margin:6px 0 12px">${pocoes.map(([i,k])=>`<button class="btn full" onclick="closeModal();useOne(${k})">${ic('potion')} ${esc(i.nome)}${(i.qtd||1)>1?` ×${i.qtd}`:''} <span class="small muted">· ${esc(ITEM[i.nome].desc||'')}</span></button>`).join('')}</div>`:''}
+  <label class="f" for="cuv">Alguém te curou? Quanto de vida?</label><input class="t" id="cuv" type="number" inputmode="numeric" min="0" style="font-size:1.4rem;font-weight:800">
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn" onclick="curaAplicar()">Somar à vida</button></div>`); }
+function curaAplicar(){ const c=cur(), d=derived(c), v=Math.max(0,Math.floor(+$('#cuv').value||0)); if(!v){ toast('Digite quanto de vida'); return; }
+  if(has(c,'Morto-vivo')){ toast('Morto-vivo: cura normal causa dano. Confira com o mestre.'); }
+  const was=c.pv; c.pv=Math.min(d.pvMax,c.pv+v); save(); closeModal(); render(); sfx('cura'); toast(`+${c.pv-was} de vida`); }
+
+/* ---------- O que eu faço agora? Dicas para a situação da ficha ---------- */
+/* ataques da ficha (armas e magias de dano que a mana paga), do mais forte para o mais fraco */
+function ataquesOrdenados(c,d){ const ops=attacks(c,d).map(a=>({nome:a.nome,med:danoMedio(a.base,d)+d.dmgB+mastery(c,a.nome)*(a.twoH?5:3)+(a.melee&&has(c,'Forte')?2:0),fn:`openAttack('${esc(a.id)}')`,un:a.unarmed}));
+  c.habs.filter(e=>e.tipo==='magia'&&MAG[e.nome]&&spellDmg(MAG[e.nome])).forEach(e=>{ const m=MAG[e.nome], cost=spellCost(c,m)||0; if(c.pm<cost) return;
+    const multi=/numero de alvos|todos os alvos|todas as criaturas|atinge tudo/.test(semAcento(m.desc)); ops.push({nome:e.nome,med:d.a.int+spellDmg(m)*3.5,cost,multi,magia:true,fn:`openAttack(null,'${esc(e.nome).replace(/'/g,"\\'")}')`}); });
+  return ops.sort((a,b)=>b.med-a.med); }
+function danoMedio(f,d){ let s=0; String(f||'').replace(/For/g,d.a.for).replace(/Agi/g,d.a.agi).replace(/Int/g,d.a.int).split('+').forEach(t=>{ t=t.trim(); const m=t.match(/^(\d+)d6$/); if(m) s+=+m[1]*3.5; else if(/^\d+$/.test(t)) s+=+t; }); return s; }
+function oqueFazer(){ const c=cur(), d=derived(c), S=[]; const pvP=d.pvMax?c.pv/d.pvMax:1;
+  const btn=(txt,fn,cls)=>`<button class="btn ${cls||''} sm" onclick="closeModal();${fn}">${txt}</button>`;
+  const hb=n=>{ const i=c.habs.findIndex(e=>e.nome===n); return i>=0?c.habs[i]:null; };
+  const pot=c.itens.findIndex(i=>/^Poção de (Cura|Restauração)/.test(i.nome));
+  if(c.pv<=0) S.push({t:'Você caiu',p:'Com 0 de vida você não age. Avise o grupo: um aliado pode te salvar depois do combate.'});
+  else if(pvP<=.35){ const cm=hb('Cura Mágica'), cost=cm?spellCost(c,MAG['Cura Mágica']):0;
+    if(pot>=0) S.push({t:'Beba uma poção',p:`Sua vida está baixa (${c.pv} de ${d.pvMax}). Beber gasta só o movimento: ainda dá para atacar.`,b:btn(`Beber ${esc(c.itens[pot].nome)}`,`useOne(${pot})`,'red')});
+    else if(cm&&c.pm>=5) S.push({t:'Cure-se',p:`Sua vida está baixa (${c.pv} de ${d.pvMax}). Cura Mágica recupera até 20 de vida.`,b:btn('Abrir Cura Mágica',`poderesBox()`,'blue')});
+    else S.push({t:'Saia da linha de frente',p:`Sua vida está baixa (${c.pv} de ${d.pvMax}) e você não tem cura. Use o movimento para ficar atrás de um aliado mais resistente e peça cura ao grupo.`}); }
+  c.cond.forEach(n=>{ const x=DATA.condicoes.find(y=>y.nome===n); if(x) S.push({t:`Você está ${n}`,p:resumoRegra(x.desc)}); });
+  const NAO=['Invisibilidade','Intangível','Forma Animal','Doppelganger','Guarda de Ferro','Bastião','Fúria'];
+  const buff=c.habs.map(e=>[e,e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]]).find(([e,r])=>r&&EFFECTS[e.nome]&&!NAO.includes(e.nome)&&!(c.efeitos&&c.efeitos[e.nome])&&c.pm>=((e.tipo==='magia'?spellCost(c,r):habCost(r))||0));
+  if(buff&&c.pv>0){ const [e,r]=buff, cost=(e.tipo==='magia'?spellCost(c,r):habCost(r))||0;
+    S.push({t:`Ative ${e.nome}`,p:`${resumoRegra(r.desc)} Dura o combate inteiro, então vale usar logo no começo.`,b:btn(`Ativar${cost?` · −${cost} mana`:''}`,`spend(${cost},'${esc(e.nome).replace(/'/g,"\\'")}')`,'blue')}); }
+  if(c.pv>0){ const ops=ataquesOrdenados(c,d); const best=ops[0], gratis=ops.find(o=>!o.cost&&!o.un);
+    if(best) S.push({t:`Ataque com ${best.nome}`,p:`É o seu ataque mais forte agora: uns ${Math.round(best.med)} de dano${best.cost?`, gasta ${best.cost} de mana`:''}.${best.multi?' Acerta vários inimigos: melhor quando eles estão juntos.':''}${best.cost&&gratis?` Para guardar mana, use ${gratis.nome} (uns ${Math.round(gratis.med)} de dano, de graça).`:''}`,b:btn(`${ic('d6')} Atacar`,best.fn,'red')}); }
+  const reac=[['Bloqueio','corta pela metade um golpe forte (15 mana)'],['Interpor','leva o golpe no lugar de um aliado do lado (5 mana)'],['Evasão','faz o inimigo rolar o ataque de novo (20 mana)'],['Contra-ataque','ataca quem errou você (10 mana)']].filter(([n])=>has(c,n));
+  if(reac.length&&c.pv>0) S.push({t:'Fora da sua vez, fique atento',p:reac.map(([n,t])=>`${n}: ${t}`).join('. ')+'.'});
+  if(d.pmMax&&c.pm/d.pmMax<.25&&c.pv>0){ const pm=c.itens.findIndex(i=>/^Poção de (Mana|Restauração)/.test(i.nome)); if(pm>=0) S.push({t:'Mana acabando',p:`Você tem ${c.pm} de mana. Uma poção recupera 30.`,b:btn(`Beber ${esc(c.itens[pm].nome)}`,`useOne(${pm})`,'blue')}); }
+  if(!S.length) S.push({t:'Explore e converse',p:'Fora do combate, descreva o que seu personagem faz e role um teste quando o mestre pedir.',b:btn(`${ic('d6')} Rolar teste`,'testeBox()')});
+  modal(`<div class="row between"><h2>${ic('bolt')} O que eu faço agora?</h2><button class="icon-btn" onclick="closeModal()">Fechar</button></div>
+  ${S.slice(0,4).map((s,i)=>`<div class="oqf"><span class="n">${i+1}</span><div><b>${esc(s.t)}</b><p class="small">${esc(s.p)}</p>${s.b||''}</div></div>`).join('')}
+  <p class="small muted" style="margin:8px 0 0">São dicas do app olhando a sua ficha. Quem decide é você e o mestre.</p>`); }
+
+/* ---------- Sugestões de habilidade otimizadas: olham atributos, armas e poderes que a ficha já tem ---------- */
+const SUG_EL=['Fogo','Água','Ar','Terra','Luz','Trevas'];
+function fichaPerfil(c){ const a=attrs(c), mx=Math.max(a.for,a.agi,a.int);
+  const eq=c.itens.filter(i=>i.equipado&&ITEM[i.nome]), W=eq.filter(i=>ITEM[i.nome].dano);
+  const melee=W.filter(i=>ITEM[i.nome].cat==='Arma corporal'), dist=W.filter(i=>ITEM[i.nome].cat!=='Arma corporal');
+  const escudo=eq.some(i=>ITEM[i.nome].cat==='Escudo'), armP=eq.some(i=>ITEM[i.nome].cat==='Armadura'&&/Pesad/.test(ITEM[i.nome].prop||''));
+  const mags=c.habs.filter(h=>h.tipo==='magia'&&MAG[h.nome]); const porEl={}; mags.forEach(h=>{ const s=MAG[h.nome].secao; if(SUG_EL.includes(s)) porEl[s]=(porEl[s]||0)+1; });
+  const forte=a.for===mx, agil=a.agi===mx, intel=a.int===mx;
+  return {a,mx,W,melee,dist,escudo,armP,mags,porEl,els:c.habs.filter(h=>h.nome==='Elementalista').map(h=>semAcento(h.nota)),
+    atkMag:mags.filter(h=>spellDmg(MAG[h.nome])).length,cura:c.habs.some(h=>/^(Cura Mágica|Aura de Cura)/.test(h.nome)),forte,agil,intel,frente:forte||escudo||armP,
+    resist:c.habs.filter(h=>condsDe(h.tipo==='magia'?MAG[h.nome]:HAB[h.nome]).length).length}; }
+function sugNota(c,x,P){ const n=x.nome, R=[]; let p=0; const add=(v,t)=>{ p+=v; if(t&&v>0) R.push(t); };
+  const req=String(x.req||x.requisito||''), base=req.split(';').map(r=>r.trim().replace(/\s*\(Habilidade\)/,'')).find(r=>r&&!/^Nível/.test(r)&&has(c,r));
+  if(base) add(4,`Evolução de ${base}, que você já tem`);
+  if(x.tipo==='magia'){ const m=MAG[n]||x, t=semAcento(m.desc), dmg=spellDmg(m), arma=/dano da arma|sua forca \+/.test(t);
+    if(arma){ if(P.melee.length||P.forte) add(4,'Magia de quem luta corpo a corpo: usa sua arma ou sua Força'); else add(-2); }
+    else if(!m.truque&&P.a.int<=1) add(-5); else if(P.intel) add(2);
+    if(dmg){ if(!P.atkMag&&!arma) add(P.intel?5:1,`Seu primeiro ataque mágico: Inteligência + ${dmg}d6 de dano`); if(/numero de alvos|todos os alvos|todas as criaturas|atinge tudo/.test(t)) add(2,'Acerta vários inimigos de uma vez'); }
+    if(SUG_EL.includes(m.secao)&&P.porEl[m.secao]) add(2,`Combina com suas magias de ${m.secao}`);
+    if(P.els.some(e=>e&&(semAcento(m.elemento).includes(e)||/qualquer/.test(semAcento(m.elemento))))) add(3,'Fica 5 de mana mais barata com o seu Elementalista');
+    if(n==='Cura Mágica'&&!P.cura) add(5,'O grupo sempre precisa de cura: até 20 de vida por vez');
+    if(n==='Proteção Mágica') add(P.intel?3:1,'−3 de dano em você ou num aliado pelo combate inteiro');
+    if(n==='Aumento de Dano') add(P.intel?3:1,'+4 de dano em todos os ataques de um aliado (ou seu) no combate');
+    if(n==='Tiro de Energia') add(P.intel?4:0,'Ataque mágico que não gasta mana');
+    if(n==='Recuperar Mana'&&P.mags.length>=3) add(2,'Troca vida por mana quando ela acabar');
+    if(n==='Fogo Amigo'&&P.mags.some(h=>/aliados/.test(semAcento(MAG[h.nome].desc)))) add(3,'Suas magias em área deixam de ferir o grupo');
+    if(!dmg&&condsDe(m).length&&P.intel) add(2,`Tira o inimigo de combate: deixa ${condsDe(m).map(x=>x.nome).join(' ou ')}`);
+    if(m.truque&&!['Tiro de Energia','Cegueira','Inflamar'].includes(n)) add(-1);
+  } else {
+    const best=Object.entries(P.porEl).sort((a,b)=>b[1]-a[1])[0];
+    const S={
+      'Elementalista':()=>best?(best[1]>=2?add(6,`Suas ${best[1]} magias de ${best[0]} ficam 5 de mana mais baratas`):add(2,`Deixa sua magia de ${best[0]} mais barata; melhor com 2 ou mais`)):add(-3),
+      'Maestria em Arma':()=>{ const w=P.W[0]; if(w){ const dm=/Duas Mãos/.test(ITEM[w.nome].prop||''); add(5,`+${dm?5:3} de dano em todo ataque com ${w.nome}`); } },
+      'Forte':()=>{ if(P.forte&&P.melee.length) add(4,'+2 de dano nos ataques corporais e ajuda a derrubar e empurrar'); },
+      'Ataque Especial: Poderoso':()=>{ if(P.W.length) add(3,'+10 de dano quando precisar de um golpe forte'); },
+      'Ataque Especial: Preciso':()=>{ if(P.W.length) add(2,'+1d6 para acertar inimigos com Defesa alta'); },
+      'Ataque Especial: Disparo Poderoso':()=>{ if(P.dist.length) add(3,'Mais alcance e +6 de dano com sua arma à distância'); },
+      'Ataque Especial: Investida Poderosa':()=>{ if(P.melee.length&&P.forte) add(2,'Corre até o inimigo e bate com +8 de dano'); },
+      'Combate com Duas Armas':()=>{ const um=P.melee.filter(i=>!/Duas Mãos/.test(ITEM[i.nome].prop||'')).length; if(um>=2) add(5,'Você já tem duas armas: ataca duas vezes'); else add(-2); },
+      'Golpe com Escudo':()=>{ if(P.escudo&&P.melee.length) add(4,'Ataque extra com o escudo que você já usa'); },
+      'Bloqueio':()=>{ if(P.frente) add(3,'Corta pela metade um golpe forte'); },
+      'Defesa Aprimorada':()=>add(P.frente?4:2,'+2 de Defesa e −1 de dano recebido, sempre ligado'),
+      'Guarda de Ferro':()=>{ if(P.forte) add(3,'Sua Força vira Defesa e ainda reduz o dano'); },
+      'Interpor':()=>{ if(P.frente) add(2,'Protege o mago e o curandeiro do grupo'); },
+      'Vigoroso':()=>add(P.frente?3:1,'−2 de dano recebido, sempre ligado'),
+      'Flanquear':()=>{ if(P.melee.length) add(2,'+2 para acertar quando um aliado está junto do alvo'); },
+      'Brigão':()=>{ if(!P.W.length&&P.forte) add(3,'Bom para quem luta de mãos vazias'); },
+      'Armas Naturais':()=>{ if(!P.W.length&&P.forte) add(4,'Garras ou presas: Força + 2d6 sem precisar de arma'); },
+      'Contra-ataque':()=>{ if(P.melee.length&&P.frente) add(2,'Ataca de graça quando o inimigo erra'); },
+      'Furtividade':()=>{ if(P.agil) add(2,'Bom para emboscadas e para explorar'); },
+      'Sentidos Aguçados':()=>add(2,'Acha armadilhas e emboscadas, e enxerga no escuro'),
+      'Fortalecer':()=>add(P.intel?3:2,'O grupo inteiro ganha +1 nos testes o combate todo'),
+      'Paralisia':()=>{ if(P.intel) add(3,'Tira um inimigo forte da luta por 2 rodadas'); },
+      'Pontos de Vida Extras':()=>add(P.frente?4:2,'+20 de vida'),
+      'Pontos de Mana Extras':()=>{ if(P.mags.length>=2) add(4,'+20 de mana para suas magias'); },
+      'Inevitável':()=>{ if(P.resist>=2) add(2,'Fica mais difícil resistir às suas magias'); },
+      'Alquimista':()=>add(1,'Poções de graça a cada aventura'),
+      'Recursos':()=>{ if(!c.criado) add(1,'Começa com o dobro de dinheiro'); }};
+    if(S[n]) S[n](); }
+  return {p,why:R.slice(0,2).join(' · ')}; }
+function pickerSugestoes(list,c,nivel){
+  const P=fichaPerfil(c);
+  const pts=list.map(x=>{ if((has(c,x.nome)&&!x.repetivel)||(x.criacao&&c.criado)) return null; if(reqCheck(c,x.req||x.requisito,nivel,x.nome).length) return null;
+    const s=sugNota(c,x,P); return s.p>=3&&s.why?{x,...s}:null; }).filter(Boolean).sort((a,b)=>b.p-a.p).slice(0,4);
+  if(!pts.length) return '';
+  return `<div class="sug"><div class="small" style="margin:10px 0 6px"><b>${ic('star')} Melhores escolhas para ${esc(c.nome||'este personagem')}</b> <span class="muted">· pelo que a ficha já tem: atributos, armas e poderes</span></div>
+    <div class="sugl">${pts.map(({x,why})=>`<button class="sugc" onclick="pk.q='${esc(x.nome).replace(/'/g,"\\'")}';drawPicker()"><b>${esc(x.nome)}</b><span>${esc(why)}</span></button>`).join('')}</div></div>`;
+}
 function removeHab(i){ const c=cur(); const nome=c.habs[i].nome; confirmBox('Remover',`Tirar ${esc(nome)} da ficha?`,'Remover',()=>{ c.habs.splice(i,1); if(!c.criado&&nome==='Recursos') c.moedas=Math.max(0,c.moedas-400); if(!c.criado&&nome==='Alquimista') c.credPocao=Math.max(0,(c.credPocao||0)-2); if(c.efeitos) delete c.efeitos[nome]; save(); render(); }); }
 function habsTab(c,d){
   const hs=c.habs.map((e,i)=>[e,i]);
@@ -1131,17 +1328,6 @@ function drawPicker(){
 /* Uma linha de resumo: a primeira frase da regra, curta. */
 function resumoRegra(d){ d=String(d||'').replace(/\s+/g,' ').trim(); const m=d.match(/^.{20,}?[.!?](\s|$)/); let r=(m?m[0]:d).trim(); if(r.length>130) r=r.slice(0,127).replace(/\s+\S*$/,'')+'…'; return r; }
 function semAcento(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-/* Sugere até 4 opções: combinam com o maior atributo e com palavras do conceito, sem requisito faltando. */
-function pickerSugestoes(list,c,nivel){
-  const at=c.attr||{}; const max=Math.max(...Object.values(at)); const fortes=Object.keys(at).filter(k=>at[k]===max).map(k=>semAcento(ATTR[k]));
-  const pal=semAcento(c.conceito+' '+(c.aparencia||'')).split(/[^a-z]+/).filter(w=>w.length>4).map(w=>w.slice(0,6));
-  const pts=list.map(x=>{ if((has(c,x.nome)&&!x.repetivel)||(x.criacao&&c.criado)) return null; if(reqCheck(c,x.req||x.requisito,nivel,x.nome).length) return null;
-    const t=semAcento(x.nome+' '+x.desc); let p=0; fortes.forEach(f=>{ if(t.includes(f)) p+=2; }); pal.forEach(w=>{ if(t.includes(w)) p+=3; }); if(!(x.req||x.requisito)) p+=1; return p>1?{x,p}:null; })
-    .filter(Boolean).sort((a,b)=>b.p-a.p).slice(0,4);
-  if(!pts.length) return '';
-  return `<div class="sug"><div class="small muted" style="margin:10px 0 6px">${ic('star')} Sugestões para ${esc(c.nome||'este personagem')} (pelo atributo mais alto${pal.length?' e pelo conceito':''})</div>
-    <div class="chips">${pts.map(({x})=>`<button class="chip" onclick="pk.q='${esc(x.nome).replace(/'/g,"\\'")}';drawPicker()">${esc(x.nome)}</button>`).join('')}</div></div>`;
-}
 function drawPickerList(){ const pos=$('#pq').selectionStart; drawPicker(); const i=$('#pq'); i.focus(); i.setSelectionRange(pos,pos); }
 function pickerList(list,c,nivel){
   if(!list.length) return '<p class="muted">Nada encontrado com essa busca.</p>';
@@ -1848,9 +2034,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060300 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060313 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612060300', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612060313', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2260,7 +2446,7 @@ function mesaCombatBanner(){ const c=view.ro?null:cur();
   if(VEZ_FEITA===chave) return `<div class="warnbox" style="margin-top:8px;border-color:var(--ink);background:var(--soft)">${ic('swords')} <b>Rodada ${k.rodada}</b> · você terminou a vez. Esperando o mestre passar o turno.</div>`;
   const d=derived(c), A=attacks(c,d), arma=A.find(x=>!x.unarmed)||A[0], acab=efeitosAcabando(c);
   return `<div class="warnbox vezbox" style="margin-top:8px">${ic('swords')} <b>Rodada ${k.rodada} · é a sua vez!</b>
-  <div class="row wrap" style="gap:6px;margin-top:8px"><button class="btn red sm" onclick="openAttack('${esc(arma.id)}')">${ic('d6')} Atacar${arma.unarmed?'':' com '+esc(arma.nome)}</button><button class="btn blue sm" onclick="setTab('habs')">${ic('star')} Usar poder</button><button class="btn ghost sm" onclick="passarVez()">Terminar a vez</button></div>
+  <div class="row wrap" style="gap:6px;margin-top:8px"><button class="btn red sm" onclick="openAttack('${esc(arma.id)}')">${ic('d6')} Atacar${arma.unarmed?'':' com '+esc(arma.nome)}</button><button class="btn blue sm" onclick="poderesBox()">${ic('star')} Usar poder</button><button class="btn sm" onclick="oqueFazer()">O que eu faço?</button><button class="btn ghost sm" onclick="passarVez()">Terminar a vez</button></div>
   ${acab.length?`<p class="small" style="margin:8px 0 0">${ic('bolt')} Acabou agora: <b>${acab.map(esc).join(', ')}</b>. <button class="btn ghost sm" onclick="encerrarAcabando()">Encerrar</button></p>`:''}</div>`; }
 function passarVez(){ const c=cur(), k=combateDe(c); if(!k||!k.mine) return;
   if(k.fonte==='local'){ nextTurn(); return; }
