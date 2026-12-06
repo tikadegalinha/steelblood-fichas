@@ -260,6 +260,11 @@ textarea.t{min-height:110px;resize:vertical}
 .mmed{position:absolute;padding:3px 8px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;max-width:260px}
 .mmodo{margin-top:8px;display:grid;gap:6px}.mmodo .seg{margin:0}
 .app.mapaw{max-width:1560px}
+.prow{display:grid;gap:2px;width:100%;text-align:left;background:none;border:0;border-top:2px dashed var(--dash);padding:8px 2px;color:inherit}
+.prow:first-child{border-top:0}button.prow{cursor:pointer}button.prow:hover{background:var(--soft)}
+.prow .pn{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.prow .tag{margin:0}
+.hres{margin:6px 0 0}
+.invsec{font-family:var(--display);font-size:1.05rem;letter-spacing:.03em;text-transform:uppercase;margin:14px 0 2px;display:flex;gap:6px;align-items:center}
 @media(min-width:1100px){.mlayout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}.mlado{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding:0 6px 8px 2px;overscroll-behavior:contain}.mlado .plate{margin:12px 0}}
 .mabas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
 .mabas button{position:relative;display:inline-flex;align-items:center;gap:5px;border:2.5px solid var(--ink);background:var(--card);border-radius:6px;padding:6px 10px;min-height:40px;font-weight:700;font-size:.9rem;box-shadow:3px 3px 0 var(--shadow)}
@@ -983,6 +988,7 @@ function fichaTab(c,d){
   <div class="row" style="flex:none"><button class="btn sm" onclick="openAttack('${a.id}')">${ic('d6')} Atacar</button></div></div></div>`).join('')}
   ${c.habs.filter(h=>h.tipo==='magia'&&MAG[h.nome]&&spellDmg(MAG[h.nome])).map(h=>`<div class="entry"><div class="head"><div><div class="name">${ic('book')}${esc(h.nome)}</div><div class="small muted">Dano ${esc(dmgText('Int + '+spellDmg(MAG[h.nome])+'d6',d))} · ${esc(MAG[h.nome].custo)}</div></div><button class="btn sm blue" onclick="openAttack(null,'${esc(h.nome)}')">${ic('d6')} Conjurar</button></div></div>`).join('')}
   <p class="muted small">Equipe armas na aba Itens para que apareçam aqui. O botão Atacar abre as opções: manobras, Ataque Especial e encantamentos.</p></div>
+  ${equipResumoPlate(c,d)}${poderesResumoPlate(c)}
   <div class="plate"><h2>${ic('skull')} Condições</h2><div class="chips">${DATA.condicoes.map(x=>`<button class="chip cond ${c.cond.includes(x.nome)?'on':''}" onclick="toggleCond('${x.nome}')" aria-pressed="${c.cond.includes(x.nome)}">${x.nome}</button>`).join('')}</div>
   ${c.cond.map(n=>`<p class="small" style="margin:8px 0 0"><b>${n}:</b> ${esc(DATA.condicoes.find(x=>x.nome===n).desc)}</p>`).join('')}</div>
   <div class="plate"><div class="row between"><h2 style="margin:0">${ic('coin','coin')} Moedas</h2><b class="pool"><b>${c.moedas}</b></b></div><div class="row wrap" style="margin-top:8px">${[-100,-10,10,100].map(v=>`<button class="btn ghost sm" onclick="coins(${v})">${v>0?'+':''}${v}</button>`).join('')}<button class="btn ghost sm" onclick="coinsAsk()">Outro valor</button></div></div>${credit()}`;
@@ -1022,14 +1028,40 @@ function rollResultHTML(r,anim=true){ if(!r) return `<div class="dice-tray">${[3
 function showRollModal(atkIndex){ const r=lastRoll;
   modal(`${rollResultHTML(r)}<div class="row" style="margin-top:14px">${atkIndex!=null?`<button class="btn red" onclick="dmg(${atkIndex},${r.crit})">Rolar dano${r.crit?' (dobrado)':''}</button>`:''}<div style="flex:1"></div><button class="btn" onclick="closeModal()">Fechar</button></div>`); }
 
+/* resumo do que está equipado, na aba Ficha */
+function equipResumoPlate(c,d){ const eq=c.itens.filter(i=>i.equipado||c.acessorio===i.id);
+  const linha=i=>{ const it=ITEM[i.nome]; let info='';
+    if(!it) info=i.desc||''; else if(it.dano) info=`Dano ${dmgText(it.dano,d)} · ${it.tipo} · ${it.alcance}${it.prop?' · '+it.prop:''}`;
+    else if(it.def!=null) info=`Defesa +${it.def}${it.rd?` · Redução de dano ${it.rd}`:''}`; else info=resumoRegra(it.desc||'');
+    return `<div class="prow"><span class="pn">${ic(it?CAT_ICON[it.cat]:'chest')} <b>${esc(i.nome)}</b>${it?`<span class="tag">${esc(c.acessorio===i.id?'Acessório em uso':it.cat)}</span>`:''}${encs(i).map(e=>`<span class="tag">${ic('star')}${esc(e.nome)}</span>`).join('')}</span><span class="small muted">${esc(info)}</span></div>`; };
+  return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('armor')} Equipamento</h2><button class="btn ghost sm" onclick="setTab('itens')">Inventário ›</button></div>
+  <div class="row wrap" style="gap:6px;margin:8px 0 4px"><span class="tag">${ic('shield')}Defesa ${d.def}</span><span class="tag">${ic('armor')}Redução ${d.rd}</span><span class="tag ${d.carga>d.cargaMax?'warn':''}">${ic('pack')}Carga ${d.carga}/${d.cargaMax}</span></div>
+  ${eq.length?eq.map(linha).join(''):'<p class="small muted" style="margin:6px 0 0">Nada equipado. Na aba Itens, toque em <b>Equipar</b> numa arma, armadura ou escudo.</p>'}
+  ${c.itens.length>eq.length?`<p class="small muted" style="margin:6px 0 0">Mais ${c.itens.length-eq.length} ${c.itens.length-eq.length===1?'item':'itens'} na mochila.</p>`:''}</div>`; }
+/* habilidades e magias em lista curta, na aba Ficha: toque para ver a regra inteira */
+function poderesResumoPlate(c){ const L=c.habs.map((e,i)=>[e,i]).filter(([e])=>e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]); if(!L.length) return '';
+  return `<div class="plate"><div class="row between"><h2 style="margin:0">${ic('star')} Habilidades e magias</h2><button class="btn ghost sm" onclick="setTab('habs')">Poderes ›</button></div>
+  <div style="margin-top:6px">${L.map(([e,i])=>{ const isM=e.tipo==='magia', ref=isM?MAG[e.nome]:HAB[e.nome];
+    return `<button class="prow" onclick="habVer(${i})" aria-label="Ver a regra de ${esc(e.nome)}"><span class="pn">${ic(isM?'book':'star')} <b>${esc(e.nome)}</b>${e.nota?` <span class="muted small">(${esc(e.nota)})</span>`:''}${habTags(c,e,ref)}</span><span class="small muted">${esc(resumoRegra(ref.desc))}</span></button>`; }).join('')}</div>
+  <p class="small muted" style="margin:6px 0 0">Toque numa linha para ler a regra inteira e usar.</p></div>`; }
+function habTags(c,e,ref){ const isM=e.tipo==='magia', cost=isM?spellCost(c,ref):habCost(ref), ativo=c.efeitos&&c.efeitos[e.nome];
+  return `${isM?`<span class="tag">${ref.truque?'Truque':'Magia'}</span>`:''}${cost?`<span class="tag" style="color:var(--mana)">${ic('mana')}${cost} PM</span>`:isM?'':EFFECTS[e.nome]?'<span class="tag">Ativável</span>':'<span class="tag">Passiva: sempre vale</span>'}${ativo?'<span class="tag crit">Ativa agora</span>':''}`; }
+function habAcaoBtn(c,e,ref){ const isM=e.tipo==='magia', cost=isM?spellCost(c,ref):habCost(ref);
+  if(isM&&spellDmg(ref)) return `<button class="btn blue sm" onclick="closeModal();openAttack(null,'${esc(e.nome)}')">${ic('d6')} Conjurar</button>`;
+  if(cost||EFFECTS[e.nome]) return `<button class="btn blue sm" onclick="closeModal();spend(${cost||0},'${esc(e.nome)}')">${cost?`Usar · −${cost} PM`:'Ativar'}</button>`; return ''; }
+function habVer(i){ const c=cur(), e=c&&c.habs[i]; if(!e) return; const isM=e.tipo==='magia', ref=isM?MAG[e.nome]:HAB[e.nome]; if(!ref) return;
+  modal(`<h2>${ic(isM?'book':'star')} ${esc(e.nome)}${e.nota?` <span class="muted" style="font-size:1rem">(${esc(e.nota)})</span>`:''}</h2><div>${isM?elTags(ref.elemento):''}${habTags(c,e,ref)}${isM&&ref.custo?`<span class="tag">Custo base: ${esc(ref.custo)}</span>`:''}</div>
+  <div class="desc" style="margin-top:10px">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Fechar</button><div style="flex:1"></div>${view.ro?'':habAcaoBtn(c,e,ref)}</div>`); }
 /* habilidades tab */
 function habRow(c,e,i,creating){
   const isM=e.tipo==='magia', ref=isM?MAG[e.nome]:HAB[e.nome]; if(!ref) return '';
   const cost=isM?spellCost(c,ref):habCost(ref); const dmgSpell=isM&&spellDmg(ref);
-  const tags=isM?`<span class="tag">${ic('book')}${ref.truque?'Truque':'Magia'}</span>${elTags(ref.elemento)}<span class="tag">${ic('mana')}${esc(ref.custo)}</span>`:`<span class="tag">${ic('star')}Habilidade</span>${ref.custo?`<span class="tag">${ic('mana')}${esc(ref.custo)}</span>`:''}`;
+  const tags=isM?`<span class="tag">${ic('book')}${ref.truque?'Truque':'Magia'}</span>${elTags(ref.elemento)}<span class="tag">${ic('mana')}${esc(ref.custo)}</span>${c.efeitos&&c.efeitos[e.nome]?'<span class="tag crit">Ativa agora</span>':''}`:`<span class="tag">${ic('star')}Habilidade</span>${habTags(c,e,ref)}`;
+  const resumo=resumoRegra(ref.desc), mais=ref.intro||ref.requisito||ref.req||String(ref.desc||'').replace(/\s+/g,' ').trim().length>resumo.length+2;
   return `<div class="entry"><div class="head"><div style="min-width:0"><div class="name">${esc(e.nome)}${e.nota?` <span class="muted">(${esc(e.nota)})</span>`:''}</div>${tags}</div>
   <div class="row" style="flex:none">${!creating&&dmgSpell?`<button class="btn blue sm" onclick="openAttack(null,'${esc(e.nome)}')">${ic('d6')} Conjurar</button>`:!creating&&(cost||EFFECTS[e.nome])?`<button class="btn blue sm" onclick="spend(${cost||0},'${esc(e.nome)}')">${cost?`Usar −${cost}`:'Ativar'}</button>`:''}<button class="btn ghost sm" onclick="removeHab(${i})" aria-label="Remover ${esc(e.nome)}">✕</button></div></div>
-  <details><summary>Ver regra</summary><div class="desc">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito?`\n\nRequisito: ${esc(ref.requisito)}`:''}</div></details></div>`;
+  <p class="small hres">${esc(resumo)}</p>${mais?`<details><summary>Ver regra completa</summary><div class="desc">${ref.intro?esc(ref.intro)+'\n\n':''}${esc(ref.desc)}${ref.requisito||ref.req?`\n\nRequisito: ${esc(ref.requisito||ref.req)}`:''}</div></details>`:''}</div>`;
 }
 function spend(n,nome){ const c=cur(); if(c.pm<n){ toast(`Mana insuficiente para ${nome}`); return; } c.pm-=n; if(EFFECTS[nome]){ c.efeitos=c.efeitos||{}; c.efeitos[nome]=true; } save(); render(); toast(`${nome}${n?`: −${n} PM`:''}${EFFECTS[nome]?' · efeito ativo na ficha':''}`); }
 function removeHab(i){ const c=cur(); const nome=c.habs[i].nome; confirmBox('Remover',`Tirar ${esc(nome)} da ficha?`,'Remover',()=>{ c.habs.splice(i,1); if(!c.criado&&nome==='Recursos') c.moedas=Math.max(0,c.moedas-400); if(!c.criado&&nome==='Alquimista') c.credPocao=Math.max(0,(c.credPocao||0)-2); if(c.efeitos) delete c.efeitos[nome]; save(); render(); }); }
@@ -1150,10 +1182,14 @@ function corrigirAttrs(id){ const c=id?store.chars.find(x=>x.id===id):cur(); if(
 let shop={cat:'Arma corporal',pay:true};
 function itemsPlate(c,creating){
   const d=derived(c);
-  const inv=c.itens.map((i,idx)=>{ const it=ITEM[i.nome]; const equipable=it&&['Arma corporal','Arma à distância','Arma de fogo','Armadura','Escudo','Item de conjuração'].includes(it.cat); const isAcc=it&&it.cat==='Acessório';
-    const info=it?(it.dano?`${it.dano} · ${it.tipo} · ${it.alcance}${weaponCap(it)&&AMMO[it.nome]?` · carregada ${i.balas||0}/${weaponCap(it)}`:''}`:it.def!=null?`Defesa +${it.def}${it.rd?` · RD ${it.rd}`:''}`:it.cat==='Munição'&&i.n!=null?`${i.n} ${AMMO_WORD[i.nome]||'unidades'}`:it.desc):(i.desc||'');
+  const row=(i,idx)=>{ const it=ITEM[i.nome]; const equipable=it&&['Arma corporal','Arma à distância','Arma de fogo','Armadura','Escudo','Item de conjuração'].includes(it.cat); const isAcc=it&&it.cat==='Acessório';
+    const info=it?(it.dano?`Dano ${dmgText(it.dano,d)} · ${it.tipo} · ${it.alcance}${weaponCap(it)&&AMMO[it.nome]?` · carregada ${i.balas||0}/${weaponCap(it)}`:''}`:it.def!=null?`Defesa +${it.def}${it.rd?` · RD ${it.rd}`:''}`:it.cat==='Munição'&&i.n!=null?`${i.n} ${AMMO_WORD[i.nome]||'unidades'}`:it.desc):(i.desc||'');
     return `<div class="entry"><div class="head"><div class="row" style="align-items:flex-start;min-width:0"><span class="shopicon">${ic(it?CAT_ICON[it.cat]:'chest')}</span><div style="min-width:0"><div class="name">${esc(i.nome)}${(i.qtd||1)>1?` ×${i.qtd}`:''}</div><div class="small muted">${esc(info)}</div>${encs(i).map(e=>`<span class="tag">${ic('star')}${esc(e.nome)}${e.nota?' ('+esc(e.nota)+')':''}</span>`).join('')}${i.duasMaos?'<span class="tag">Segurando com as duas mãos</span>':''}${it&&!reqMet(c,it,i)?`<span class="tag warn">Requer ${esc(it.req)}: −1d6</span>`:''}${it&&isHeavy(i)&&i.equipado?'<span class="tag warn">Pesada: −1d6 furtividade, acrobacia e natação</span>':''}</div></div>
-    <div class="row" style="flex:none">${equipable?`<button class="btn sm ${i.equipado?'':'ghost'}" aria-pressed="${!!i.equipado}" onclick="equip(${idx})">${i.equipado?'Equipado':'Equipar'}</button>`:''}${isAcc?`<button class="btn sm ${c.acessorio===i.id?'':'ghost'}" onclick="useAcc('${i.id}')">${c.acessorio===i.id?'Em uso':'Usar'}</button>`:''}<button class="btn ghost sm" onclick="itemMenu(${idx})" aria-label="Mais ações para ${esc(i.nome)}">⋯</button></div></div></div>`; }).join('');
+    <div class="row" style="flex:none">${equipable?`<button class="btn sm ${i.equipado?'':'ghost'}" aria-pressed="${!!i.equipado}" onclick="equip(${idx})">${i.equipado?'Equipado':'Equipar'}</button>`:''}${isAcc?`<button class="btn sm ${c.acessorio===i.id?'':'ghost'}" onclick="useAcc('${i.id}')">${c.acessorio===i.id?'Em uso':'Usar'}</button>`:''}<button class="btn ghost sm" onclick="itemMenu(${idx})" aria-label="Mais ações para ${esc(i.nome)}">⋯</button></div></div></div>`; };
+  const usando=i=>!!(i.equipado||c.acessorio===i.id), L=c.itens.map((i,idx)=>[i,idx]), eqL=L.filter(([i])=>usando(i)), moL=L.filter(([i])=>!usando(i));
+  const inv=c.itens.length?`<div class="invsec">${ic('shield')} Equipado</div>${eqL.map(([i,idx])=>row(i,idx)).join('')||'<p class="small muted" style="margin:4px 0">Nada equipado. Toque em <b>Equipar</b> numa arma ou armadura abaixo.</p>'}
+    ${moL.length?`<div class="invsec">${ic('pack')} Na mochila</div>${moL.map(([i,idx])=>row(i,idx)).join('')}`:''}`:'';
+  const lojaAberta=creating||shop.aberta||!c.itens.length;
   const cats=[...new Set(DATA.itens.map(i=>i.cat))];
   return `<div class="plate"><h2>${ic('pack')} ${creating?'Equipamento inicial':'Inventário'}</h2><p class="pool coin" style="margin:0 0 4px">${ic('coin')}<b style="color:var(--ink)">${c.moedas}</b><span style="color:var(--ink)">moedas</span></p>
   ${creating?`<p class="muted small">Você começa com 400 moedas (800 com Recursos, já somado). Itens comuns como corda e tocha não precisam ser comprados.</p>`:''}
@@ -1162,13 +1198,14 @@ function itemsPlate(c,creating){
   ${d.defCapped?'<div class="warnbox">O bônus de Defesa de itens e habilidades passa de 4. A ficha usa o limite de +4.</div>':''}
   ${inv||'<p class="muted">Inventário vazio.</p>'}
   <button class="btn ghost full" style="margin-top:8px" onclick="customItem()">Adicionar item próprio</button></div>
-  <div class="plate"><h2>${ic('coin')} Loja</h2><div class="scroller">${cats.map(k=>`<button class="chip ${shop.cat===k?'on':''}" onclick="shop.cat='${k}';render()">${ic(CAT_ICON[k])}${k}</button>`).join('')}</div>
+  ${!lojaAberta?`<button class="btn full" style="margin-top:4px" onclick="shop.aberta=true;render()">${ic('coin')} Abrir a loja</button>${creating?'':credit()}`:`
+  <div class="plate"><div class="row between"><h2 style="margin:0">${ic('coin')} Loja</h2>${!creating&&c.itens.length?`<button class="btn ghost sm" onclick="shop.aberta=false;render()">Fechar loja</button>`:''}</div><div class="scroller" style="margin-top:8px">${cats.map(k=>`<button class="chip ${shop.cat===k?'on':''}" onclick="shop.cat='${k}';render()">${ic(CAT_ICON[k])}${k}</button>`).join('')}</div>
   <label class="row small" style="margin:8px 0"><input type="checkbox" ${shop.pay?'checked':''} onchange="shop.pay=this.checked"> Descontar das moedas</label>
   ${DATA.itens.filter(i=>i.cat===shop.cat).map(it=>`<div class="entry"><div class="head"><div class="row" style="align-items:flex-start;min-width:0"><span class="shopicon">${ic(CAT_ICON[it.cat])}</span><div style="min-width:0"><div class="name">${esc(it.nome)}</div>
   <div class="small muted">${it.dano?`${esc(it.dano)} · ${esc(it.tipo)} · ${esc(it.alcance)}`:it.def!=null?`Defesa +${it.def}${it.rd?` · RD ${it.rd}`:''}`:esc(it.desc)}</div>
   ${it.req?`<span class="tag ${reqMet(c,it)?'':'warn'}">${esc(it.req)}</span>`:''}${it.prop?`<span class="tag">${esc(it.prop)}</span>`:''}</div></div>
   <button class="btn sm" onclick="buy('${esc(it.nome).replace(/'/g,"\\'")}')" aria-label="Comprar ${esc(it.nome)}">${it.cat==='Poção'&&c.credPocao?'Grátis':`Comprar · ${forjaOk(c,it)?Math.floor(it.custo/2):it.custo}`}</button></div></div>`).join('')}
-  ${shop.cat==='Arma de fogo'?'<p class="small muted">Armas de fogo não existem em cenários de fantasia medieval.</p>':''}</div>${creating?'':credit()}`;
+  ${shop.cat==='Arma de fogo'?'<p class="small muted">Armas de fogo não existem em cenários de fantasia medieval.</p>':''}</div>${creating?'':credit()}`}`;
 }
 function forjaOk(c,it){ return c.credForja>0 && ['Arma corporal','Arma à distância','Arma de fogo','Armadura','Escudo'].includes(it.cat); }
 function buy(nome){ const c=cur(), it=ITEM[nome];
@@ -1802,9 +1839,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612051607 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052328 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612051607', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612052328', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
