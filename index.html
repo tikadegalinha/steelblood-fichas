@@ -410,6 +410,20 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
   .toast{left:calc(50% + var(--side)/2);bottom:28px}
 }
 .app.wide{max-width:1040px}
+/* guias: lugares abertos ao mesmo tempo */
+.guias{position:sticky;top:0;z-index:7;background:var(--ink);border-bottom:3px solid var(--blood);padding:calc(6px + env(safe-area-inset-top)) 10px 6px}
+.guias .in{display:flex;gap:6px;overflow-x:auto;max-width:1040px;margin:0 auto;align-items:center;scrollbar-width:none}
+.guias .in::-webkit-scrollbar{display:none}
+.guias .gl{color:var(--on-ink);opacity:.75;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;flex:none;padding-right:2px}
+.guia{flex:none;display:flex;align-items:center;max-width:210px;border-radius:6px;background:rgba(127,127,127,.28);color:var(--on-ink);border:2px solid transparent}
+.guia.on{background:var(--blood);color:#fff;border-color:#fff;box-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.guia .ga{display:flex;align-items:center;gap:6px;min-width:0;border:0;background:none;color:inherit;font:700 .82rem var(--body);padding:5px 4px 5px 8px;cursor:pointer}
+.guia .ga span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guia .ga svg.i{width:16px;height:16px;flex:none}
+.guia .gx{border:0;background:none;color:inherit;opacity:.7;padding:4px 8px 4px 4px;font-size:1.05rem;line-height:1;cursor:pointer}
+.guia .gx:hover{opacity:1}
+body.guias .bar{top:var(--gh,44px);padding-top:10px}
+body.guias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(--gh,44px) - 16px)}
 /* heróis */
 .hhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:6px}
 .hhead .cover{width:120px;margin:0;transform:rotate(2deg);box-shadow:5px 5px 0 var(--blood)}
@@ -602,6 +616,7 @@ try{ TEMA_MQ.addEventListener('change',function(){ if(temaPref()==='auto'){ apli
 </script>
 </head>
 <body>
+<div class="guias" id="guias" hidden></div>
 <div class="app" id="app"></div>
 <nav class="tabs" id="tabs" hidden></nav>
 <nav class="gnav" id="gnav" aria-label="Navegação principal"></nav>
@@ -862,7 +877,7 @@ function dieHTML(v,anim){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,
 
 /* ---------- screens ---------- */
 function render(){
-  const app=$('#app'), tabs=$('#tabs');
+  const app=$('#app'), tabs=$('#tabs'); guiaGuardaRolagem();
   if(view.screen==='list'){ tabs.hidden=true; app.innerHTML=listScreen(); }
   else if(view.screen==='create'){ tabs.hidden=true; app.innerHTML=createScreen(); }
   else if(view.screen==='combat'){ tabs.hidden=true; app.innerHTML=combatScreen(); }
@@ -874,7 +889,7 @@ function render(){
   addCfgBtns();
   app.classList.toggle('wide',WIDE.includes(view.screen)); app.classList.toggle('mapaw',view.screen==='mapa');
   document.body.classList.toggle('sub',!tabs.hidden||!!document.querySelector('#app .nowbar'));
-  renderNav();
+  renderNav(); renderGuias();
 }
 function setTab(t){ view.tab=t; render(); window.scrollTo(0,0); }
 function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados). ${BIB_CREDITO}</p>`; }
@@ -1643,7 +1658,7 @@ function softRender(){ const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA)$
 /* tema e ajustes aparecem na barra de topo de todas as telas */
 function cfgBtns(){ return `<span class="cfg-btns" data-cfg><button class="icon-btn" onclick="trocarTema()" aria-label="${temaEscuro()?'Usar tema claro':'Usar tema escuro'}" title="${temaEscuro()?'Tema claro':'Tema escuro'}">${ic(temaEscuro()?'sol':'lua')}</button><button class="icon-btn" onclick="ajustesBox()" aria-label="Ajustes" title="Ajustes">${ic('gear')}</button></span>`; }
 function addCfgBtns(){ const b=$('#app').querySelector('.bar'); if(b&&!b.querySelector('[data-cfg]')) b.insertAdjacentHTML('beforeend',cfgBtns()); }
-function topBar(){ const u=NET.user; return `<div class="bar"><button class="icon-btn" onclick="openMesas()">${ic('swords')} Mesas</button><div class="grow"></div>${cfgBtns()}<button class="icon-btn" onclick="accountBox()">${u?esc((u.displayName||u.email||'Conta').split(/[ @]/)[0]):'Entrar'}</button></div>`; }
+function topBar(){ const u=NET.user; return `<div class="bar"><div class="grow"></div>${cfgBtns()}<button class="icon-btn" onclick="accountBox()">${u?esc((u.displayName||u.email||'Conta').split(/[ @]/)[0]):'Entrar'}</button></div>`; }
 function authMsg(e){ const c=(e&&e.code)||''; return ({'auth/invalid-email':'E-mail inválido.','auth/missing-email':'Digite o e-mail.','auth/missing-password':'Digite a senha.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/email-already-in-use':'Esse e-mail já tem conta. Toque em Entrar.','auth/invalid-credential':'E-mail ou senha errados.','auth/wrong-password':'E-mail ou senha errados.','auth/user-not-found':'Não existe conta com esse e-mail.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem internet.','auth/popup-closed-by-user':'Login cancelado.','auth/cancelled-popup-request':'Login cancelado.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Use e-mail e senha.','auth/unauthorized-domain':'Este endereço não pode usar o login do Google. Use e-mail e senha.','auth/operation-not-supported-in-this-environment':'O login do Google não funciona aqui. Use e-mail e senha.'})[c]||('Não deu certo ('+(c||(e&&e.message)||'erro')+').'); }
 function accountBox(){
   const u=NET.user;
@@ -1833,9 +1848,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612052350 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060256 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612052350', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612060256', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2900,8 +2915,41 @@ function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)
 function renderNav(){ const g=$('#gnav'); if(!g) return; const on=navSec();
   g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>${view.screen==='list'?`<button class="fab" onclick="newChar()" aria-label="Novo personagem">${ic('plus')}</button>`:view.screen==='mestre'?`<button class="fab" onclick="abrirGerador()" aria-label="Gerar ficha">${ic('plus')}</button>`:''}`; }
 function nav(k){ closeModal(); if(k==='config'){ ajustesBox(); return; }
+  if(k==='mesas'&&NET.user&&navSec()!=='mesas'){ const g=[...GUIAS].reverse().find(g=>g.k.startsWith('mesa:')); if(g){ guiaIr(g.k); return; } }
   if(k==='herois'){ view={screen:'list'}; } else if(k==='mesas'){ if(!NET.user){ view={screen:'mesas'}; render(); scrollTo(0,0); return; } view={screen:'mesas'}; }
   else view={screen:k}; render(); scrollTo(0,0); }
+
+/* ---------- Guias: mesa, compêndio, fichas e mapa abertos ao mesmo tempo ---------- */
+let GUIAS=[], GUIA_AT='';
+function guiaInfo(v){ const s=v&&v.screen; if(!s) return null;
+  if(s==='mesa'&&v.mesa) return {k:'mesa:'+v.mesa,l:mesaNome(v.mesa),i:'swords'};
+  if(s==='combat') return v.fromMesa?{k:'mesa:'+v.fromMesa,l:mesaNome(v.fromMesa),i:'swords'}:{k:'combate',l:'Combate',i:'swords'};
+  if(s==='mapa') return {k:'mapa:'+(v.mesa||''),l:v.mesa?'Mapa · '+mesaNome(v.mesa):'Mapa',i:'map'};
+  if(s==='sheet'){ const c=v.ro||store.chars.find(x=>x.id===v.id); if(!c) return null; return {k:'ficha:'+(v.ro?'ro:':'')+c.id,l:c.nome||'Ficha',i:'user'}; }
+  if(s==='compendio') return {k:'compendio',l:'Compêndio',i:'book'};
+  if(s==='manual') return {k:'manual',l:'Manual',i:'scroll'};
+  if(s==='dados') return {k:'dados',l:'Dados',i:'d6'};
+  if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return {k:'mestre',l:'Mestre',i:'crown'};
+  return null; }
+function guiaGuardaRolagem(){ const g=GUIAS.find(g=>g.k===GUIA_AT); if(g) g.y=window.scrollY||0; }
+function guiaMesaDe(v){ return v.screen==='mesa'||v.screen==='mapa'?v.mesa:v.fromMesa; }
+function renderGuias(){ const el=$('#guias'); if(!el) return; const info=guiaInfo(view);
+  if(info){ let g=GUIAS.find(g=>g.k===info.k); if(!g){ g={k:info.k,y:0}; GUIAS.push(g); } Object.assign(g,{l:info.l,i:info.i,v:view,t:Date.now()});
+    while(GUIAS.length>6){ const velho=GUIAS.filter(x=>x.k!==info.k).sort((a,b)=>a.t-b.t)[0]; GUIAS=GUIAS.filter(x=>x!==velho); } }
+  GUIA_AT=info?info.k:'';
+  const mostra=GUIAS.length>1||(GUIAS.length===1&&GUIAS[0].k!==GUIA_AT);
+  el.hidden=!mostra; document.body.classList.toggle('guias',mostra); if(!mostra){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="in" role="tablist" aria-label="Guias abertas"><span class="gl">Abertos</span>${GUIAS.map(g=>`<div class="guia ${g.k===GUIA_AT?'on':''}"><button class="ga" role="tab" aria-selected="${g.k===GUIA_AT}" onclick="guiaIr('${g.k}')" title="${esc(g.l)}">${ic(g.i)}<span>${esc(g.l)}</span></button><button class="gx" onclick="guiaFechar('${g.k}')" aria-label="Fechar a guia ${esc(g.l)}" title="Fechar guia">×</button></div>`).join('')}</div>`;
+  document.body.style.setProperty('--gh',el.offsetHeight+'px');
+  const on=el.querySelector('.guia.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'}); }
+function guiaIr(k){ const g=GUIAS.find(g=>g.k===k); if(!g) return; closeModal(); if(k===GUIA_AT){ scrollTo(0,0); return; }
+  guiaGuardaRolagem(); view=g.v; const mid=guiaMesaDe(view);
+  if(view.screen==='mapa'){ MAPA.sel=null; MAPA.drag=null; }
+  if(mid&&NET.user&&!(NET.mesaInfo&&NET.mesaInfo.id===mid)) netCall('verMesa',mid).catch(()=>{});
+  render(); scrollTo(0,g.y||0); }
+function guiaFechar(k){ const i=GUIAS.findIndex(g=>g.k===k); if(i<0) return; GUIAS.splice(i,1);
+  if(k===GUIA_AT){ GUIA_AT=''; const prox=GUIAS[Math.min(i,GUIAS.length-1)]; if(prox) guiaIr(prox.k); else nav('herois'); }
+  else renderGuias(); }
 
 /* ---------- Heróis ---------- */
 function mesaNome(id){ const m=NET.mesas.find(x=>x.id===id); return m?m.nome:id; }
@@ -2927,7 +2975,8 @@ function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,de
   </div></div>`; }
 function listScreen(){
   const all=store.chars, cs=heroFiltered();
-  const quick=[['plus','Novo personagem','newChar()',1],['star','Personagem pronto','prontosBox()'],['swords','Criar mesa','criarMesaInicio()'],['key','Entrar em mesa','joinMesaAsk()'],['book','Manual','openManual()'],['scroll','Compêndio',"nav('compendio')"],['d6','Rolar dados',"nav('dados')"],['crown','Gerador de fichas',"abrirGerador()"],['map','Mapa de batalha',"openMapa(null,'list')"]];
+  /* só o que é desta tela: mesas, compêndio, manual, dados, gerador e mapa ficam na barra de navegação */
+  const quick=[['plus','Novo personagem','newChar()',1],['star','Personagem pronto','prontosBox()'],['export','Importar ficha','importChar()']];
   const niveis=[...new Set(all.map(c=>c.nivel))].sort((a,b)=>a-b);
   const mesas=[...new Set(all.flatMap(c=>c.mesas||[]))];
   return `${topBar()}
