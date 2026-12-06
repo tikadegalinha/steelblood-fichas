@@ -63,6 +63,14 @@
                     {
                         "f":  "critico_5.mp3",
                         "t":  "Crítico! O mestre está anotando isso para se vingar depois."
+                    },
+                    {
+                        "f":  "critico_6.mp3",
+                        "t":  "Crítico! O inimigo acabou de repensar todas as escolhas da vida. As poucas que ainda restam."
+                    },
+                    {
+                        "f":  "critico_7.mp3",
+                        "t":  "Acerto crítico. Alguém avisa a família dele. Com jeitinho."
                     }
                 ],
     "falha":  [
@@ -85,6 +93,14 @@
                   {
                       "f":  "falha_5.mp3",
                       "t":  "Falha crítica. Vou fingir que não vi. Mas o mestre viu."
+                  },
+                  {
+                      "f":  "falha_6.mp3",
+                      "t":  "Falha crítica. Em algum lugar, um dragão está rindo de você."
+                  },
+                  {
+                      "f":  "falha_7.mp3",
+                      "t":  "Você errou tão feio que o inimigo ficou com pena. Mas não o bastante pra não te bater."
                   }
               ],
     "nivel":  [
@@ -103,6 +119,10 @@
                   {
                       "f":  "nivel_4.mp3",
                       "t":  "Mais um nível! Daqui a pouco você enfrenta um dragão. Ou foge de um, com estilo."
+                  },
+                  {
+                      "f":  "nivel_5.mp3",
+                      "t":  "Subiu de nível! Agora você morre de um jeito muito mais experiente."
                   }
               ],
     "caiu":  [
@@ -117,6 +137,14 @@
                  {
                      "f":  "caiu_3.mp3",
                      "t":  "À beira da morte. É uma ótima hora para descobrir quem são os amigos de verdade."
+                 },
+                 {
+                     "f":  "caiu_4.mp3",
+                     "t":  "Caiu. Fica tranquilo, a sua ficha vai ganhar um velório bonito."
+                 },
+                 {
+                     "f":  "caiu_5.mp3",
+                     "t":  "Zero de vida. O necromante do grupo já está tomando notas."
                  }
              ],
     "dano":  [
@@ -135,6 +163,14 @@
                  {
                      "f":  "dano_4.mp3",
                      "t":  "Mais um desses e o seu personagem vira lenda. Do tipo póstuma."
+                 },
+                 {
+                     "f":  "dano_5.mp3",
+                     "t":  "Essa doeu até em mim. E eu nem tenho corpo."
+                 },
+                 {
+                     "f":  "dano_6.mp3",
+                     "t":  "Ui. Essa vai deixar marca. Com sorte, uma cicatriz charmosa."
                  }
              ],
     "combate":  [
@@ -149,6 +185,10 @@
                     {
                         "f":  "combate_3.mp3",
                         "t":  "Combate! Lembrem: uma ação, um movimento, e nada de discutir regras por meia hora."
+                    },
+                    {
+                        "f":  "combate_4.mp3",
+                        "t":  "Combate! Hora de descobrir quem leu a ficha antes da sessão."
                     }
                 ],
     "vez":  [
@@ -163,6 +203,10 @@
                 {
                     "f":  "vez_3.mp3",
                     "t":  "Sua vez! Atacar, fugir ou fazer algo completamente imprevisível?"
+                },
+                {
+                    "f":  "vez_4.mp3",
+                    "t":  "Sua vez. O grupo inteiro está olhando. Sem pressão. Muita pressão."
                 }
             ],
     "loot":  [
@@ -177,6 +221,10 @@
                  {
                      "f":  "loot_3.mp3",
                      "t":  "O mestre foi generoso. Aproveite, isso não acontece sempre."
+                 },
+                 {
+                     "f":  "loot_4.mp3",
+                     "t":  "Tesouro! O ladino já calculou quanto disso some antes da divisão."
                  }
              ],
     "piada":  [
@@ -219,6 +267,86 @@
                   {
                       "f":  "piada_10.mp3",
                       "t":  "Aventureiro experiente não é o que nunca cai. É o que sempre lembra quem tem a poção."
+                  },
+                  {
+                      "f":  "piada_11.mp3",
+                      "t":  "O necromante do grupo diz que não tem amigos. Tem, sim. Só que eles não respiram."
+                  },
+                  {
+                      "f":  "piada_12.mp3",
+                      "t":  "O testamento do aventureiro tem uma linha só: fiquem com tudo, menos com a minha ficha. Eu vou precisar dela de novo."
+                  },
+                  {
+                      "f":  "piada_13.mp3",
+                      "t":  "O mestre perguntou se alguém tinha um último desejo. O bardo pediu um quarto na taverna. Para dois."
+                  },
+                  {
+                      "f":  "piada_14.mp3",
+                      "t":  "A taverneira perguntou se o bardo tocava algum instrumento. Ele disse que toca qualquer coisa que deixarem. Ela chamou a guarda."
+                  },
+                  {
+                      "f":  "piada_15.mp3",
+                      "t":  "Na guilda dos assassinos, o plano de saúde é ótimo. Ninguém nunca chega a precisar."
+                  },
+                  {
+                      "f":  "piada_16.mp3",
+                      "t":  "O clérigo reza antes de toda batalha. O ladino também: pra o clérigo não morrer antes de curar ele."
+                  },
+                  {
+                      "f":  "piada_17.mp3",
+                      "t":  "O mago transformou o cunhado em sapo. A família diz que foi um acidente. O mago diz que foi uma melhora."
+                  },
+                  {
+                      "f":  "piada_18.mp3",
+                      "t":  "Poção do amor é proibida no reino. Mas o alquimista vende poção de coragem, e ninguém pergunta pra quê."
+                  },
+                  {
+                      "f":  "piada_19.mp3",
+                      "t":  "O cavaleiro jurou castidade. O bardo jurou que ele não termina a campanha com esse juramento."
+                  },
+                  {
+                      "f":  "piada_20.mp3",
+                      "t":  "Morrer em Steel Blood é fácil. Difícil é explicar pro grupo por que você abriu aquela porta."
+                  },
+                  {
+                      "f":  "piada_21.mp3",
+                      "t":  "O zumbi pediu demissão do exército do necromante. Disse que o emprego não tinha futuro. Ninguém ali tinha."
+                  },
+                  {
+                      "f":  "piada_22.mp3",
+                      "t":  "O paladino não bebe, não joga e não sai com ninguém. Por isso é o único do grupo com dinheiro. E o mais mal-humorado."
+                  },
+                  {
+                      "f":  "piada_23.mp3",
+                      "t":  "O necromante chama de reaproveitamento. A família do defunto chama de aquilo que aconteceu com o vovô."
+                  },
+                  {
+                      "f":  "piada_24.mp3",
+                      "t":  "A elfa disse ao anão que tamanho não importa. Ele ficou emocionado. Ela estava falando do machado."
+                  },
+                  {
+                      "f":  "piada_25.mp3",
+                      "t":  "O curandeiro perguntou onde doía. O guerreiro disse que era no orgulho. Pra isso não tem magia, querido."
+                  },
+                  {
+                      "f":  "piada_26.mp3",
+                      "t":  "Uma súcubo apareceu, olhou bem pro grupo e foi embora. Disse que tinha padrão."
+                  },
+                  {
+                      "f":  "piada_27.mp3",
+                      "t":  "Cemitério de aventureiros: o único lugar onde o ladino finalmente devolve o que pegou."
+                  },
+                  {
+                      "f":  "piada_28.mp3",
+                      "t":  "Todo grupo tem um mártir. Se você não sabe quem é o seu, provavelmente é você. Boa sorte."
+                  },
+                  {
+                      "f":  "piada_29.mp3",
+                      "t":  "O vampiro nunca namora sério. Todo encontro termina com alguém pálido e ele sumindo antes do sol nascer."
+                  },
+                  {
+                      "f":  "piada_30.mp3",
+                      "t":  "O bardo diz que já seduziu um dragão. O dragão diz que foi só um jantar. O bardo era o jantar."
                   }
               ],
     "xp":  [
@@ -233,6 +361,10 @@
                {
                    "f":  "xp_3.mp3",
                    "t":  "Experiência recebida. O seu personagem aprendeu alguma coisa. Espero."
+               },
+               {
+                   "f":  "xp_4.mp3",
+                   "t":  "Experiência ganha. Pena que não dá pra trocar por juízo."
                }
            ]
 }
