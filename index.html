@@ -290,7 +290,25 @@ textarea.t{min-height:110px;resize:vertical}
 .mdres .mdice{display:flex;gap:6px;flex-wrap:wrap}
 .mdres .die{width:44px;height:44px;padding:5px;border-radius:8px;box-shadow:2px 2px 0 var(--shadow)}
 .tok .mcond{position:absolute;right:-3px;top:-3px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:1}
-.tok .mcond i{font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--cc,#7b3fb0);border:1.5px solid #000;border-radius:3px;padding:2px 3px;text-transform:uppercase}
+.tok .mcond i{font:800 9px/1 system-ui,sans-serif;font-style:normal;color:#fff;background:var(--cc,#7b3fb0);border:1.5px solid #000;border-radius:3px;padding:2px 3px;text-transform:uppercase;pointer-events:auto;cursor:help}
+.tok .tnum{position:absolute;left:-4px;top:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;display:grid;place-items:center;font:400 13px/1 var(--display);color:#fff;background:#111;border:2px solid var(--c);border-radius:10px;pointer-events:none;z-index:1;box-shadow:1px 1px 0 #000}
+.tok.msel>img,.tok.msel>.ini{outline:3px solid #4dd0ff;outline-offset:2px}
+.tok.alvo::after{content:'⚔';position:absolute;right:-6px;bottom:8px;width:20px;height:20px;display:grid;place-items:center;font-size:12px;line-height:1;background:#c0262d;color:#fff;border:2px solid #000;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.5);animation:alvoPulsa 1.2s infinite alternate;pointer-events:none}
+.tok.alvo.cob::after{background:#d08a12}
+@keyframes alvoPulsa{from{transform:scale(.9)}to{transform:scale(1.12)}}
+.malc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.malc .g{fill:rgba(46,180,90,.28);stroke:rgba(46,139,78,.55);stroke-width:.03}.malc .y{fill:rgba(255,190,40,.22);stroke:rgba(208,138,18,.5);stroke-width:.03}
+.malc .anel{fill:none;stroke:#c0262d;stroke-width:.07;stroke-dasharray:.25 .15;opacity:.85}
+.mbox{position:absolute;border:2px dashed #4dd0ff;background:rgba(77,208,255,.14);pointer-events:none;z-index:11;display:none}
+.mfloat{position:absolute;transform:translate(-50%,-100%);z-index:12;pointer-events:none;font:800 14px/1.2 system-ui,sans-serif;color:#fff;background:#111;border:2px solid #000;border-radius:6px;padding:3px 8px;white-space:nowrap;box-shadow:2px 2px 0 rgba(0,0,0,.6);animation:mfloat 3.6s ease-out forwards}
+.mfloat.dano{background:#c0262d}.mfloat.cura{background:#2e8b4e}.mfloat.erro{background:#555}.mfloat.big{font-size:20px;font-family:var(--display);font-weight:400;letter-spacing:.02em}
+@keyframes mfloat{0%{opacity:0;margin-top:6px}10%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-34px}}
+.mtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.mtools:empty{display:none}
+.mturno{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.mturno .tk{border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font:700 .8rem var(--body);background:var(--card);color:var(--ink);cursor:pointer}
+.mturno .tk.ok{background:var(--ok);color:#fff;border-color:#000}.mturno .tk.usado{background:var(--soft);color:var(--ink2);text-decoration:line-through}.mturno .tk.aviso{background:#ff9f43;color:#000;border-color:#000}
+.mbolha.acao{border-color:#c0262d;pointer-events:auto}.mbolha .btn{margin-left:6px}
+.condexp{margin:6px 0 0;font-size:.82rem;line-height:1.35}.condexp b{color:var(--blood)}
 .mrota{z-index:8}.mrota .rb{fill:none;stroke:rgba(0,0,0,.55);stroke-width:.26;stroke-linecap:round;stroke-linejoin:round}.mrota .rl{fill:none;stroke:#ffd34d;stroke-width:.13;stroke-linecap:round;stroke-linejoin:round}.mrota .rl.l2{stroke:#ff9f43}.mrota .rl.l3{stroke:#ff4b3e}.mrota .rd{fill:#ffd34d;stroke:#000;stroke-width:.03}.mrota .rs{fill:#ffd34d;stroke:#000;stroke-width:.05}.mrota .re{fill:none;stroke:#ffd34d;stroke-width:.08;stroke-dasharray:.16 .1}.mrota .rn{font:700 .32px system-ui,sans-serif;fill:#111;text-anchor:middle;dominant-baseline:central}
 .munrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.munrow .lbl{width:150px;font-weight:700}.munrow input.t{width:76px;min-height:38px;padding:4px 8px;text-align:center}.munrow .btn{min-width:40px}
 .mdist{position:absolute;display:none;padding:2px 7px;background:#111;color:#fff;font:700 12px/1.4 system-ui,sans-serif;border-radius:4px;pointer-events:none;z-index:10;white-space:nowrap}
@@ -476,6 +494,8 @@ body.comguias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(
 .hart.home .in{max-width:min(640px,calc(100% - 220px))}
 .hart .cover{position:absolute;right:28px;top:18px;width:158px;margin:0;border-color:#000;box-shadow:6px 6px 0 var(--blood),0 10px 30px rgba(0,0,0,.6);transform:rotate(3deg);transition:transform .35s}
 .hart .cover:hover{transform:rotate(0) scale(1.04)}
+.capabtn{padding:0;cursor:pointer;background:none;display:block}.capabtn img{display:block;width:100%}.capabtn .capatag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%) rotate(-3deg);background:var(--gold);color:#000;border:2px solid #000;box-shadow:2px 2px 0 #000;font:800 .72rem var(--body);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;white-space:nowrap}.capabtn:hover .capatag,.capabtn:focus-visible .capatag{background:#fff}
+@media(max-width:640px){.capabtn .capatag{font-size:.58rem;padding:2px 5px;bottom:-10px}}
 .balao{position:relative;margin-top:16px;background:#F7EDDC;color:#1a1310;border:2.5px solid #000;border-radius:14px;padding:9px 46px 10px 13px;box-shadow:4px 4px 0 #000;font-size:.9rem;line-height:1.38;max-width:540px}
 .balao::before{content:'';position:absolute;left:26px;top:-10px;width:15px;height:15px;background:#F7EDDC;border-left:2.5px solid #000;border-top:2.5px solid #000;transform:rotate(45deg)}
 .balao b{display:block;font:400 .82rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--blood);margin-bottom:2px}
@@ -1785,12 +1805,12 @@ function endCombat(){ confirmBox('Encerrar combate','Os inimigos saem da lista e
 /* ---------- ataque com opções ---------- */
 let AT=null;
 const AE_NUM={'Preciso':{atk:1},'Poderoso':{dmg:10},'Elemental':{dmg:8},'Disparo Poderoso':{dmg:6},'Investida Poderosa':{dmg:8}};
-function openAttack(id,spell){
+function openAttack(id,spell,alvo){
   const c=cur(), d=derived(c);
   let w;
   if(spell){ const m=MAG[spell]; const one=!/ ou |,|Qualquer|Todos/.test(m.elemento); w={id:'spell:'+spell,nome:spell,spell:m,base:`Int + ${spellDmg(m)}d6`,tipo:one?{Fogo:'Fogo','Água':'Frio ou do elemento',Ar:'Elétrico ou do elemento',Terra:'do elemento',Luz:'Luz',Trevas:'Trevas'}[m.elemento]||m.elemento:'do elemento escolhido',melee:false,alcance:''}; }
   else w=attacks(c,d).find(x=>x.id===id);
-  AT={w,o:{},ae:{},pod:0,shots:1,def:AT&&AT.def||''}; drawAttack();
+  AT={w,o:{},ae:{},pod:0,shots:1,def:alvo&&alvo.def!=null?String(alvo.def):alvo?'':(AT&&AT.def||'')}; if(alvo){ AT.alvo=alvo; if(alvo.cob&&!w.melee) AT.o.cob=true; } drawAttack();
 }
 function atkCalc(){
   const c=cur(), d=derived(c), w=AT.w, o=AT.o, cond=c.cond||[];
@@ -1835,7 +1855,8 @@ function drawAttack(){
   const shotsLeft=ammo?(cap?(w.item.balas||0):(stack?.n||0)):null;
   const livre=!w.spell&&!w.melee&&w.item&&!ammo&&w.item.mun!=null;
   const munAj=w.item&&!w.spell&&!w.melee&&munInfo(c,w.item)?` <button class="btn sm ghost" onclick="munBox('${w.item.id}',1)">Ajustar</button>${munAuto(c)?'':' <span class="small muted">· gasto automático desligado</span>'}`:'';
-  modal(`<h2>${ic(w.spell?'book':w.melee?'sword':'bow')} ${esc(w.nome)}</h2>
+  const AL=AT.alvo;
+  modal(`<h2>${ic(w.spell?'book':w.melee?'sword':'bow')} ${esc(w.nome)}</h2>${AL?`<div class="warnbox" style="border-color:var(--blood)">${ic('swords')} Alvo: <b>${esc(AL.nome)}</b>${AL.def!=null?` · Defesa ${AL.def}`:' · o mestre confere a Defesa'}${AL.cob?' · <b>em cobertura (−2 já marcado)</b>':''}</div>`:''}
   <p class="small muted" style="margin:0">Dano ${esc(dmgText(w.base,derived(c)))} · ${esc(w.tipo)}${w.alcance?' · '+esc(w.alcance):''}${w.spell?' · '+(spellCost(c,w.spell)??esc(w.spell.custo))+' PM':''}</p>
   ${ammo?`<div class="warnbox" style="border-color:${shotsLeft?'var(--ink)':'var(--blood)'};background:${shotsLeft?'var(--soft)':'var(--warnbg)'}">${cap?`Carregada: <b>${shotsLeft}</b> de ${cap}${stack?` · reserva ${stack.n} ${AMMO_WORD[stack.nome]}`:''} <button class="btn sm ghost" onclick="reload('${w.item.id}')">Recarregar (movimento)</button>`:`${AMMO_WORD[AMMO[w.nome]]}: <b>${shotsLeft}</b>`}${!shotsLeft?' · sem munição':''}${munAj}</div>`:livre?`<div class="warnbox" style="border-color:${w.item.mun?'var(--ink)':'var(--blood)'};background:${w.item.mun?'var(--soft)':'var(--warnbg)'}">Disparos: <b>${w.item.mun}</b>${w.item.mun?'':' · sem munição'}${munAj}</div>`:''}
   <label class="f">Situação</label><div class="chips">
@@ -1897,14 +1918,14 @@ function fireAttack(){ const c=cur(), w=AT.w, k=atkCalc();
   c.pm-=k.cost; save();
   rollTest(`Ataque: ${w.nome}`,k.mod,k.dice,AT.def?+AT.def:null);
   lastRoll.dmg={f:k.f,loc:!!AT.o.loc,adam:k.adam,nome:w.nome}; lastRoll.cost=k.cost;
-  render(); showAttackResult(); }
+  render(); if(AT.alvo) mapaAtaqueFeito(); showAttackResult(); }
 function showAttackResult(){ const r=lastRoll;
   const hit=r.crit||(!r.fumble&&r.diff!=null&&r.total>=r.diff);
   const mult=r.dmg.loc?(r.crit?3:2):(r.crit?(r.dmg.adam?3:2):1);
   modal(`${rollResultHTML(r)}${r.cost?`<p class="small" style="text-align:center;color:var(--mana);margin:4px 0 0">Gastou ${r.cost} PM</p>`:''}
   <div class="row" style="margin-top:14px"><button class="btn red" onclick="rollDmg(${mult})">Rolar dano${mult>1?` ×${mult}`:''}</button><div style="flex:1"></div><button class="btn" onclick="closeModal()">Fechar</button></div>
   ${r.diff!=null&&!hit&&!r.crit?'<p class="small muted">Errou. Role o dano só se o mestre disser que acertou.</p>':''}`); }
-function rollDmg(mult){ const dm=lastRoll.dmg; rollFormula(`Dano: ${dm.nome}`,dm.f,false); if(mult>1){ lastRoll.total*=mult; lastRoll.dobro=true; lastRoll.mult=mult; } showRollModal(); }
+function rollDmg(mult){ const dm=lastRoll.dmg; rollFormula(`Dano: ${dm.nome}`,dm.f,false); if(mult>1){ lastRoll.total*=mult; lastRoll.dobro=true; lastRoll.mult=mult; } if(AT&&AT.alvo&&view.screen==='mapa'){ mapaDanoModal(); return; } showRollModal(); }
 
 /* ---------- efeitos, fim de aventura, morte ---------- */
 function toggleEffect(n,on){ const c=cur(); c.efeitos=c.efeitos||{}; if(on===undefined) on=!c.efeitos[n]; if(on) marcaEfeito(c,n); else delete c.efeitos[n]; save(); render(); }
@@ -1983,7 +2004,7 @@ function manualScreen(){
     body=`<p class="muted small">${hits.length} resultado(s)</p>`+(hits.slice(0,60).map(sec).join('')||'');
   } else { const c=DATA.manual[man.cap]; body=c.secs.map(sec).join(''); }
   return `<div class="bar"><button class="icon-btn" onclick="view.screen=view.prev||'list';render()">‹ Voltar</button><div class="grow"></div></div>
-  ${artBanner({cls:'sm',bg:mapaBg('torre-mago'),pos:'50% 50%',kick:'Cezar Guida de Carvalho',t:'Manual Básico',sub:'As regras de Steel Blood, resumidas e organizadas por capítulo.'})}
+  ${artBanner({cls:'sm',bg:mapaBg('torre-mago'),pos:'50% 50%',kick:'Manual Básico · Cezar Guida de Carvalho',t:'Livro de regras',sub:'As regras de Steel Blood, resumidas e organizadas por capítulo.'})}
   <input class="t" id="mq" placeholder="Buscar regra, habilidade, magia ou item" value="${esc(man.q)}" oninput="man.q=this.value;const p=this.selectionStart;render();const i=$('#mq');i.focus();i.setSelectionRange(p,p)" style="margin:8px 0">
   ${q?'':`<div class="scroller">${DATA.manual.map((c,i)=>`<button class="chip ${man.cap===i?'on':''}" onclick="man.cap=${i};render()">${esc(c.cap)}</button>`).join('')}</div>`}
   <div class="plate">${body}</div>
@@ -2195,9 +2216,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612061231 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612061251 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612061231', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612061251', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2222,7 +2243,7 @@ function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUA
   ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
 function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 /* Versão no canto inferior direito (toque para procurar atualização) */
-const APP_VERSAO='1.6.1'; // número da versão do site/app; troque a cada publicação importante
+const APP_VERSAO='1.6.2'; // número da versão do site/app; troque a cada publicação importante
 function versaoTexto(){ return 'Versão '+(window.AndroidBridge?apkVersao():APP_VERSAO); }
 function buildData(){ return /^\d{12}$/.test(APP_BUILD)?APP_BUILD.slice(6,8)+'/'+APP_BUILD.slice(4,6)+'/'+APP_BUILD.slice(0,4)+' '+APP_BUILD.slice(8,10)+':'+APP_BUILD.slice(10,12):'local'; }
 (function(){ const b=document.createElement('button'); b.id='verCanto'; b.className='vercanto'; b.type='button'; b.textContent=versaoTexto();
@@ -2478,7 +2499,7 @@ function eventosPlate(){
   ${NET.privErro==='permission-denied'?'<div class="warnbox" style="margin:0 0 8px">Mensagens privadas e entregas ainda não funcionam: o dono do app precisa publicar as regras novas do Firebase (arquivo firestore.rules).</div>':''}
   <div class="row" style="gap:6px;margin-bottom:8px">${chatParaSel()}<input class="t" id="mchat" maxlength="300" placeholder="${CHAT_PARA?'Sussurro: só essa pessoa vê':'Mensagem para a mesa'}" value="${esc(CHAT_RASC)}" oninput="CHAT_RASC=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();mesaChat();}" style="flex:1;min-width:0"><button class="btn sm" onclick="mesaChat()">Enviar</button></div>
   <div id="mlog">${eventosLog()}</div></div>`; }
-function eventosLog(filtro){ const eu=NET.user&&NET.user.uid, ev=[...(NET.eventos||[]).filter(e=>e.tipo!=='ping'&&e.tipo!=='area'&&(filtro==='dados'?e.tipo==='rolagem':filtro==='chat'?e.tipo!=='rolagem':true)),...(filtro==='dados'?[]:NET.privado||[]).map(e=>({...e,tipo:e.tipo==='entrega'?'p-entrega':'p-msg'}))].sort((a,b)=>(b.em||0)-(a.em||0)).slice(0,90);
+function eventosLog(filtro){ const eu=NET.user&&NET.user.uid, ev=[...(NET.eventos||[]).filter(e=>e.tipo!=='ping'&&e.tipo!=='area'&&e.tipo!=='rota'&&(filtro==='dados'?e.tipo==='rolagem':filtro==='chat'?e.tipo!=='rolagem':true)),...(filtro==='dados'?[]:NET.privado||[]).map(e=>({...e,tipo:e.tipo==='entrega'?'p-entrega':'p-msg'}))].sort((a,b)=>(b.em||0)-(a.em||0)).slice(0,90);
   return `${ev.length?`<div class="log ev">${ev.map(e=>`<div${e.tipo==='p-msg'||e.tipo==='p-entrega'?' class="priv"':''}><span class="muted small">${hhmm(e.em)}</span> ${e.tipo==='p-msg'?`<span class="tag priv">${ic('lock')} ${e.de===eu?'sussurro para '+esc(e.paraNome||'?'):'sussurro'}</span> <b>${esc(e.deNome||'?')}:</b> ${esc(e.texto)}${e.de!==eu?` <button class="lkb" onclick="chatResponder('${esc(e.de)}')">responder</button>`:''}`
     :e.tipo==='p-entrega'?`${ic('scroll')} <button class="lkb" onclick="entregaVer('${esc(e.id)}')">${e.de===eu?`Você entregou para ${esc(e.paraNome||'?')}`:'O mestre te entregou'}: <b>${esc(e.titulo||'Sem título')}</b></button>`
     :e.tipo==='chat'?`<b>${esc(e.nome||'?')}:</b> ${esc(e.texto)}`:e.tipo==='rolagem'?`<b>${esc(e.nome)}</b> · ${esc(e.label)}: <b class="evt">${esc(e.total)}</b> <span class="muted small">(${(e.dados||[]).map(Number).join(' + ')}${e.mod?(e.mod>0?' + ':' − ')+Math.abs(e.mod):''})</span>${e.crit?' <span class="tag crit">CRÍTICO</span>':''}${e.fumble?' <span class="tag warn">FALHA CRÍTICA</span>':''}`:`${ic('star')} ${esc(e.texto)}`}</div>`).join('')}</div>`:`<p class="muted small" style="margin:0">${filtro==='dados'?'Ninguém rolou dados na mesa ainda.':filtro==='chat'?'Os avisos do mestre e as mensagens da mesa aparecem aqui ao vivo.':'As rolagens, os avisos do mestre e as mensagens da mesa aparecem aqui ao vivo.'}</p>`}`; }
@@ -2668,26 +2689,26 @@ const mapaCasa=(t,o)=>!!(o&&((t.pid&&o.id===t.pid)||(t.cid&&o.cid===t.cid)));
 function mapaCelula(){ const C=mapaCfg(), app=$('#app'), lado=matchMedia('(min-width:1100px)').matches?396:0; const w=Math.min((app&&app.clientWidth?app.clientWidth-56:innerWidth-40)-lado,1400); return Math.round(Math.max(26,Math.min(72,w/C.cols))*MAPA.zoom); }
 function mapaZoom(d){ MAPA.zoom=clamp(Math.round((MAPA.zoom+d*.25)*100)/100,.5,2.5); mapaRedesenhar(true); }
 
-function mapaTokHTML(id,t,cell,ord){ const sz=(t.tam||1)*cell, img=mapaImg(t), o=ord.l.find(x=>mapaCasa(t,x)), vez=mapaCasa(t,ord.vez), pct=o&&o.pvMax?Math.max(0,Math.min(100,o.pv/o.pvMax*100)):null, caido=!!(o&&o.pvMax&&o.pv<=0), pode=mapaPodeMover(t), cs=mapaConds(t,o);
-  return `<button class="tok${vez?' vez':''}${MAPA.sel===id?' sel':''}${t.oculto?' oculto':''}${caido?' caido':''}${pode?' pode':''}" data-id="${esc(id)}" style="left:${t.x*cell}px;top:${t.y*cell}px;width:${sz}px;height:${sz}px;--c:${mapaCor(t.cor)}" onpointerdown="mapaDown(event,'${esc(id)}')" onpointermove="mapaMove(event)" onpointerup="mapaUp(event)" onpointercancel="mapaUp(event,1)" onkeydown="mapaTecla(event,'${esc(id)}')" aria-label="${esc(t.nome||'Token')}${o&&o.pvMax?`, vida ${o.pv} de ${o.pvMax}`:''}${cs.length?', '+cs.join(', ').toLowerCase():''}${vez?', é a vez':''}${pode?'. Arraste ou use as setas para mover':''}">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span class="ini" style="font-size:${Math.max(11,sz*.32)}px">${esc(mapaIni(t.nome))}</span>`}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}${cs.length?`<span class="mcond">${cs.slice(0,3).map(n=>`<i style="--cc:${MAPA_CCOR[n]||'#7b3fb0'}" title="${esc(n)}">${esc(n.slice(0,3))}</i>`).join('')}${cs.length>3?`<i>+${cs.length-3}</i>`:''}</span>`:''}<span class="nm">${esc(String(t.nome||'').split(' ')[0])}</span></button>`; }
+function mapaTokHTML(id,t,cell,ord){ const sz=(t.tam||1)*cell, img=mapaImg(t), o=ord.l.find(x=>mapaCasa(t,x)), vez=mapaCasa(t,ord.vez), pct=o&&o.pvMax?Math.max(0,Math.min(100,o.pv/o.pvMax*100)):null, caido=!!(o&&o.pvMax&&o.pv<=0), pode=mapaPodeMover(t), cs=mapaConds(t,o), num=(MAPA.nums||{})[id], al=MAPA.alvosInfo&&MAPA.alvosInfo.alvos.get(id), cdesc=n=>{ const x=DATA.condicoes.find(k=>k.nome===n); return x?`${n}: ${x.desc}`:n; };
+  return `<button class="tok${vez?' vez':''}${MAPA.sel===id?' sel':''}${(MAPA.multi||[]).includes(id)?' msel':''}${al?' alvo'+(al.cob?' cob':''):''}${t.oculto?' oculto':''}${caido?' caido':''}${pode?' pode':''}" data-id="${esc(id)}" style="left:${t.x*cell}px;top:${t.y*cell}px;width:${sz}px;height:${sz}px;--c:${mapaCor(t.cor)}" onpointerdown="mapaDown(event,'${esc(id)}')" onpointermove="mapaMove(event)" onpointerup="mapaUp(event)" onpointercancel="mapaUp(event,1)" onkeydown="mapaTecla(event,'${esc(id)}')" aria-label="${esc(t.nome||'Token')}${o&&o.pvMax?`, vida ${o.pv} de ${o.pvMax}`:''}${cs.length?', '+cs.join(', ').toLowerCase():''}${vez?', é a vez':''}${pode?'. Arraste ou use as setas para mover':''}">${img?`<img src="${esc(img)}" alt="" draggable="false">`:`<span class="ini" style="font-size:${Math.max(11,sz*.32)}px">${esc(mapaIni(t.nome))}</span>`}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}${cs.length?`<span class="mcond">${cs.slice(0,3).map(n=>`<i style="--cc:${MAPA_CCOR[n]||'#7b3fb0'}" title="${esc(cdesc(n))}">${esc(n.slice(0,3))}</i>`).join('')}${cs.length>3?`<i title="${esc(cs.slice(3).map(cdesc).join('\n'))}">+${cs.length-3}</i>`:''}</span>`:''}${num?`<b class="tnum">${num}</b>`:''}<span class="nm">${esc(String(t.nome||'').split(' ')[0])}</span></button>`; }
 function mapaBoardStyle(C,cell){ const W=C.cols*cell, H=C.rows*cell, tx=MAPA_TEX[C.tex]||MAPA_TEX.papel, ln=tx[2]&&!C.fundo?'rgba(255,255,255,.16)':'rgba(0,0,0,.3)';
   const fundo=/^[\w\/.:;,+=%-]+$/.test(C.fundo||'')?C.fundo:'';
   return `width:${W}px;height:${H}px;background-color:${tx[1]};background-image:linear-gradient(to right,${ln} 1px,transparent 1px),linear-gradient(to bottom,${ln} 1px,transparent 1px)${fundo?`,url(${fundo})`:''};background-size:${cell}px ${cell}px,${cell}px ${cell}px${fundo?`,${W}px ${H}px`:''}`; }
 function mapaVisiveis(){ const T=mapaTokens(), mestre=mapaEhMestre(), C=mapaCfg(), nv=mapaNv(C), V=mestre?null:mapaVisInfo(); return Object.entries(T).filter(([,t])=>t&&(mestre||!t.oculto)&&(mestre||!nv||mapaPodeMover(t)||!mapaSobNevoa(t,C,nv))&&(!V||mapaPodeMover(t)||mapaVisVe(t,V))); }
-function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(), vis=mapaVisiveis(); MAPA.cell=cell;
-  return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)" oncontextmenu="mapaMenuCtx(event)">${mapaDesSVG(C)}${mapaAuraSVG(C,vis)}${vis.map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaVisSVG()}${mapaFogSVG(C)}<svg class="mover marea" id="marea" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaAreaMesaSVG()}</svg><svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg><svg class="mover mrota" id="mrota" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaRotaSVG()}</svg>${mapaAreaMesaLabel()}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div>${mapaMedLabel()}</div>`; }
+function mapaBoardHTML(){ const C=mapaCfg(), cell=mapaCelula(), ord=mapaOrdem(), vis=mapaVisiveis(); MAPA.cell=cell; mapaNumeros(vis); mapaMultiLimpa(); MAPA.alcInfo=mapaAlcInfo(); MAPA.alvosInfo=mapaArmaInfo();
+  return `<div class="mboard${MAPA.modo!=='mover'?' ferr':''}" id="mboard" style="${mapaBoardStyle(C,cell)}" onclick="mapaClique(event)" onpointerdown="mapaBDown(event)" onpointermove="mapaBMove(event)" onpointerup="mapaBUp(event)" onpointercancel="mapaBUp(event,1)" oncontextmenu="mapaMenuCtx(event)">${mapaDesSVG(C)}${mapaAlcSVG(C)}${mapaAuraSVG(C,vis)}${vis.map(([id,t])=>mapaTokHTML(id,t,cell,ord)).join('')}${mapaVisSVG()}${mapaFogSVG(C)}<svg class="mover marea" id="marea" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaAreaMesaSVG()}</svg><svg class="mover" id="mover" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaMedSVG()}</svg><svg class="mover mrota" id="mrota" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${mapaRotaSVG()}</svg>${mapaAreaMesaLabel()}<div class="mghost" id="mghost"></div><div class="mdist" id="mdist"></div><div class="mbox" id="mbox"></div>${mapaMedLabel()}</div>`; }
 function mapaVezHTML(){ const o=mapaOrdem(); if(!o.vez) return ''; const pode=!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa);
-  return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}</div>${mapaFilaHTML(o)}`; }
+  return `<div class="warnbox mvez">${ic('swords')} <b>Rodada ${o.rodada}</b> · vez de <b>${esc(o.vez.nome||'?')}</b>${pode?`<span class="grow"></span><button class="btn ghost sm" onclick="prevTurn()" aria-label="Voltar um turno">‹</button><button class="btn red sm" onclick="nextTurn()">Próximo turno</button>`:''}${mapaTurnoHTML(o)}</div>${mapaFilaHTML(o)}`; }
 /* Fila da iniciativa em cima do mapa: começa por quem está na vez; tocar num nome seleciona o token. */
 function mapaFilaHTML(o){ const L=o.l||[]; if(L.length<2) return ''; const i0=Math.max(0,L.indexOf(o.vez)), mestre=mapaEhMestre(), T=mapaTokens(), vis=new Set(mapaVisiveis().map(([id])=>id));
   const fila=L.slice(i0).concat(L.slice(0,i0));
   return `<div class="mfila" role="list" aria-label="Ordem da iniciativa">${fila.map((p,k)=>{ const tid=Object.keys(T).find(id=>vis.has(id)&&mapaCasa(T[id],p)), pc=p.tipo==='pc'||!!p.cid, mostraPv=(mestre||pc)&&p.pvMax, pct=mostraPv?Math.max(0,Math.min(100,p.pv/p.pvMax*100)):null, caido=p.pvMax&&p.pv<=0;
     return `<button role="listitem" class="mf${k===0?' vez':''}${caido?' caido':''}${pc?' pc':''}" ${tid?`onclick="mapaFilaSel('${esc(tid)}')"`:'disabled'} aria-label="${esc(p.nome||'?')}${k===0?', é a vez':k===1?', é o próximo':''}${caido?', caído':''}">${k===1?'<small>depois</small>':''}<b>${esc(String(p.nome||'?').split(' ')[0])}</b>${p.ini!=null&&p.ini!==99?`<em>${esc(p.ini)}</em>`:''}${pct!=null?`<i class="hp"><b style="width:${pct}%"></b></i>`:''}</button>`; }).join('')}</div>`; }
 function mapaFilaSel(id){ MAPA.sel=id; mapaRedesenhar(); setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el){ el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}); el.focus({preventScroll:true}); } },0); }
-function mapaPainelHTML(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; const mestre=mapaEhMestre();
+function mapaPainelHTML(){ if((MAPA.multi||[]).length>1) return mapaGrupoHTML(); const id=MAPA.sel, t=id&&mapaTokens()[id]; const mestre=mapaEhMestre();
   if(!t) return `<p class="small muted" style="margin:8px 2px">${Object.keys(mapaTokens()).length?(mestre?'Arraste os tokens para mover e toque numa casa vazia para fazer um ping. Toque num token para ver opções; com ele selecionado, toque numa casa para levá-lo até lá.':'Arraste o seu personagem para mover e toque numa casa vazia para fazer um ping. Toque nos outros tokens para ver quem são.'):(mestre?'O mapa está vazio. Coloque personagens e criaturas pela aba "Montar o mapa".':'O mestre ainda não colocou ninguém no mapa. Você pode colocar o seu personagem pela aba "Seus tokens".')}</p>`;
   const o=mapaOrdem().l.find(x=>mapaCasa(t,x)), img=mapaImg(t), part=t.pid&&CB().parts.find(p=>p.id===t.pid), acoes=part&&(!view.mesa||(mestre&&CB().mesa===view.mesa));
-  return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}</div>${mapaConds(t,o).map(n=>`<span class="tag warn" title="${esc((DATA.condicoes.find(x=>x.nome===n)||{}).desc||'')}">${esc(n)}</span>`).join('')}</div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>
+  return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}${(()=>{ const r=MAPA.alcInfo; return r&&r.id===id?` · anda ${r.g} ${r.g===1?'casa':'casas'}${r.y>r.g?` (${r.y} trocando a ação)`:''}`:''; })()}</div>${mapaConds(t,o).map(n=>`<p class="condexp"><b>${esc(n)}:</b> ${esc((DATA.condicoes.find(x=>x.nome===n)||{}).desc||'')}</p>`).join('')}</div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>${mapaAlvosHTML(id)}
   ${!mapaPodeMover(t)?'':matchMedia('(pointer:coarse)').matches?`<div class="msetasf">${mapaSetasHTML(id)}</div><p class="small muted" style="margin:8px 0 0">Use as setas no canto da tela para andar uma casa.</p>`:`<div class="mtokmov">${mapaSetasHTML(id)}<span class="small muted" style="flex:1;min-width:160px">Clique nas setas ou use as setas do teclado para andar uma casa.</span></div>`}
   ${mestre?`<div class="row wrap" style="margin-top:10px;gap:10px;align-items:center"><div class="seg" role="group" aria-label="Tamanho">${[1,2,3].map(n=>`<button class="${(t.tam||1)===n?'on':''}" onclick="mapaTok('tam',${n})">${n}×${n}</button>`).join('')}</div><div class="row" style="gap:6px" role="group" aria-label="Cor da borda">${MAPA_CORES.map(c=>`<button class="mcor ${t.cor===c?'on':''}" style="background:${c}" onclick="mapaTok('cor','${c}')" aria-label="Borda ${c}"></button>`).join('')}</div></div>
   <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>${mapaAuraHTML(t)}${mapaDonoHTML(t)}`
@@ -2707,7 +2728,7 @@ function mapaScreen(){ const mid=view.mesa, m=mid&&NET.mesaInfo&&NET.mesaInfo.id
   if(mid&&!m) return `${bar}<div class="plate"><p class="muted" style="margin:0">${NET.mesaErro?esc(NET.mesaErro):'Carregando a mesa…'}</p></div>`;
   const erro=mid&&NET.mapaErro?`<div class="warnbox">${NET.mapaErro==='permission-denied'?'O servidor ainda não aceita o mapa compartilhado. O dono do app precisa publicar as regras novas do Firebase (arquivo firestore.rules).':'Não deu para sincronizar o mapa. Confira a internet.'}</div>`:'';
   const cego=!mestre&&mapaCfg().vis&&!Object.values(mapaTokens()).some(t=>t&&mapaPodeMover(t))?`<div class="warnbox">${ic('eye')} A visão dinâmica está ligada: você só enxerga pelos olhos do seu personagem. Coloque-o no mapa pela aba "Seus tokens".</div>`:'';
-  return `${bar}${erro}${cego}<div class="mlayout"><div class="mcol"><div id="mvez">${mapaVezHTML()}</div><div id="mmodo">${mapaModoHTML()}</div><div class="mwrapbox"><div class="mwrap" id="mwrap">${mapaBoardHTML()}</div><div class="mfeed" id="mfeed" aria-live="polite"></div></div><div id="mpanel">${mapaPainelHTML()}</div></div><aside class="mlado" id="mlado" aria-label="Painéis do mapa"><div id="mabasbar">${mapaAbasBarHTML()}</div><div id="mabasc">${mapaAbasConteudo()}</div></aside></div>`; }
+  return `${bar}${erro}${cego}<div class="mlayout"><div class="mcol"><div id="mvez">${mapaVezHTML()}</div><div id="mmodo">${mapaModoHTML()}</div><div class="mtools" id="mtools">${mapaToolsHTML()}</div><div class="mwrapbox"><div class="mwrap" id="mwrap">${mapaBoardHTML()}</div><div class="mfeed" id="mfeed" aria-live="polite"></div></div><div id="mpanel">${mapaPainelHTML()}</div></div><aside class="mlado" id="mlado" aria-label="Painéis do mapa"><div id="mabasbar">${mapaAbasBarHTML()}</div><div id="mabasc">${mapaAbasConteudo()}</div></aside></div>`; }
 /* painéis do mapa: cada aba abre ou fecha um painel, e dá para deixar vários abertos ao mesmo tempo */
 const MAPA_ABAS_K='steelblood.mapaAbas';
 function mapaAbasDisp(){ const mestre=mapaEhMestre(), mesa=!!view.mesa;
@@ -2767,12 +2788,18 @@ function mapaRolar(tipo,n){ const lbl=(MDADO.lbl||'').trim()||(tipo==='teste'?'T
 /* balões em cima do mapa com as rolagens e mensagens que chegam */
 function mapaBolha(e){ const f=$('#mfeed'); if(!f||!e) return; const d=document.createElement('div'); d.className='mbolha'+(e.tipo==='rolagem'?' rol':'');
   d.innerHTML=e.tipo==='rolagem'?`${ic('d6')} <b>${esc(e.nome||'?')}</b> · ${esc(e.label||'')}: <b class="evt">${esc(e.total)}</b>${e.crit?' <span class="tag crit">CRÍTICO</span>':''}${e.fumble?' <span class="tag warn">FALHA CRÍTICA</span>':''}`
-    :e.tipo==='chat'?`<b>${esc(e.nome||'?')}:</b> ${esc(String(e.texto||'').slice(0,140))}`:`${ic('star')} ${esc(String(e.texto||'').slice(0,140))}`;
-  f.appendChild(d); while(f.children.length>4) f.firstElementChild.remove(); setTimeout(()=>d.remove(),6600); }
+    :e.tipo==='chat'?`<b>${esc(e.nome||'?')}:</b> ${esc(String(e.texto||'').slice(0,140))}`
+    :e.tipo==='golpe'?`${ic('swords')} ${esc(String(e.texto||'').slice(0,160))}${mapaEhMestre()&&e.dano>0&&e.tid?` <button class="btn red sm" onclick="mapaGolpeAplicar('${esc(e.tid)}',${+e.dano||0},this)">Aplicar ${+e.dano||0}</button>`:''}`
+    :e.tipo==='acao'?`${ic('swords')} ${esc(String(e.texto||'').slice(0,160))}`:`${ic('star')} ${esc(String(e.texto||'').slice(0,140))}`;
+  if(e.tipo==='golpe'||e.tipo==='acao') d.classList.add('acao');
+  f.appendChild(d); while(f.children.length>4) f.firstElementChild.remove(); setTimeout(()=>d.remove(),e.tipo==='golpe'&&mapaEhMestre()?20000:6600); if(e.tipo==='golpe'&&mapaEhMestre()) d.style.animation='none'; }
 /* chamado pelo módulo da nuvem quando chegam eventos ou sussurros com o mapa aberto */
 window.mapaEventos=function(chs){ if(view.screen!=='mapa') return; const eu=NET.user&&NET.user.uid;
   const lg=$('#mlog'); if(lg) lg.innerHTML=eventosLog('chat'); const dl=$('#mdlog'); if(dl) dl.innerHTML=mapaDadosLog();
-  const novos=(chs||[]).filter(x=>x&&x.tipo!=='ping'&&x.tipo!=='area'&&(!x.de||x.de!==eu)&&Date.now()-(x.em&&x.em.toMillis?x.em.toMillis():x.em||Date.now())<60000);
+  const quando=x=>x.em&&x.em.toMillis?x.em.toMillis():x.em||Date.now();
+  (chs||[]).filter(x=>x&&x.tipo==='rota'&&x.de!==eu&&Date.now()-quando(x)<15000&&Array.isArray(x.p)).forEach(x=>{ if(MAPA.drag) return; const path=[]; for(let i=0;i+1<x.p.length;i+=2) path.push({x:+x.p[i],y:+x.p[i+1]}); if(path.length>1) mapaRotaMostrar({id:x.tid,path,tam:+x.tam||1,mov:x.mov||null},4500); });
+  (chs||[]).filter(x=>x&&(x.tipo==='acao'||x.tipo==='golpe')&&x.de!==eu&&Date.now()-quando(x)<20000&&x.tid&&x.flut).forEach(x=>mapaFlutua(x.tid,x.flut,x.cls||''));
+  const novos=(chs||[]).filter(x=>x&&x.tipo!=='ping'&&x.tipo!=='area'&&x.tipo!=='rota'&&(!x.de||x.de!==eu)&&Date.now()-quando(x)<60000);
   if(!novos.length) return; novos.slice(-4).forEach(mapaBolha);
   const msgs=novos.filter(x=>x.tipo==='chat').length; if(msgs&&!mapaAbasAbertas().includes('chat')){ MAPA.naoLidas=(MAPA.naoLidas||0)+msgs; const bar=$('#mabasbar'); if(bar) bar.innerHTML=mapaAbasBarHTML(); }
   if(novos.length<5) sfx('aviso'); };
@@ -2793,8 +2820,158 @@ function mapaRedesenhar(full){ if(view.screen!=='mapa') return; if(MAPA.drag){ M
   const vs=$('#mvis'), nvs=nb.querySelector('#mvis'); if(vs&&nvs) vs.outerHTML=nvs.outerHTML; else if(vs) vs.remove(); else if(nvs) b.insertBefore(nvs,$('#mfog')||$('#marea'));
   const au=$('#maura'), nau=nb.querySelector('#maura'); if(au&&nau) au.outerHTML=nau.outerHTML;
   const ds=$('#mdes'), nd=nb.querySelector('#mdes'); if(ds&&nd) ds.outerHTML=nd.outerHTML; const ar=$('#marea'); if(ar) ar.innerHTML=mapaAreaMesaSVG(); const al=$('#mamesa'), nal=nb.querySelector('#mamesa'); if(al&&nal) al.outerHTML=nal.outerHTML;
-  mapaMedPinta(); $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); mapaAbasAtualizar(); }
+  const alc=$('#malc'), nalc=nb.querySelector('#malc'); if(alc&&nalc) alc.outerHTML=nalc.outerHTML;
+  mapaMedPinta(); mapaRotaPinta(); $('#mpanel').innerHTML=mapaPainelHTML(); $('#mvez').innerHTML=mapaVezHTML(); const mt=$('#mtools'); if(mt) mt.innerHTML=mapaToolsHTML(); mapaAbasAtualizar(); }
 window.mapaAtualizou=function(full){ if(view.screen==='mapa') mapaRedesenhar(full); };
+/* ---------- mapa 1.6.2: seleção em área, desfazer, alcance, ataque pelo mapa, turno e balões ---------- */
+/* número grande nos inimigos repetidos (Goblin 1, Goblin 2…) */
+function mapaNumeros(vis){ const N={}, base=n=>String(n||'').replace(/\s+\d+$/,'').trim().toLowerCase(), g={};
+  for(const [id,t] of vis){ const b=base(t.nome); if(!b) continue; (g[b]=g[b]||[]).push([id,t]); }
+  for(const L of Object.values(g)){ if(L.length<2) continue; const usados=new Set(); L.forEach(([id,t])=>{ const m=String(t.nome||'').match(/\s(\d+)$/); if(m){ N[id]=+m[1]; usados.add(+m[1]); } });
+    let k=1; L.filter(([id])=>N[id]==null).sort((a,b)=>a[0]<b[0]?-1:1).forEach(([id])=>{ while(usados.has(k)) k++; N[id]=k; usados.add(k); }); }
+  MAPA.nums=N; }
+function mapaMultiLimpa(){ const T=mapaTokens(); MAPA.multi=(MAPA.multi||[]).filter(id=>T[id]&&mapaPodeMover(T[id])); if(MAPA.multi.length<2) MAPA.multi=[]; if(MAPA.sel&&!T[MAPA.sel]) MAPA.sel=null; }
+/* caixa de seleção (como na área de trabalho do Windows) */
+function mapaBoxIni(e){ const r=$('#mboard').getBoundingClientRect(); MAPA.box={x0:e.clientX-r.left,y0:e.clientY-r.top,x1:e.clientX-r.left,y1:e.clientY-r.top,on:false,add:e.shiftKey||e.ctrlKey||e.metaKey}; if(MAPA.modo==='mover'){ try{ $('#mboard').setPointerCapture(e.pointerId); }catch(_){} } }
+function mapaBoxMove(e){ const b=MAPA.box, r=$('#mboard').getBoundingClientRect(); b.x1=e.clientX-r.left; b.y1=e.clientY-r.top; if(!b.on&&Math.abs(b.x1-b.x0)+Math.abs(b.y1-b.y0)<8) return; b.on=true;
+  const el=$('#mbox'); if(el) el.style.cssText=`display:block;left:${Math.min(b.x0,b.x1)}px;top:${Math.min(b.y0,b.y1)}px;width:${Math.abs(b.x1-b.x0)}px;height:${Math.abs(b.y1-b.y0)}px`; }
+function mapaBoxFim(e,cancel){ const b=MAPA.box; MAPA.box=null; const el=$('#mbox'); if(el) el.style.display='none'; if(cancel||!b||!b.on) return;
+  const cell=MAPA.cell, x0=Math.min(b.x0,b.x1)/cell, x1=Math.max(b.x0,b.x1)/cell, y0=Math.min(b.y0,b.y1)/cell, y1=Math.max(b.y0,b.y1)/cell;
+  const dentro=mapaVisiveis().filter(([id,t])=>{ const s=t.tam||1; return mapaPodeMover(t)&&t.x<x1&&t.x+s>x0&&t.y<y1&&t.y+s>y0; }).map(([id])=>id);
+  const M=new Set(b.add?(MAPA.multi&&MAPA.multi.length?MAPA.multi:(MAPA.sel?[MAPA.sel]:[])):[]); dentro.forEach(id=>M.add(id));
+  MAPA.multi=[...M]; MAPA.sel=MAPA.multi[0]||null; if(MAPA.multi.length<2) MAPA.multi=[];
+  if(!dentro.length) toast('Nenhum token seu dentro da área'); else if(MAPA.modo==='selec'&&MAPA.multi.length>1){ MAPA.modo='mover'; toast(`${MAPA.multi.length} selecionados: arraste um deles para mover o grupo`); mapaRedesenhar(true); return; }
+  mapaRedesenhar(); }
+function mapaPassoGrupo(dx,dy){ const T=mapaTokens(), C=mapaCfg(), L=(MAPA.multi||[]).map(id=>[id,T[id]]).filter(([,t])=>t&&mapaPodeMover(t)); if(!L.length) return;
+  let lx=-Infinity,hx=Infinity,ly=-Infinity,hy=Infinity; for(const [,t] of L){ const s=t.tam||1; lx=Math.max(lx,-t.x); hx=Math.min(hx,C.cols-s-t.x); ly=Math.max(ly,-t.y); hy=Math.min(hy,C.rows-s-t.y); }
+  const ddx=clamp(dx,lx,hx), ddy=clamp(dy,ly,hy); if(!ddx&&!ddy) return; mapaHist(L.map(([id,t])=>({id,x:t.x,y:t.y})),null,0);
+  for(const [id,t] of L) mapaMover(id,t.x+ddx,t.y+ddy); mapaRedesenhar(); }
+/* desfazer movimento */
+function mapaHist(lista,id,custo){ const tst=MAPA.tst; MAPA.hist=(MAPA.hist||[]).concat([{lista,id,custo,k:tst&&tst.k}]).slice(-25); }
+function mapaDesfazer(){ const h=(MAPA.hist||[]).pop(); if(!h) return; for(const m of h.lista) if(mapaTokens()[m.id]) mapaMover(m.id,m.x,m.y);
+  const tst=MAPA.tst; if(h.custo&&tst&&h.k===tst.k&&tst.vezId===h.id){ tst.mov=Math.max(0,tst.mov-h.custo); if(tst.acao==='mov'&&tst.mov<=(tst.lim||0)) tst.acao=false; }
+  mapaRotaLimpa(); mapaRedesenhar(); toast('Movimento desfeito'); }
+function mapaToolsHTML(){ const n=(MAPA.multi||[]).length, h=(MAPA.hist||[]).length;
+  return `${h?`<button class="btn ghost sm" onclick="mapaDesfazer()" title="Ctrl+Z">↶ Desfazer movimento</button>`:''}${n>1?`<span class="tag" style="background:#4dd0ff;color:#000;border-color:#000">${n} selecionados</span><button class="btn ghost sm" onclick="MAPA.multi=[];MAPA.sel=null;mapaRedesenhar()">Limpar seleção</button>`:''}`; }
+/* painel do grupo selecionado */
+function mapaGrupoHTML(){ const T=mapaTokens(), L=MAPA.multi.map(id=>[id,T[id]]).filter(([,t])=>t), mestre=mapaEhMestre(), cb=CB(), podeCb=!view.mesa||(mestre&&cb.mesa===view.mesa);
+  const parts=L.map(([,t])=>t.pid&&cb.parts.find(p=>p.id===t.pid)).filter(Boolean);
+  return `<div class="plate mtok"><div class="row between"><b>${L.length} tokens selecionados</b><button class="btn ghost sm" onclick="MAPA.multi=[];MAPA.sel=null;mapaRedesenhar()">Limpar seleção</button></div>
+  <p class="small muted" style="margin:6px 0">${L.map(([,t])=>esc(t.nome||'Token')).join(', ')}</p>
+  <div class="mtokmov">${mapaSetasHTML(L[0][0])}<span class="small muted" style="flex:1;min-width:160px">Arraste qualquer um deles ou use as setas: o grupo anda junto, na mesma formação.</span></div>
+  <div class="row wrap" style="margin-top:10px">${podeCb&&parts.length?`<button class="btn red sm" onclick="mapaGrupoHp()">${ic('sword')} Dano ou cura em todos</button><button class="btn ghost sm" onclick="mapaGrupoCond()">${ic('skull')} Condição em todos</button>`:''}
+  ${mestre&&view.mesa?`<button class="btn ghost sm" onclick="mapaGrupoTok('oculto',true)">Esconder dos jogadores</button><button class="btn ghost sm" onclick="mapaGrupoTok('oculto',false)">Mostrar aos jogadores</button>`:''}
+  <button class="btn ghost sm" onclick="mapaGrupoTirar()">Tirar do mapa</button></div>
+  ${podeCb&&L.length>parts.length?`<p class="small muted" style="margin:8px 0 0">${L.length-parts.length} deles não está no combate: dano e condições valem só para quem está na iniciativa.</p>`:''}</div>`; }
+function mapaGrupoParts(){ const T=mapaTokens(), cb=CB(); return (MAPA.multi||[]).map(id=>{ const t=T[id]; const p=t&&t.pid&&cb.parts.find(p=>p.id===t.pid); return p?[id,p]:null; }).filter(Boolean); }
+function mapaGrupoHp(){ const P=mapaGrupoParts(); if(!P.length) return;
+  modal(`<h2>Dano ou cura em ${P.length}</h2><p class="small muted" style="margin:0">${P.map(([,p])=>esc(pstat(p).nome)).join(', ')}</p><label class="f" for="hv">Quantidade</label><input class="t" id="hv" type="number" inputmode="numeric" min="0" style="font-size:1.6rem;font-family:var(--display)">
+  <div class="chips" style="margin-top:8px">${[5,10,15,20,30].map(v=>`<button class="chip" onclick="$('#hv').value=${v}">${v}</button>`).join('')}</div>
+  <label class="checkrow" style="margin-top:8px"><input type="checkbox" id="hvrd" checked> Descontar a armadura (RD) de cada um</label>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn" style="background:var(--ok);border-color:#000" onclick="mapaGrupoHpOk(1)">Curar</button><button class="btn red" onclick="mapaGrupoHpOk(-1)">Causar dano</button></div>`); setTimeout(()=>$('#hv')?.focus(),50); }
+function mapaGrupoHpOk(sinal){ const v=Math.abs(+$('#hv').value||0); if(!v){ toast('Digite um valor'); return; } const rd=$('#hvrd')&&$('#hvrd').checked; closeModal();
+  for(const [id] of mapaGrupoParts()) mapaAplicarDano(id,v,sinal>0,rd,true); save(); mapaRedesenhar(); }
+function mapaGrupoCond(){ const P=mapaGrupoParts(); if(!P.length) return;
+  modal(`<h2>Condição em ${P.length}</h2><p class="small muted" style="margin:0">Toque para pôr em todos. Toque de novo para tirar de todos.</p><div class="chips" style="margin-top:8px">${DATA.condicoes.map(x=>{ const todos=P.every(([,p])=>pstat(p).cond.includes(x.nome)); return `<button class="chip cond ${todos?'on':''}" title="${esc(x.desc)}" onclick="mapaGrupoCondT('${esc(x.nome)}',${!todos})">${esc(x.nome)}</button>`; }).join('')}</div><button class="btn full" style="margin-top:12px" onclick="closeModal();mapaRedesenhar()">Pronto</button>`); }
+function mapaGrupoCondT(n,on){ for(const [,p] of mapaGrupoParts()){ const tem=pstat(p).cond.includes(n); if(tem!==on){ togglePCond(p.id,n); } } closeModal(); save(); mapaGrupoCond(); }
+function mapaGrupoTok(k,v){ const T=mapaTokens(); for(const id of MAPA.multi||[]){ const t=T[id]; if(t) mapaSalvarToken(id,{...t,[k]:v}); } mapaRedesenhar(); }
+function mapaGrupoTirar(){ const n=(MAPA.multi||[]).length; confirmBox('Tirar do mapa',`Tirar ${n} tokens do mapa? Eles continuam no combate e no bestiário.`,'Tirar',()=>{ for(const id of MAPA.multi) mapaSalvarToken(id,null); MAPA.multi=[]; MAPA.sel=null; mapaRedesenhar(); }); }
+/* lado de cada token: herói, aliado ou inimigo */
+function mapaLado(t){ if(t.cid) return 'heroi'; if(t.pid){ const p=CB().parts.find(x=>x.id===t.pid); if(p&&(p.charId||p.mesaCid)) return 'heroi'; if(p&&p.aliado) return 'heroi'; } if(t.cor==='#2a5db0'||t.cor==='#2e8b4e') return 'heroi'; return 'inimigo'; }
+function mapaTokChar(t){ if(!t||!t.cid) return null; return store.chars.find(c=>c.id===t.cid)||((NET.fichas||[]).find(f=>f.id===t.cid)||{}).c||null; }
+function mapaTokDef(t){ try{ if(t.pid){ const p=CB().parts.find(x=>x.id===t.pid); if(p){ const st=pstat(p); if(st.def!=null) return st.def; } } const c=mapaTokChar(t); if(c) return derived(c).def; if(t.npcId){ const n=npcById(t.npcId); if(n) return npcStats(n).def; } }catch(e){} return null; }
+function mapaTokRD(t){ try{ const p=t.pid&&CB().parts.find(x=>x.id===t.pid), c=(p&&pchar(p))||mapaTokChar(t); if(c) return derived(c).rd||0; if(t.npcId){ const n=npcById(t.npcId); if(n) return npcStats(n).rd||0; } }catch(e){} return 0; }
+/* paredes e cobertura entre dois tokens */
+function mapaCentro(t){ const s=t.tam||1; return [t.x+s/2,t.y+s/2]; }
+function mapaParedeEntre(a,b,S){ const [ax,ay]=mapaCentro(a), [bx,by]=mapaCentro(b); return mapaRaio(ax,ay,bx-ax,by-ay,S)<1-1e-6; }
+function mapaCobreEntre(aid,bid,T){ const a=T[aid], b=T[bid], [ax,ay]=mapaCentro(a), [bx,by]=mapaCentro(b), n=Math.ceil(Math.hypot(bx-ax,by-ay)*4);
+  const outros=Object.entries(T).filter(([id,t])=>t&&id!==aid&&id!==bid&&!t.oculto);
+  for(let i=1;i<n;i++){ const x=ax+(bx-ax)*i/n, y=ay+(by-ay)*i/n; if(outros.some(([,t])=>{ const s=t.tam||1; return x>t.x+.1&&x<t.x+s-.1&&y>t.y+.1&&y<t.y+s-.1; })) return true; } return false; }
+const mapaDistTok=(a,b)=>{ const sa=a.tam||1, sb=b.tam||1, dx=Math.max(0,b.x-(a.x+sa-1),a.x-(b.x+sb-1)), dy=Math.max(0,b.y-(a.y+sa-1),a.y-(b.y+sb-1)); return Math.max(dx,dy); };
+function mapaAlcCasas(alc,C){ const m=String(alc||'').replace(',','.').match(/([\d.]+)\s*m/); if(!m) return 1; return Math.max(1,Math.floor(+m[1]/C.m+1e-9)); }
+/* casas que o token alcança (verde: 1 movimento; amarelo: trocando a ação por outro movimento) */
+function mapaAlcInfo(){ if(MAPA.modo!=='mover'||(MAPA.multi||[]).length>1) return null; const T=mapaTokens(), C=mapaCfg(), o=mapaOrdem(); let id=MAPA.sel, t=id&&T[id];
+  if(!(t&&mapaPodeMover(t))){ id=null; t=null; if(o.vez){ const e=Object.entries(T).find(([,x])=>x&&mapaCasa(x,o.vez)&&mapaPodeMover(x)); if(e){ id=e[0]; t=e[1]; } } }
+  if(!t) return null; const mov=mapaDesl(t); if(!mov) return null; const lim=Math.floor(mov/C.m+1e-9); if(lim<1) return null;
+  const tst=mapaTurno(), ehVez=!!(o.vez&&mapaCasa(t,o.vez)), usado=ehVez&&tst?tst.mov:0, acaoUsada=ehVez&&tst&&tst.acao;
+  const g=Math.max(0,lim-usado), y=acaoUsada?(tst.acao==='mov'?Math.max(0,lim*2-usado):g):Math.max(0,lim*2-usado), max=Math.min(y,40); if(max<1) return {id,t,lim,g:0,y:0,cel:new Map()};
+  const s=t.tam||1, S=mapaParedes(C), ocup=new Set(); for(const [k,x] of Object.entries(T)){ if(!x||k===id) continue; const z=x.tam||1; for(let yy=x.y;yy<x.y+z;yy++) for(let xx=x.x;xx<x.x+z;xx++) ocup.add(xx+','+yy); }
+  const livre=(x,y)=>{ for(let yy=y;yy<y+s;yy++) for(let xx=x;xx<x+s;xx++) if(ocup.has(xx+','+yy)) return false; return true; };
+  const dist=new Map([[t.x+','+t.y,0]]), fila=[[t.x,t.y]];
+  while(fila.length){ const [x,y]=fila.shift(), d=dist.get(x+','+y); if(d>=max) continue;
+    for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>C.cols-s||ny>C.rows-s) continue; const k=nx+','+ny; if(dist.has(k)) continue;
+      if(mapaRaio(x+s/2,y+s/2,dx,dy,S)<1-1e-6) continue; if(dx&&dy&&(mapaRaio(x+s/2,y+s/2,dx,0,S)<1-1e-6||mapaRaio(x+s/2,y+s/2,0,dy,S)<1-1e-6)) continue;
+      dist.set(k,d+1); fila.push([nx,ny]); } }
+  const cel=new Map(); for(const [k,d] of dist){ if(!d) continue; const [x,y]=k.split(',').map(Number); if(livre(x,y)) cel.set(k,d); }
+  return {id,t,lim,g,y,cel}; }
+function mapaAlcSVG(C){ const r=MAPA.alcInfo, A=MAPA.alvosInfo; let h='';
+  if(r&&r.cel.size&&!MAPA.drag){ for(const [k,d] of r.cel){ const [x,y]=k.split(','); h+=`<rect class="${d<=r.g?'g':'y'}" x="${x}" y="${y}" width="1" height="1"/>`; } }
+  if(A&&A.R){ const t=A.t, s=t.tam||1, x0=Math.max(0,t.x-A.R), y0=Math.max(0,t.y-A.R), x1=Math.min(C.cols,t.x+s+A.R), y1=Math.min(C.rows,t.y+s+A.R); h+=`<rect class="anel" x="${x0+.05}" y="${y0+.05}" width="${x1-x0-.1}" height="${y1-y0-.1}" rx=".3"/>`; }
+  return `<svg class="malc" id="malc" viewBox="0 0 ${C.cols} ${C.rows}" preserveAspectRatio="none">${h}</svg>`; }
+/* alcance das armas e quem dá para atacar */
+function mapaArmaInfo(){ if(MAPA.modo!=='mover'||(MAPA.multi||[]).length>1) return null; const T=mapaTokens(), id=MAPA.sel, t=id&&T[id]; if(!t||!mapaPodeMover(t)) return null;
+  const c=mapaTokChar(t); if(!c) return null; let d; try{ d=derived(c); }catch(e){ return null; } const C=mapaCfg(), S=mapaParedes(C);
+  const armas=attacks(c,d).map(a=>({id:a.id,nome:a.nome,melee:a.melee,unarmed:a.unarmed,R:a.melee?mapaAlcCasas(a.alcance,C):mapaAlcCasas(a.alcance,C)})); const reais=armas.filter(a=>!a.unarmed), lista=reais.length?reais:armas; if(!lista.length) return null;
+  const R=Math.max(...lista.map(a=>a.R)), lado=mapaLado(t), alvos=new Map(), vis=new Set(mapaVisiveis().map(([k])=>k));
+  for(const [k,x] of Object.entries(T)){ if(!x||k===id||!vis.has(k)||x.oculto&&!mapaEhMestre()) continue; if(mapaLado(x)===lado) continue; const dist=mapaDistTok(t,x); if(dist>R) continue;
+    if(mapaParedeEntre(t,x,S)) continue; const ok=lista.filter(a=>dist<=a.R); if(!ok.length) continue; alvos.set(k,{dist,cob:mapaCobreEntre(id,k,T),armas:ok}); }
+  return {id,t,c,R,lista,alvos,podeAtacar:store.chars.some(x=>x.id===c.id)}; }
+function mapaAlvosHTML(id){ const A=MAPA.alvosInfo; if(!A||A.id!==id) return ''; const T=mapaTokens(), C=mapaCfg(), melhor=A.lista.reduce((a,b)=>b.R>a.R?b:a,A.lista[0]);
+  return `<div class="plate" style="margin-top:8px"><h2 style="font-size:1.15rem">${ic('swords')} Alcance: ${esc(melhor.nome)} · ${melhor.R} ${melhor.R===1?'casa':'casas'} (${(melhor.R*C.m).toLocaleString('pt-BR')} m)</h2>
+  ${A.alvos.size?`<p class="small muted" style="margin:0 0 6px">${A.podeAtacar?'Toque num alvo (ou no token marcado com ⚔ no mapa) para atacar.':'Marcados com ⚔ no mapa.'}</p><div class="row wrap" style="gap:6px">${[...A.alvos].map(([k,a])=>`<button class="btn ${A.podeAtacar?'red':'ghost'} sm" ${A.podeAtacar?`onclick="mapaAlvoPerg('${esc(k)}')"`:'disabled'}>⚔ ${esc(T[k].nome||'Token')}${MAPA.nums&&MAPA.nums[k]&&!/\s\d+$/.test(T[k].nome||'')?' '+MAPA.nums[k]:''}${a.cob?' · cobertura':''}</button>`).join('')}</div>`
+   :`<p class="small muted" style="margin:0">Nenhum inimigo ao alcance. Chegue mais perto: o quadrado vermelho no mapa mostra até onde a arma chega. Paredes bloqueiam.</p>`}</div>`; }
+function mapaAlvoPerg(tid){ const A=MAPA.alvosInfo, T=mapaTokens(), t=T[tid], a=A&&A.alvos.get(tid); if(!t||!a) return; if(!A.podeAtacar){ toast('Este personagem não está neste aparelho'); return; }
+  const def=mapaTokDef(t), nome=(t.nome||'Token')+(MAPA.nums&&MAPA.nums[tid]&&!/\s\d+$/.test(t.nome||'')?' '+MAPA.nums[tid]:'');
+  MAPA.alvoTmp={tid,nome,def,cob:a.cob,atk:A.id};
+  modal(`<h2>${ic('swords')} Atacar ${esc(nome)}</h2><p class="small muted" style="margin:0">${a.dist} ${a.dist===1?'casa':'casas'} de distância${def!=null?` · Defesa ${def}`:''}${a.cob?' · <b>em cobertura</b>: alguém está no caminho (−2 no ataque à distância)':''}</p>
+  <div style="display:grid;gap:8px;margin-top:12px">${a.armas.map(w=>`<button class="btn red full" onclick="closeModal();mapaAtacarCom('${esc(w.id)}')">${ic(w.melee?'sword':'bow')} ${esc(w.nome)}</button>`).join('')}
+  <button class="btn ghost full" onclick="closeModal();MAPA.multi=[];MAPA.sel='${esc(tid)}';mapaRedesenhar()">Só selecionar ${esc(nome)}</button></div>`); }
+function mapaAtacarCom(wid){ const x=MAPA.alvoTmp; if(!x) return; const A=MAPA.alvosInfo; view.id=A&&A.c?A.c.id:view.id; if(!cur()){ toast('Personagem não encontrado'); return; }
+  openAttack(wid,null,{tid:x.tid,nome:x.nome,def:x.def,cob:x.cob,atk:x.atk}); }
+/* depois do ataque: balão para todos e gasto da ação */
+function mapaAtaqueFeito(){ const r=lastRoll, al=AT.alvo, c=cur(); if(!r||!al) return; const tst=mapaTurno(), T=mapaTokens(), atk=T[al.atk], o=mapaOrdem();
+  if(tst&&atk&&o.vez&&mapaCasa(atk,o.vez)&&tst.acao!=='mov') tst.acao=true;
+  const acertou=r.crit||(!r.fumble&&r.diff!=null&&r.total>=r.diff), sabe=r.diff!=null;
+  const res=r.fumble?'falha crítica':r.crit?'CRÍTICO!':sabe?(acertou?'acertou':'errou'):'o mestre confere';
+  const texto=`${c.nome||'Alguém'} atacou ${al.nome} com ${AT.w.nome}: ${r.total} (${res})`, flut=r.fumble?'Falha crítica!':r.crit?'Crítico!':sabe?(acertou?'Acertou!':'Errou!'):`Ataque ${r.total}`;
+  al.acertou=acertou; al.sabe=sabe; mapaFlutua(al.tid,flut,(sabe&&!acertou)||r.fumble?'erro big':'big');
+  const ev={tipo:'acao',texto,tid:al.tid,flut,cls:(sabe&&!acertou)||r.fumble?'erro big':'big'}; mapaBolha(ev); if(view.mesa) sendEvento(view.mesa,ev); const v=$('#mvez'); if(v) v.innerHTML=mapaVezHTML(); }
+/* dano rolado contra o alvo do mapa */
+function mapaDanoModal(){ const r=lastRoll, al=AT.alvo, t=mapaTokens()[al.tid]; if(!t){ showRollModal(); return; } const rd=mapaTokRD(t), aplica=!view.mesa||mapaEhMestre();
+  modal(`${rollResultHTML(r)}<div class="warnbox" style="border-color:var(--blood)">${ic('swords')} Dano em <b>${esc(al.nome)}</b>: <b class="evt">${r.total}</b>${rd?`<label class="checkrow" style="margin-top:6px"><input type="checkbox" id="mdrd" checked> Descontar a armadura do alvo (RD ${rd}): fica ${Math.max(0,r.total-rd)}</label>`:''}</div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="closeModal()">Fechar sem aplicar</button><div style="flex:1"></div>${aplica?`<button class="btn red" onclick="mapaDanoOk()">Tirar da vida de ${esc(al.nome)}</button>`:`<button class="btn red" onclick="mapaDanoMestre()">Mandar para o mestre</button>`}</div>
+  ${aplica?'':'<p class="small muted">O mestre recebe o pedido com um botão para descontar da vida do alvo.</p>'}`); }
+function mapaDanoOk(){ const al=AT.alvo, rd=$('#mdrd')&&$('#mdrd').checked; closeModal(); if(!mapaAplicarDano(al.tid,lastRoll.total,false,rd)) toast('Ponha o alvo na iniciativa para o app descontar a vida dele'); save(); mapaRedesenhar(); }
+function mapaDanoMestre(){ const al=AT.alvo, c=cur(), rd=$('#mdrd')&&$('#mdrd').checked, t=mapaTokens()[al.tid], n=Math.max(0,lastRoll.total-(rd&&t?mapaTokRD(t):0)); closeModal();
+  const ev={tipo:'golpe',tid:al.tid,dano:n,texto:`${c.nome||'Um jogador'} causou ${n} de dano em ${al.nome}${rd?' (já sem a armadura)':''}`,flut:'−'+n,cls:'dano big'};
+  mapaFlutua(al.tid,'−'+n,'dano big'); if(view.mesa) sendEvento(view.mesa,ev); toast('O mestre recebeu o dano'); }
+function mapaGolpeAplicar(tid,n,btn){ if(btn){ btn.disabled=true; btn.textContent='Aplicado'; } if(!mapaAplicarDano(tid,n,false,false)) toast('O alvo não está na iniciativa: ajuste a vida pelo combate'); save(); mapaRedesenhar(); }
+/* tira (ou devolve) vida de quem está no token */
+function mapaAplicarDano(tid,v,cura,comRD,quieto){ const t=mapaTokens()[tid]; if(!t) return false; const n=Math.max(0,cura?v:v-(comRD?mapaTokRD(t):0)); let st0=null, st1=null, nome=t.nome||'Token';
+  const p=t.pid&&CB().parts.find(x=>x.id===t.pid);
+  if(p&&(!view.mesa||mapaEhMestre())){ st0=pstat(p); pset(p,'pv',st0.pv+(cura?n:-n)); st1=pstat(p); nome=st0.nome; plog(`${nome} ${cura?'curou '+n+' PV':'sofreu '+n+' de dano'} (${st1.pv}/${st0.pvMax})`); }
+  else { const c=t.cid&&store.chars.find(x=>x.id===t.cid); if(!c) return false; const d=derived(c); st0={pv:c.pv}; c.pv=Math.max(0,Math.min(d.pvMax,c.pv+(cura?n:-n))); st1={pv:c.pv}; nome=c.nome||nome; }
+  const flut=(cura?'+':'−')+n, cls=(cura?'cura':'dano')+' big'; mapaFlutua(tid,flut,cls);
+  const caiu=!cura&&st0.pv>0&&st1.pv<=0, texto=`${nome} ${cura?'recuperou '+n+' PV':'levou '+n+' de dano'}${caiu?' e caiu!':''}`;
+  const ev={tipo:'acao',texto,tid,flut,cls}; if(!quieto) mapaBolha(ev); if(view.mesa) sendEvento(view.mesa,ev); if(caiu) toast(texto); return true; }
+/* texto subindo em cima do token */
+function mapaFlutua(tid,texto,cls){ const b=$('#mboard'), t=mapaTokens()[tid], cell=MAPA.cell; if(!b||!t||!cell) return; const s=t.tam||1, d=document.createElement('div');
+  d.className='mfloat '+(cls||''); d.textContent=texto; d.style.left=(t.x+s/2)*cell+'px'; d.style.top=Math.max(18,t.y*cell-4)+'px'; b.appendChild(d); setTimeout(()=>d.remove(),3700); }
+/* régua para a mesa inteira */
+function mapaRotaMesa(tid,path,tam,mov){ if(!view.mesa||!path||path.length<2) return; const p=[]; for(const q of path.slice(0,120)) p.push(q.x,q.y); sendEvento(view.mesa,{tipo:'rota',tid,p,tam:tam||1,mov:mov||null}); }
+/* turno: movimento, ação e reação */
+function mapaTurno(){ const o=mapaOrdem(); if(!o.vez||!o.rodada) return null; const k=(view.mesa||'local')+':'+o.rodada+':'+o.l.indexOf(o.vez);
+  if(!MAPA.tst||MAPA.tst.k!==k){ const T=mapaTokens(), e=Object.entries(T).find(([,x])=>x&&mapaCasa(x,o.vez)), C=mapaCfg(), mv=e?mapaDesl(e[1]):null; MAPA.tst={k,mov:0,acao:false,reac:false,vezId:e?e[0]:null,lim:mv?Math.floor(mv/C.m+1e-9):null}; }
+  return MAPA.tst; }
+function mapaGastou(id,n){ if(!n) return; const tst=mapaTurno(); if(!tst||tst.vezId!==id) return; tst.mov+=n; if(tst.lim&&tst.mov>tst.lim&&!tst.acao) tst.acao='mov'; const v=$('#mvez'); if(v) v.innerHTML=mapaVezHTML(); }
+function mapaMeuTurno(o){ if(!o.vez) return false; if(!view.mesa||mapaEhMestre()) return true; return !!(o.vez.cid&&store.chars.some(c=>c.id===o.vez.cid)); }
+function mapaTurnoHTML(o){ if(!mapaMeuTurno(o)) return ''; const t=mapaTurno(); if(!t) return ''; const lim=t.lim;
+  const mov=t.mov===0?`<span class="tk ok">Movimento: livre${lim?` (até ${lim} casas)`:''}</span>`:lim&&t.mov>lim?`<span class="tk aviso">Andou ${t.mov} casas: usou o movimento e a ação</span>`:`<span class="tk usado">Movimento: ${t.mov}${lim?` de ${lim}`:''} casas</span>`;
+  const acao=t.acao==='mov'?'':t.acao?`<button class="tk usado" onclick="MAPA.tst.acao=false;$('#mvez').innerHTML=mapaVezHTML()">Ação: usada</button>`:`<button class="tk ok" onclick="MAPA.tst.acao=true;$('#mvez').innerHTML=mapaVezHTML()">Ação: livre</button>`;
+  const reac=`<button class="tk ${t.reac?'usado':'ok'}" onclick="MAPA.tst.reac=!MAPA.tst.reac;$('#mvez').innerHTML=mapaVezHTML()">Reação: ${t.reac?'usada':'disponível'}</button>`;
+  return `<div class="mturno" style="width:100%">${mov}${acao}${reac}<span class="grow"></span><button class="btn sm" onclick="mapaPassarVez()">Passar a vez</button></div>`; }
+function mapaPassarVez(){ if(!view.mesa||(mapaEhMestre()&&CB().mesa===view.mesa)){ nextTurn(); return; } const o=mapaOrdem(), c=o.vez&&store.chars.find(x=>x.id===o.vez.cid);
+  sendEvento(view.mesa,{tipo:'aviso',texto:`${(c&&c.nome)||o.vez.nome||'Um jogador'} terminou a vez`}); toast('O mestre foi avisado que você terminou a vez'); }
 /* régua automática: sempre que um token anda, mostra o caminho feito (com curvas) e a distância */
 function mapaRotaPasso(path,x,y){ const i=path.findIndex(p=>p.x===x&&p.y===y); if(i>=0){ path.length=i+1; return; }
   let l=path[path.length-1], guarda=0; while((l.x!==x||l.y!==y)&&guarda++<400){ l={x:l.x+Math.sign(x-l.x),y:l.y+Math.sign(y-l.y)}; const j=path.findIndex(p=>p.x===l.x&&p.y===l.y); if(j>=0) path.length=j+1; else path.push(l); } }
@@ -2813,39 +2990,56 @@ function mapaRotaLimpa(){ clearTimeout(MAPA.rotaT); MAPA.rota=null; mapaRotaPint
 function mapaRotaMostrar(r,ms){ if(!r) return; r.t=Date.now(); MAPA.rota=r; mapaRotaPinta(); mapaRotaRotulo(); clearTimeout(MAPA.rotaT); MAPA.rotaT=setTimeout(()=>{ if(!MAPA.drag) mapaRotaLimpa(); },ms||3500); }
 /* arrastar: o token segue o dedo/mouse e encaixa na casa ao soltar */
 function mapaDown(e,id){ const t=mapaTokens()[id]; if(!t||e.button>0) return; const el=e.currentTarget, pode=mapaPodeMover(t);
-  MAPA.drag={id,el,ox:e.clientX,oy:e.clientY,x0:t.x,y0:t.y,nx:t.x,ny:t.y,moved:false,pode,tam:t.tam||1,mov:pode?mapaDesl(t):null,path:[{x:t.x,y:t.y}]};
+  MAPA.drag={id,el,ox:e.clientX,oy:e.clientY,x0:t.x,y0:t.y,nx:t.x,ny:t.y,moved:false,pode,tam:t.tam||1,mov:pode?mapaDesl(t):null,path:[{x:t.x,y:t.y}],mod:e.shiftKey||e.ctrlKey||e.metaKey};
+  const M=MAPA.multi||[]; if(pode&&M.length>1&&M.includes(id)){ const T=mapaTokens(); MAPA.drag.grp=M.filter(k=>k!==id&&T[k]&&mapaPodeMover(T[k])).map(k=>({id:k,x0:T[k].x,y0:T[k].y,tam:T[k].tam||1,el:document.querySelector(`.tok[data-id="${CSS.escape(k)}"]`)})); }
   if(pode){ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} } }
 function mapaMove(e){ const d=MAPA.drag; if(!d||!d.pode) return; const dx=e.clientX-d.ox, dy=e.clientY-d.oy; if(!d.moved&&Math.abs(dx)+Math.abs(dy)<6) return;
   if(!d.moved){ d.moved=true; d.el.classList.add('drag'); }
   const C=mapaCfg(), cell=MAPA.cell; d.el.style.transform=`translate(${dx}px,${dy}px)`;
   d.nx=clamp(Math.round(d.x0+dx/cell),0,C.cols-d.tam); d.ny=clamp(Math.round(d.y0+dy/cell),0,C.rows-d.tam);
+  if(d.grp&&d.grp.length){ let lx=-d.x0, hx=C.cols-d.tam-d.x0, ly=-d.y0, hy=C.rows-d.tam-d.y0; for(const g of d.grp){ lx=Math.max(lx,-g.x0); hx=Math.min(hx,C.cols-g.tam-g.x0); ly=Math.max(ly,-g.y0); hy=Math.min(hy,C.rows-g.tam-g.y0); }
+    const ddx=clamp(d.nx-d.x0,lx,hx), ddy=clamp(d.ny-d.y0,ly,hy); d.nx=d.x0+ddx; d.ny=d.y0+ddy;
+    for(const g of d.grp) if(g.el){ g.el.classList.add('drag'); g.el.style.transform=`translate(${ddx*cell}px,${ddy*cell}px)`; } }
   const g=$('#mghost'), lb=$('#mdist'); if(g){ g.style.cssText=`display:block;left:${d.nx*cell}px;top:${d.ny*cell}px;width:${d.tam*cell}px;height:${d.tam*cell}px`; }
   mapaRotaPasso(d.path,d.nx,d.ny); clearTimeout(MAPA.rotaT); MAPA.rota={id:d.id,path:d.path,tam:d.tam,mov:d.mov,t:Date.now()}; mapaRotaPinta();
   const longe=mapaRotaRotulo(); if(g) g.classList.toggle('longe',longe); }
 function mapaUp(e,cancel){ const d=MAPA.drag; if(!d) return; MAPA.drag=null; d.el.classList.remove('drag'); d.el.style.transform=''; const g=$('#mghost'), lb=$('#mdist'); if(g) g.style.display='none'; if(lb) lb.style.display='none';
-  if(!cancel&&d.moved&&d.pode){ MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); if(d.path.length>1) mapaRotaMostrar(MAPA.rota,3500); else mapaRotaLimpa(); }
+  if(d.grp) for(const g of d.grp) if(g.el){ g.el.classList.remove('drag'); g.el.style.transform=''; }
+  if(!cancel&&d.moved&&d.pode&&(d.nx!==d.x0||d.ny!==d.y0)){ const T=mapaTokens(), ddx=d.nx-d.x0, ddy=d.ny-d.y0, n=d.path.length-1;
+    mapaHist([{id:d.id,x:d.x0,y:d.y0},...(d.grp||[]).map(g=>({id:g.id,x:g.x0,y:g.y0}))],d.id,n);
+    MAPA.sel=d.id; mapaMover(d.id,d.nx,d.ny); for(const g of d.grp||[]) mapaMover(g.id,g.x0+ddx,g.y0+ddy);
+    mapaGastou(d.id,n); if(n>0){ mapaRotaMostrar(MAPA.rota,3500); mapaRotaMesa(d.id,d.path,d.tam,d.mov); } else mapaRotaLimpa(); }
+  else if(!cancel&&d.moved&&d.pode) mapaRotaLimpa();
   else if(d.moved) mapaRotaLimpa();
-  if(!cancel&&!d.moved){ MAPA.sel=MAPA.sel===d.id?null:d.id; }
+  if(!cancel&&!d.moved){ const al=MAPA.alvosInfo, ehAlvo=al&&MAPA.sel&&MAPA.sel!==d.id&&al.alvos.has(d.id)&&al.podeAtacar;
+    if(d.mod&&d.pode){ const M=new Set(MAPA.multi||[]); if(MAPA.sel&&!M.size) M.add(MAPA.sel); if(M.has(d.id)) M.delete(d.id); else M.add(d.id); MAPA.multi=[...M]; MAPA.sel=MAPA.multi.length===1?MAPA.multi[0]:(MAPA.multi.length?d.id:null); if(MAPA.multi.length<2) MAPA.multi=[]; }
+    else if(ehAlvo){ MAPA.pend=0; mapaRedesenhar(); mapaAlvoPerg(d.id); return; }
+    else { MAPA.multi=[]; MAPA.sel=MAPA.sel===d.id?null:d.id; } }
   const p=MAPA.pend; MAPA.pend=0; mapaRedesenhar(p===2); }
 function mapaClique(e){ if(MAPA.lpFeito){ MAPA.lpFeito=false; return; } if(MAPA.arrastou){ MAPA.arrastou=false; return; } if(MAPA.modo!=='mover'||e.target.closest('.tok')) return; const id=MAPA.sel, t=id&&mapaTokens()[id];
   if(!t||!mapaPodeMover(t)){ const p=mapaCasaEv(e); mapaPingEnviar(p.x,p.y); return; }
   const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell, tam=t.tam||1;
   const x=clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-tam), y=clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-tam);
-  const path=[{x:t.x,y:t.y}]; mapaRotaPasso(path,x,y); mapaMover(id,x,y); mapaRedesenhar(); if(path.length>1) mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},3500); }
+  if((MAPA.multi||[]).length>1){ mapaPassoGrupo(x-t.x,y-t.y); return; }
+  const path=[{x:t.x,y:t.y}]; mapaRotaPasso(path,x,y); if(path.length<2) return; mapaHist([{id,x:t.x,y:t.y}],id,path.length-1); mapaMover(id,x,y); mapaGastou(id,path.length-1); mapaRedesenhar(); mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},3500); mapaRotaMesa(id,path,tam,mapaDesl(t)); }
 const MAPA_SETAS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 /* anda uma casa com o token (setas do teclado ou setas na tela) */
 function mapaPasso(id,dx,dy,foco){ const t=mapaTokens()[id]; if(!t||!mapaPodeMover(t)) return; const C=mapaCfg(), tam=t.tam||1;
   const nx=clamp(t.x+dx,0,C.cols-tam), ny=clamp(t.y+dy,0,C.rows-tam), R=MAPA.rota, ult=R&&R.path[R.path.length-1];
   /* passos seguidos com as setas continuam a mesma régua, com as curvas que o personagem fizer */
   const path=R&&R.id===id&&Date.now()-R.t<6000&&ult&&ult.x===t.x&&ult.y===t.y?R.path:[{x:t.x,y:t.y}];
-  MAPA.sel=id; mapaMover(id,nx,ny); mapaRedesenhar(); mapaRotaPasso(path,nx,ny); if(path.length>1) mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},6000); else mapaRotaLimpa();
+  if((MAPA.multi||[]).length>1&&MAPA.multi.includes(id)){ mapaPassoGrupo(dx,dy); return; }
+  if(nx===t.x&&ny===t.y) return; mapaHist([{id,x:t.x,y:t.y}],id,1);
+  MAPA.sel=id; mapaMover(id,nx,ny); mapaGastou(id,1); mapaRedesenhar(); mapaRotaPasso(path,nx,ny); if(path.length>1){ mapaRotaMostrar({id,path,tam,mov:mapaDesl(t)},6000); clearTimeout(MAPA.rotaMesaT); MAPA.rotaMesaT=setTimeout(()=>mapaRotaMesa(id,path,tam,mapaDesl(t)),1200); } else mapaRotaLimpa();
   if(foco) setTimeout(()=>{ const el=document.querySelector(`.tok[data-id="${CSS.escape(id)}"]`); if(el) el.focus({preventScroll:true}); },0); }
 function mapaSetasHTML(id){ const b=(dx,dy,s,l)=>`<button class="btn ghost sm" onclick="mapaPasso('${esc(id)}',${dx},${dy})" aria-label="Mover para ${l}">${s}</button>`;
   return `<div class="msetas" role="group" aria-label="Mover uma casa"><span></span>${b(0,-1,'▲','cima')}<span></span>${b(-1,0,'◀','a esquerda')}<span class="msetas-c" aria-hidden="true"></span>${b(1,0,'▶','a direita')}<span></span>${b(0,1,'▼','baixo')}<span></span></div>`; }
 document.addEventListener('keydown',e=>{ const k=MAPA_SETAS[e.key]; if(!k||view.screen!=='mapa'||!MAPA.sel||e.altKey||e.ctrlKey||e.metaKey) return;
   const a=document.activeElement; if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||a.classList.contains('tok'))) return;
   if(document.querySelector('.modal-bg')) return; const t=mapaTokens()[MAPA.sel]; if(!t||!mapaPodeMover(t)) return;
-  e.preventDefault(); mapaPasso(MAPA.sel,k[0],k[1]); });
+  e.preventDefault(); if((MAPA.multi||[]).length>1) mapaPassoGrupo(k[0],k[1]); else mapaPasso(MAPA.sel,k[0],k[1]); });
+document.addEventListener('keydown',e=>{ if(view.screen!=='mapa'||!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z'||e.shiftKey) return; const a=document.activeElement;
+  if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)) return; if(document.querySelector('.modal-bg')) return; if(!(MAPA.hist||[]).length) return; e.preventDefault(); mapaDesfazer(); });
 function mapaTecla(e,id){ const k=MAPA_SETAS[e.key]; const t=mapaTokens()[id]; if(!t) return;
   if(k&&mapaPodeMover(t)){ e.preventDefault(); mapaPasso(id,k[0],k[1],true); }
   else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); MAPA.sel=MAPA.sel===id?null:id; mapaRedesenhar(); }
@@ -2886,11 +3080,12 @@ function mapaMedLabel(){ const m=MAPA.med; if(!m) return '<div class="mmed" id="
   return `<div class="mmed" id="mmed" style="left:${Math.max(0,(m.x1+.5)*cell+10)}px;top:${Math.max(0,m.y1*cell-26)}px">${esc(mapaMedTexto())}</div>`; }
 function mapaMedPinta(){ const s=$('#mover'), l=$('#mmed'); if(s) s.innerHTML=mapaMedSVG(); if(l) l.outerHTML=mapaMedLabel(); }
 function mapaModoHTML(){ const mestre=mapaEhMestre(), C=mapaCfg(), M=MAPA.modo;
-  const modos=[['mover','Mover e pingar'],['regua','Régua'],['area','Área de magia'],...(mestre?[['desenho','Desenhar'],['nevoa','Névoa']]:[])];
+  const modos=[['mover','Mover e pingar'],['selec','Selecionar vários'],['regua','Régua'],['area','Área de magia'],...(mestre?[['desenho','Desenhar'],['nevoa','Névoa']]:[])];
   let extra='';
   const compart=view.mesa&&MAPA.med?` <button class="btn sm" onclick="mapaAreaCompartilhar()">${ic('share')} Mostrar para a mesa</button>`:'';
   const tirar=view.mesa&&mapaAreaMesa()?` <button class="btn ghost sm" onclick="mapaAreaCompartilhar(true)">Tirar da mesa</button>`:'';
-  if(M==='mover') extra=`<p class="small muted" style="margin:0"><b>Arraste</b> um token para mover: a régua aparece sozinha e segue as curvas que você fizer. Passe por onde quiser antes de soltar; voltar pelo caminho desfaz a curva. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p>`;
+  if(M==='mover') extra=`<p class="small muted" style="margin:0"><b>Arraste</b> um token para mover: a régua aparece sozinha e segue as curvas que você fizer. Passe por onde quiser antes de soltar; voltar pelo caminho desfaz a curva. <b>Vários de uma vez:</b> ${matchMedia('(pointer:coarse)').matches?'use "Selecionar vários"':'arraste numa área vazia do mapa, ou Shift + clique nos tokens'}. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p>`;
+  if(M==='selec') extra=`<p class="small muted" style="margin:0">Arraste no mapa para desenhar uma área: todos os tokens que você pode mover dentro dela ficam selecionados. Depois volte para <b>Mover e pingar</b> e arraste qualquer um deles: o grupo anda junto, na mesma formação.</p>`;
   if(M==='ping') extra=`<p class="small muted" style="margin:0">Toque numa casa para chamar a atenção de todos${view.mesa?' da mesa':''} para ela.</p>`;
   if(M==='desenho') extra=mapaDesFerrHTML();
   if(M==='regua') extra=`<p class="small muted" style="margin:0">Arraste no mapa de um ponto a outro para medir.${MAPA.med?` <button class="btn ghost sm" onclick="MAPA.med=null;mapaMedPinta()">Apagar medida</button>`:''}${compart}${tirar}</p>`;
@@ -2904,17 +3099,19 @@ function mapaPintar(p){ const P=MAPA.pinta, C=mapaCfg(), h=Math.floor(MAPA.pTam/
   for(let y=p.y-h;y<=p.y+h;y++) for(let x=p.x-h;x<=p.x+h;x++){ if(x<0||y<0||x>=C.cols||y>=C.rows) continue; P.a[y*C.cols+x]=MAPA.pincel; }
   P.nv=P.a.join(''); const fg=$('#mfog'), tmp=document.createElement('div'); tmp.innerHTML=mapaFogSVG(C); if(fg&&tmp.firstElementChild) fg.outerHTML=tmp.firstElementChild.outerHTML; }
 function mapaBDown(e){ const M=MAPA.modo; if(e.button>0) return;
+  if(M==='mover'&&e.pointerType==='mouse'&&!e.target.closest('.tok')){ MAPA.arrastou=false; mapaBoxIni(e); }
   if(M==='mover'){ MAPA.arrastou=false; if(e.target.closest('.tok')) return; const p=mapaCasaEv(e); MAPA.lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{ MAPA.lpFeito=true; mapaPingEnviar(p.x,p.y); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} },550)}; return; }
   e.preventDefault(); try{ $('#mboard').setPointerCapture(e.pointerId); }catch(_){} const p=mapaCasaEv(e);
   if(M==='ping'){ mapaPingEnviar(p.x,p.y); return; }
+  if(M==='selec'){ mapaBoxIni(e); return; }
   if(M==='desenho'){ mapaDesDown(e,p); return; }
   if(M==='nevoa'){ const C=mapaCfg(), nv=mapaNv(C); if(!nv) return; MAPA.pinta={a:nv.split(''),nv}; mapaPintar(p); return; }
   MAPA.med={tipo:M==='regua'?'regua':'area',forma:MAPA.forma,x0:p.x,y0:p.y,x1:p.x,y1:p.y,on:true}; mapaMedPinta(); }
-function mapaBMove(e){ const M=MAPA.modo; if(M==='mover'){ const l=MAPA.lp; if(l&&Math.abs(e.clientX-l.x)+Math.abs(e.clientY-l.y)>8){ clearTimeout(l.t); MAPA.lp=null; MAPA.arrastou=true; } return; }
+function mapaBMove(e){ const M=MAPA.modo; if(MAPA.box){ mapaBoxMove(e); if(MAPA.box.on){ const l=MAPA.lp; if(l){ clearTimeout(l.t); MAPA.lp=null; } MAPA.arrastou=true; } return; } if(M==='mover'){ const l=MAPA.lp; if(l&&Math.abs(e.clientX-l.x)+Math.abs(e.clientY-l.y)>8){ clearTimeout(l.t); MAPA.lp=null; MAPA.arrastou=true; } return; }
   if(M==='ping') return; if(M==='desenho'){ mapaDesMove(e); return; } const p=mapaCasaEv(e);
   if(M==='nevoa'){ if(MAPA.pinta) mapaPintar(p); return; }
   const m=MAPA.med; if(!m||!m.on||(m.x1===p.x&&m.y1===p.y)) return; m.x1=p.x; m.y1=p.y; mapaMedPinta(); }
-function mapaBUp(e,cancel){ const M=MAPA.modo; if(M==='mover'){ if(MAPA.lp){ clearTimeout(MAPA.lp.t); MAPA.lp=null; } return; }
+function mapaBUp(e,cancel){ const M=MAPA.modo; if(MAPA.box){ mapaBoxFim(e,cancel); if(M==='selec') return; } if(M==='mover'){ if(MAPA.lp){ clearTimeout(MAPA.lp.t); MAPA.lp=null; } return; }
   if(M==='ping') return; if(M==='desenho'){ mapaDesUp(cancel); return; }
   if(M==='nevoa'){ const P=MAPA.pinta; MAPA.pinta=null; if(P&&!cancel) mapaSalvarCfg({nv:P.nv}); else mapaRedesenhar(true); return; }
   if(MAPA.med){ MAPA.med.on=false; $('#mmodo').innerHTML=mapaModoHTML(); } }
@@ -3277,7 +3474,7 @@ Object.assign(ICO,{
 let UI={view:'lista',ord:'recentes',nivel:'',mesa:'',q:''}; try{ Object.assign(UI,JSON.parse(localStorage.getItem('steelblood.ui')||'{}')); }catch(e){} UI.q='';
 function saveUI(){ try{ const {q,...r}=UI; localStorage.setItem('steelblood.ui',JSON.stringify(r)); }catch(e){} }
 const SCREENS={mapa:mapaScreen}; const WIDE=['list','mestre','bestiario','compendio','encontro','aventura','mapa'];
-const NAV=[['herois','Heróis','user'],['mesas','Mesas','swords'],['compendio','Compêndio','book'],['dados','Dados','d6'],['mestre','Mestre','crown'],['config','Ajustes','gear']];
+const NAV=[['herois','Heróis','user'],['mesas','Mesas','swords'],['compendio','Manual','book'],['dados','Dados','d6'],['mestre','Mestre','crown'],['config','Ajustes','gear']];
 function navSec(){ const s=view.screen; if(['list','create','sheet'].includes(s)) return view.fromMesa?'mesas':'herois'; if(['mesas','mesa','combat'].includes(s)||(s==='mapa'&&view.mesa)) return 'mesas'; if(s==='mapa') return view.back==='list'?'herois':'mestre'; if(['compendio','manual'].includes(s)) return 'compendio'; if(s==='dados') return 'dados'; if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return 'mestre'; return ''; }
 function renderNav(){ const g=$('#gnav'); if(!g) return; const on=navSec();
   g.innerHTML=`<div class="in"><div class="brand" aria-hidden="true">SB</div>${NAV.map(([k,l,i])=>`${k==='config'?'<div class="sp"></div>':''}<button class="${on===k?'on':''}" onclick="nav('${k}')" ${on===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</div>${view.screen==='list'?`<button class="fab" onclick="newChar()" aria-label="Novo personagem">${ic('plus')}</button>`:view.screen==='mestre'?`<button class="fab" onclick="abrirGerador()" aria-label="Gerar ficha">${ic('plus')}</button>`:''}`; }
@@ -3293,8 +3490,8 @@ function guiaInfo(v){ const s=v&&v.screen; if(!s) return null;
   if(s==='combat') return v.fromMesa?{k:'mesa:'+v.fromMesa,l:mesaNome(v.fromMesa),i:'swords'}:{k:'combate',l:'Combate',i:'swords'};
   if(s==='mapa') return {k:'mapa:'+(v.mesa||''),l:v.mesa?'Mapa · '+mesaNome(v.mesa):'Mapa',i:'map'};
   if(s==='sheet'){ const c=v.ro||store.chars.find(x=>x.id===v.id); if(!c) return null; return {k:'ficha:'+(v.ro?'ro:':'')+c.id,l:c.nome||'Ficha',i:'user'}; }
-  if(s==='compendio') return {k:'compendio',l:'Compêndio',i:'book'};
-  if(s==='manual') return {k:'manual',l:'Manual',i:'scroll'};
+  if(s==='compendio') return {k:'compendio',l:'Manual',i:'book'};
+  if(s==='manual') return {k:'manual',l:'Livro de regras',i:'scroll'};
   if(s==='dados') return {k:'dados',l:'Dados',i:'d6'};
   if(['mestre','gerador','npc','npcEdit','bestiario','encontro','aventura'].includes(s)) return {k:'mestre',l:'Mestre',i:'crown'};
   return null; }
@@ -3344,7 +3541,7 @@ function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,de
 try{ document.documentElement.style.setProperty('--capa','url('+COVER+')'); }catch(e){}
 function artBanner(o){ return `<section class="hart ${o.cls||''}" style="--img:${o.bg};--pos:${o.pos||'center'}"><div class="bg" aria-hidden="true"></div><div class="in">${o.kick?`<span class="kickt">${o.kick}</span>`:''}<h1>${o.t}</h1>${o.sub?`<p>${o.sub}</p>`:''}${o.extra||''}</div>${o.side||''}</section>`; }
 const mapaBg=n=>`url('biblioteca/mapas/${n}.jpg')`;
-const BALAO_FIXO=['Perdido no combate? Abra a ficha e toque em "O que eu faço agora?".','O modo simples deixa só os botões grandes. Ótimo para quem está começando.','Dá para abrir o compêndio numa guia e continuar na mesa ao mesmo tempo.','Na aba Equipamento você encanta armas e cria itens do seu jeito.','Levou um golpe? Toque em "Levei dano" e o app desconta a armadura por você.','Todo grupo tem um mártir. Se você não sabe quem é, é você.'];
+const BALAO_FIXO=['Perdido no combate? Abra a ficha e toque em "O que eu faço agora?".','O modo simples deixa só os botões grandes. Ótimo para quem está começando.','Dá para abrir o Manual numa guia e continuar na mesa ao mesmo tempo.','Na aba Equipamento você encanta armas e cria itens do seu jeito.','Levou um golpe? Toque em "Levei dano" e o app desconta a armadura por você.','Todo grupo tem um mártir. Se você não sabe quem é, é você.'];
 let BALAO_I=-1;
 function balaoLista(){ const v=(VOZ&&[...(VOZ.dica||[]),...(CFG.piadas?(VOZ.piada||[]):[])].map(x=>x&&x.t).filter(Boolean))||[]; return [...BALAO_FIXO,...v]; }
 function balaoTexto(){ const l=balaoLista(); if(BALAO_I<0) BALAO_I=Math.floor(Math.random()*l.length); return l[BALAO_I%l.length]; }
@@ -3371,7 +3568,7 @@ function listScreen(){
   ${artBanner({cls:'home',bg:'var(--capa)',pos:'50% 34%',kick:'Steel Blood · Manual Básico',t:'Seus heróis',
     sub:all.length?`${all.length} ${all.length>1?'fichas guardadas':'ficha guardada'}${NET.user?' na sua conta':' neste aparelho'}.`:'Nenhuma ficha ainda. Comece criando seu primeiro personagem.',
     extra:balaoHTML(),
-    side:`<div class="cover"><img src="${COVER}" alt="Capa do Manual Básico de Steel Blood: uma guerreira de cabelos ruivos com um machado, montada num dragão vermelho"></div>`})}
+    side:`<button class="cover capabtn" onclick="nav('compendio')" title="Abrir o Manual" aria-label="Abrir o Manual: habilidades, magias, itens e regras"><img src="${COVER}" alt=""><span class="capatag">Abrir o Manual</span></button>`})}
   <div class="quick" role="group" aria-label="Atalhos rápidos">${quick.map(([i,l,f,red])=>`<button class="qbtn ${red?'red':''}" onclick="${f}">${ic(i)}${l}</button>`).join('')}</div>
   ${all.length?`<div class="filters"><div class="srch">${ic('search')}<input class="t" id="hq" placeholder="Buscar por nome ou conceito" value="${esc(UI.q)}" oninput="UI.q=this.value;heroRefresh()" aria-label="Buscar personagem"></div>
   <div class="vtog" role="group" aria-label="Visualização"><button class="${UI.view==='lista'?'on':''}" onclick="UI.view='lista';saveUI();render()" aria-label="Lista" aria-pressed="${UI.view==='lista'}">${ic('list')}</button><button class="${UI.view==='grade'?'on':''}" onclick="UI.view='grade';saveUI();render()" aria-label="Grade" aria-pressed="${UI.view==='grade'}">${ic('grid')}</button></div>
@@ -3446,7 +3643,7 @@ SCREENS.compendio=function(){
     list=`<div class="warnbox" style="border-color:var(--ink);background:var(--soft)"><b>O Bestiário oficial não está cadastrado no app.</b> Os itens abaixo são <b>modelos de geração do app</b>, não criaturas oficiais. Tudo o que eles geram usa as habilidades, magias e itens do Manual Básico.</div>`+
       as.map(([k,a])=>`<div class="rowline"><span class="npcmini">${ic(GRUPO_ICON[a.grupo]||'skull')}</span><div class="grow"><b>${esc(a.nome)}</b><div class="small muted">${esc(GRUPOS[a.grupo])} · tipo ${esc(a.tipo)} · ${esc(FUNCOES[a.funcao].nome)}</div></div><button class="btn sm" onclick="abrirGerador({arq:'${k}'})">Gerar</button></div>`).join('')+
       `<button class="btn red full" style="margin-top:10px" onclick="nav('mestre');abrirBestiario()">${ic('folder')} Abrir meu bestiário pessoal</button>`; }
-  return `<div class="bar"><h2 style="font-size:1.6rem;margin:0;display:flex;gap:8px;align-items:center">${ic('book')} Compêndio</h2><div class="grow"></div><button class="icon-btn" onclick="openManual()">${ic('scroll')} Manual</button></div>
+  return `<div class="bar"><h2 style="font-size:1.6rem;margin:0;display:flex;gap:8px;align-items:center">${ic('book')} Manual</h2><div class="grow"></div><button class="icon-btn" onclick="openManual()">${ic('scroll')} Livro de regras</button></div>
   ${artBanner({cls:'sm',bg:mapaBg('biblioteca'),pos:'50% 50%',kick:'Regras do Manual Básico',t:'Tudo o que existe em Steel Blood',sub:'Habilidades, magias, itens, encantamentos, condições e manobras. Busque ou navegue pelas abas.'})}
   <div class="srch" style="margin:4px 0 8px">${ic('search')}<input class="t" id="cpq" placeholder="Buscar em ${esc(CP_TABS.find(t=>t[0]===CP.tab)[1].toLowerCase())}" value="${esc(CP.q)}" oninput="CP.q=this.value;const p=this.selectionStart;render();const i=$('#cpq');i.focus();i.setSelectionRange(p,p)"></div>
   <div class="scroller" role="tablist">${CP_TABS.map(([k,l,i])=>`<button class="chip ${CP.tab===k?'on':''}" role="tab" aria-selected="${CP.tab===k}" onclick="CP.tab='${k}';CP.q='';render()">${ic(i)}${l}</button>`).join('')}</div>
@@ -4594,7 +4791,7 @@ try{
         NET.eventos=snap.docs.map(d=>({id:d.id,...d.data()}));
         const chs=snap.docChanges().filter(ch=>ch.type==='added'&&!ch.doc.metadata.hasPendingWrites).map(ch=>ch.doc.data());
         if(view.screen==='mapa'){ chs.filter(x=>x.tipo==='ping'&&x.de!==me()&&Date.now()-(x.em||0)<20000).forEach(x=>window.mapaSinal&&mapaSinal(x)); if(chs.some(x=>x.tipo==='area')) window.mapaAtualizou&&mapaAtualizou(false); try{ window.mapaEventos&&mapaEventos(chs); }catch(e){} }
-        if(view.screen==='mesa'&&chs.length&&chs.every(x=>x.tipo==='ping'||x.tipo==='area')) return;
+        if(view.screen==='mesa'&&chs.length&&chs.every(x=>x.tipo==='ping'||x.tipo==='area'||x.tipo==='rota')) return;
         if(view.screen==='mesa'){ const a=document.activeElement; if(a&&a.id==='mchat'&&$('#mlog')) $('#mlog').innerHTML=eventosLog(); else softRender(); if(novos&&novos<5&&NET.eventos[0]&&NET.eventos[0].de!==me()) sfx('aviso'); }
       },warn));
       /* mensagens privadas (sussurros) e entregas do mestre: só quem mandou e quem recebeu leem */
