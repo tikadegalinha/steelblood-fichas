@@ -422,8 +422,8 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
 .guia .ga svg.i{width:16px;height:16px;flex:none}
 .guia .gx{border:0;background:none;color:inherit;opacity:.7;padding:4px 8px 4px 4px;font-size:1.05rem;line-height:1;cursor:pointer}
 .guia .gx:hover{opacity:1}
-body.guias .bar{top:var(--gh,44px);padding-top:10px}
-body.guias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(--gh,44px) - 16px)}
+body.comguias .bar{top:var(--gh,44px);padding-top:10px}
+body.comguias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(--gh,44px) - 16px)}
 /* heróis */
 .hhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:6px}
 .hhead .cover{width:120px;margin:0;transform:rotate(2deg);box-shadow:5px 5px 0 var(--blood)}
@@ -1848,9 +1848,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060256 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060300 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612060256', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612060300', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2938,7 +2938,7 @@ function renderGuias(){ const el=$('#guias'); if(!el) return; const info=guiaInf
     while(GUIAS.length>6){ const velho=GUIAS.filter(x=>x.k!==info.k).sort((a,b)=>a.t-b.t)[0]; GUIAS=GUIAS.filter(x=>x!==velho); } }
   GUIA_AT=info?info.k:'';
   const mostra=GUIAS.length>1||(GUIAS.length===1&&GUIAS[0].k!==GUIA_AT);
-  el.hidden=!mostra; document.body.classList.toggle('guias',mostra); if(!mostra){ el.innerHTML=''; return; }
+  el.hidden=!mostra; document.body.classList.toggle('comguias',mostra); if(!mostra){ el.innerHTML=''; return; }
   el.innerHTML=`<div class="in" role="tablist" aria-label="Guias abertas"><span class="gl">Abertos</span>${GUIAS.map(g=>`<div class="guia ${g.k===GUIA_AT?'on':''}"><button class="ga" role="tab" aria-selected="${g.k===GUIA_AT}" onclick="guiaIr('${g.k}')" title="${esc(g.l)}">${ic(g.i)}<span>${esc(g.l)}</span></button><button class="gx" onclick="guiaFechar('${g.k}')" aria-label="Fechar a guia ${esc(g.l)}" title="Fechar guia">×</button></div>`).join('')}</div>`;
   document.body.style.setProperty('--gh',el.offsetHeight+'px');
   const on=el.querySelector('.guia.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'}); }
