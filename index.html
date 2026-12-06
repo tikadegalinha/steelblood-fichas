@@ -2059,14 +2059,15 @@ function sfx(k){ try{ if(CFG.som&&SFX[k]) SFX[k](); }catch(e){} try{ if(CFG.vib&
 let VOZ=null, vozAudio=null, vozUlt=0;
 fetch('voz/voz.json').then(r=>r.ok?r.json():null).then(j=>{ VOZ=j; }).catch(()=>{});
 function vozVol(){ return Math.max(0,Math.min(1,(CFG.geral/100)*(CFG.volVoz/100))); }
-function fala(ev,chance=1,forcar){ if(!CFG.voz||!VOZ||!(VOZ[ev]||[]).length) return false; if((ev==='piada'||ev==='dica')&&!CFG.piadas&&!forcar) return false;
+function fala(ev,chance=1,forcar){ if(!CFG.voz||!VOZ||!(VOZ[ev]||[]).length) return false; if((ev==='piada'||ev==='dica'||ev==='embolado')&&!CFG.piadas&&!forcar) return false;
   if(!forcar&&(Math.random()>chance||Date.now()-vozUlt<3500)) return false; vozUlt=Date.now();
   const l=VOZ[ev], x=l[Math.floor(Math.random()*l.length)];
   try{ if(vozAudio){ vozAudio.onended=vozAudio.onerror=vozAudio.onpause=null; vozAudio.pause(); } vozAudio=new Audio('voz/'+(x.f||x)); vozAudio.volume=vozVol();
+    if(ev==='embolado'){ vozAudio.preservesPitch=false; vozAudio.playbackRate=.86+Math.random()*.08; }
     if(BUS.mus){ BUS.mus.gain.setTargetAtTime(CFG.volMus/100*.15,AC.currentTime,.2); const volta=()=>aplicarVolumes(); vozAudio.onended=volta; vozAudio.onerror=volta; vozAudio.onpause=volta; }
     vozAudio.play().catch(()=>{}); }catch(e){} return true; }
 /* fala de passatempo: uma piada ou uma dica */
-function falaSolta(chance){ return fala(Math.random()<.55&&VOZ&&VOZ.piada?'piada':'dica',chance); }
+function falaSolta(chance){ const r=Math.random(); return fala(r<.14&&VOZ&&VOZ.embolado?'embolado':r<.6&&VOZ&&VOZ.piada?'piada':'dica',chance); }
 
 /* Música de fundo feita na hora (sem arquivos): taverna, masmorra e combate */
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -2112,9 +2113,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060327 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060332 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612060327', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612060332', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }

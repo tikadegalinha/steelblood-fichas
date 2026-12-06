@@ -366,5 +366,39 @@
                    "f":  "xp_4.mp3",
                    "t":  "Experiência ganha. Pena que não dá pra trocar por juízo."
                }
-           ]
+           ],
+    "embolado":  [
+                     {
+                         "f":  "embolado_1.mp3",
+                         "t":  "Ééé... rola o dado aí, rapaz... hic... não, peraí, o outro dado... o que tem pontinho."
+                     },
+                     {
+                         "f":  "embolado_2.mp3",
+                         "t":  "Quem... quem pediu mais uma rodada de hidromel? Fui eu? Fui eu. Sou o narrador. Eu narro... hic."
+                     },
+                     {
+                         "f":  "embolado_3.mp3",
+                         "t":  "Tá vendo dois goblins? Eu tô vendo quatro. Rola iniciativa pros quatro, que eu não sei qual é o de verdade."
+                     },
+                     {
+                         "f":  "embolado_4.mp3",
+                         "t":  "Hmmm... onde é que eu tava? Ah, é... um dragão. Ou uma galinha. Grande. Muito grande... hic."
+                     },
+                     {
+                         "f":  "embolado_5.mp3",
+                         "t":  "Mestre, mestre... me dá um teste de equilíbrio aqui, que eu acho que eu vou falhar."
+                     },
+                     {
+                         "f":  "embolado_6.mp3",
+                         "t":  "Eu amo vocês, sabia? Mesmo o bardo. Principalmente o bardo... não, mentira, o bardo não."
+                     },
+                     {
+                         "f":  "embolado_7.mp3",
+                         "t":  "Shhh... silêncio... tem um monstro ali... ah não, é o meu reflexo na caneca."
+                     },
+                     {
+                         "f":  "embolado_8.mp3",
+                         "t":  "Taverneiro! Mais uma... e põe na conta do paladino, que ele nunca bebe mesmo... hic."
+                     }
+                 ]
 }
