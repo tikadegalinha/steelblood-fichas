@@ -456,6 +456,50 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
 .guia .gx:hover{opacity:1}
 body.comguias .bar{top:var(--gh,44px);padding-top:10px}
 body.comguias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(--gh,44px) - 16px)}
+/* faixas de arte em estilo HQ (capa do manual e mapas da biblioteca) */
+.kickt{display:inline-block;background:var(--blood);color:#fff;font:800 .7rem var(--body);letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border:2px solid #000;box-shadow:2px 2px 0 #000;transform:rotate(-2deg)}
+.hart{position:relative;overflow:hidden;isolation:isolate;border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--blood);background:#140d0b;color:#F4E9D6;margin:8px 0 16px;min-height:170px;display:flex;align-items:flex-end}
+.hart>.bg{position:absolute;inset:-3%;background:var(--img) var(--pos,center)/cover no-repeat;z-index:-3;transition:transform 7s ease}
+.hart:hover>.bg{transform:scale(1.05)}
+.hart::before{content:'';position:absolute;inset:0;z-index:-2;background:linear-gradient(95deg,rgba(12,7,6,.96) 0%,rgba(12,7,6,.84) 38%,rgba(12,7,6,.38) 70%,rgba(12,7,6,.08) 100%)}
+.hart::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(rgba(0,0,0,.5) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(0deg,rgba(200,55,45,.28),transparent 40%)}
+.hart .in{padding:18px 22px 18px;max-width:min(680px,66%);position:relative}
+.hart h1{color:#F7EDDC;margin:10px 0 2px;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1;text-shadow:3px 3px 0 #000,0 0 22px rgba(200,55,45,.5)}
+.hart h1::after{content:'';display:block;width:90px;height:5px;background:var(--blood);margin-top:9px;box-shadow:3px 3px 0 #000}
+.hart p{margin:8px 0 0;color:#E4D4BA;font-size:.97rem;line-height:1.42}
+.hart.sm{min-height:128px}
+.hart.sm h1{font-size:clamp(1.8rem,5vw,2.6rem)}
+.hart.sm .in{max-width:min(760px,82%)}
+.hart.home{min-height:270px}
+.hart.home .in{max-width:min(640px,calc(100% - 220px))}
+.hart .cover{position:absolute;right:28px;top:18px;width:158px;margin:0;border-color:#000;box-shadow:6px 6px 0 var(--blood),0 10px 30px rgba(0,0,0,.6);transform:rotate(3deg);transition:transform .35s}
+.hart .cover:hover{transform:rotate(0) scale(1.04)}
+.balao{position:relative;margin-top:16px;background:#F7EDDC;color:#1a1310;border:2.5px solid #000;border-radius:14px;padding:9px 46px 10px 13px;box-shadow:4px 4px 0 #000;font-size:.9rem;line-height:1.38;max-width:540px}
+.balao::before{content:'';position:absolute;left:26px;top:-10px;width:15px;height:15px;background:#F7EDDC;border-left:2.5px solid #000;border-top:2.5px solid #000;transform:rotate(45deg)}
+.balao b{display:block;font:400 .82rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--blood);margin-bottom:2px}
+.balao button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:2px solid #000;background:var(--gold);color:#000;border-radius:50%;width:30px;height:30px;font-weight:800;font-size:1rem;line-height:1;cursor:pointer;box-shadow:2px 2px 0 #000}
+.balao button:active{transform:translateY(-50%) translate(1px,1px);box-shadow:1px 1px 0 #000}
+@media(max-width:640px){
+  .hart::before{background:linear-gradient(0deg,rgba(12,7,6,.96) 0%,rgba(12,7,6,.8) 55%,rgba(12,7,6,.35) 100%)}
+  .hart .in,.hart.sm .in,.hart.home .in{max-width:100%;padding:16px}
+  .hart.home{min-height:230px}
+  .hart .cover{width:78px;right:12px;top:12px}
+  .hart.home .in{padding-top:70px}
+}
+.espreita{margin:24px 0 6px}
+.esph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.esph h2{margin:0;font-size:1.55rem}
+.espl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;padding:2px 4px 8px}
+@media(max-width:900px){.espl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.espc{position:relative;padding:0;border:3px solid var(--line);border-radius:4px;background:#d9d6d2;aspect-ratio:3/4;overflow:hidden;box-shadow:4px 4px 0 var(--shadow);transform:rotate(var(--r,0deg));transition:transform .2s,box-shadow .2s;cursor:pointer}
+.espc:hover,.espc:focus-visible{transform:rotate(0) translateY(-4px);box-shadow:6px 8px 0 var(--blood)}
+.espc img{width:100%;height:100%;object-fit:cover;display:block}
+.espc span{position:absolute;left:0;right:0;bottom:0;background:#000;color:#F4E9D6;font:700 .76rem var(--body);padding:5px 6px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.espc.sk{background:var(--soft);cursor:default;animation:atualInd 1s infinite alternate}
+.espbig{margin:-4px 0 10px}
+.espbig img{width:100%;max-height:58vh;object-fit:contain;border:3px solid var(--line);border-radius:4px;box-shadow:5px 5px 0 var(--blood);background:#d9d6d2;display:block}
+/* a capa do manual, bem apagada, no fundo da tela (só em telas grandes) */
+@media(min-width:1000px){ body::before{content:'';position:fixed;right:-60px;bottom:-40px;width:560px;height:800px;background:var(--capa) center/cover no-repeat;opacity:.06;filter:grayscale(1) contrast(1.2);pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(200deg,transparent 5%,#000 60%);mask-image:linear-gradient(200deg,transparent 5%,#000 60%)} }
 /* heróis */
 .hhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:end;margin-top:6px}
 .hhead .cover{width:120px;margin:0;transform:rotate(2deg);box-shadow:5px 5px 0 var(--blood)}
@@ -926,6 +970,7 @@ function render(){
   app.classList.toggle('wide',WIDE.includes(view.screen)); app.classList.toggle('mapaw',view.screen==='mapa');
   document.body.classList.toggle('sub',!tabs.hidden||!!document.querySelector('#app .nowbar'));
   renderNav(); renderGuias();
+  if(view.screen==='list') espreitaPreencher();
 }
 function setTab(t){ view.tab=t; render(); window.scrollTo(0,0); }
 function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados). ${BIB_CREDITO}</p>`; }
@@ -1900,7 +1945,7 @@ function manualScreen(){
     body=`<p class="muted small">${hits.length} resultado(s)</p>`+(hits.slice(0,60).map(sec).join('')||'');
   } else { const c=DATA.manual[man.cap]; body=c.secs.map(sec).join(''); }
   return `<div class="bar"><button class="icon-btn" onclick="view.screen=view.prev||'list';render()">‹ Voltar</button><div class="grow"></div></div>
-  <h1 class="step-title">${ic('book')}Manual</h1><div class="rule"></div>
+  ${artBanner({cls:'sm',bg:mapaBg('torre-mago'),pos:'50% 50%',kick:'Cezar Guida de Carvalho',t:'Manual Básico',sub:'As regras de Steel Blood, resumidas e organizadas por capítulo.'})}
   <input class="t" id="mq" placeholder="Buscar regra, habilidade, magia ou item" value="${esc(man.q)}" oninput="man.q=this.value;const p=this.selectionStart;render();const i=$('#mq');i.focus();i.setSelectionRange(p,p)" style="margin:8px 0">
   ${q?'':`<div class="scroller">${DATA.manual.map((c,i)=>`<button class="chip ${man.cap===i?'on':''}" onclick="man.cap=${i};render()">${esc(c.cap)}</button>`).join('')}</div>`}
   <div class="plate">${body}</div>
@@ -1949,8 +1994,7 @@ function openMesas(){ if(!NET.user){ accountBox(); aerr('Entre na sua conta para
 function mesasScreen(){
   const ms=NET.mesas;
   return `<div class="bar"><button class="icon-btn" onclick="back()">‹ Fichas</button><div class="grow"></div></div>
-  <h1 style="font-size:2.4rem;margin-top:8px">Mesas</h1><div class="rule"></div>
-  <p class="muted">O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.</p>
+  ${artBanner({cls:'sm',bg:mapaBg('taverna'),pos:'50% 45%',kick:'Mesas online',t:'Mesas',sub:'O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.'})}
   <div class="row wrap"><button class="btn red" onclick="newMesa()">${ic('plus')} Criar mesa</button><button class="btn" onclick="joinMesaAsk()">Entrar com código</button><button class="btn ghost" onclick="openCombat()">${ic('swords')} Combate avulso</button></div>
   ${ms.length?ms.map(m=>`<button class="plate" style="display:block;width:100%;text-align:left;cursor:pointer" onclick="openMesa('${esc(m.id)}')"><h3 style="margin:0">${esc(m.nome)}</h3><div class="muted small">${m.papel==='mestre'?'Você é o mestre':'Você joga'} · código <b>${esc(m.id)}</b></div></button>`).join(''):`<div class="plate"><p class="muted" style="margin:0">Você ainda não está em nenhuma mesa.</p></div>`}${credit()}`;
 }
@@ -2113,9 +2157,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060332 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612060340 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612060332', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612060340', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -3238,6 +3282,27 @@ function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,de
   ${cond.length?`<div>${cond.map(x=>`<span class="tag warn">${esc(x)}</span>`).join('')}</div>`:''}`
   :`<div class="wipbox">Ficha incompleta: passo ${step} de ${STEPS.length} (${STEPS[step-1]}). <div class="progress">${STEPS.map((_,i)=>`<div class="${i<step?'on':''}"></div>`).join('')}</div><button class="btn red sm" style="margin-top:8px" onclick="openChar('${c.id}')">Continuar criação</button></div>`}
   </div></div>`; }
+/* ---------- artes: faixas de HQ, balão do narrador e criaturas do dia ---------- */
+try{ document.documentElement.style.setProperty('--capa','url('+COVER+')'); }catch(e){}
+function artBanner(o){ return `<section class="hart ${o.cls||''}" style="--img:${o.bg};--pos:${o.pos||'center'}"><div class="bg" aria-hidden="true"></div><div class="in">${o.kick?`<span class="kickt">${o.kick}</span>`:''}<h1>${o.t}</h1>${o.sub?`<p>${o.sub}</p>`:''}${o.extra||''}</div>${o.side||''}</section>`; }
+const mapaBg=n=>`url('biblioteca/mapas/${n}.jpg')`;
+const BALAO_FIXO=['Perdido no combate? Abra a ficha e toque em "O que eu faço agora?".','O modo simples deixa só os botões grandes. Ótimo para quem está começando.','Dá para abrir o compêndio numa guia e continuar na mesa ao mesmo tempo.','Na aba Equipamento você encanta armas e cria itens do seu jeito.','Levou um golpe? Toque em "Levei dano" e o app desconta a armadura por você.','Todo grupo tem um mártir. Se você não sabe quem é, é você.'];
+let BALAO_I=-1;
+function balaoLista(){ const v=(VOZ&&[...(VOZ.dica||[]),...(CFG.piadas?(VOZ.piada||[]):[])].map(x=>x&&x.t).filter(Boolean))||[]; return [...BALAO_FIXO,...v]; }
+function balaoTexto(){ const l=balaoLista(); if(BALAO_I<0) BALAO_I=Math.floor(Math.random()*l.length); return l[BALAO_I%l.length]; }
+function balaoOutro(){ const l=balaoLista(); let n; do{ n=Math.floor(Math.random()*l.length); }while(l.length>1&&n===BALAO_I%l.length); BALAO_I=n; const el=$('#balao .tx'); if(el) el.textContent=l[n]; }
+function balaoHTML(){ return `<div class="balao" id="balao" aria-live="polite"><b>O narrador diz</b><span class="tx">${esc(balaoTexto())}</span><button onclick="balaoOutro()" aria-label="Outra frase do narrador" title="Outra frase">↻</button></div>`; }
+let ESP=[];
+function espreitaHTML(){ return `<section class="espreita"><div class="esph"><span class="kickt">À espreita</span><h2>Quem anda rondando hoje</h2><span class="muted small">Muda todo dia. Toque para ver de perto.</span></div><div class="espl" id="espl">${'<div class="espc sk"></div>'.repeat(6)}</div></section>`; }
+function espreitaPreencher(){ if(!$('#espl')) return; bibCarregar().then(l=>{ const el=$('#espl'); if(!el) return;
+    const p=(l||[]).filter(x=>/^ilustracoes\//.test(x.arquivo||'')&&/Monstro|Sobrenatural|Morto-vivo|Fera/.test(x.cat||''));
+    if(!p.length){ const sec=el.closest('.espreita'); if(sec) sec.remove(); return; }
+    const d=new Date(); let sd=d.getFullYear()*372+d.getMonth()*31+d.getDate(); const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+    const pick=[], usados=new Set(); while(pick.length<6&&usados.size<p.length){ const i=Math.floor(rnd()*p.length); if(!usados.has(i)){ usados.add(i); pick.push(p[i]); } }
+    ESP=pick; el.innerHTML=pick.map((x,i)=>`<button class="espc" onclick="espVer(${i})" style="--r:${(i%2?1:-1)*(.8+(i%3)*.6)}deg" aria-label="${esc(x.nome)}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button>`).join(''); }).catch(()=>{}); }
+function espVer(i){ const x=ESP[i]; if(!x) return;
+  modal(`<div class="espbig"><img src="biblioteca/${esc(x.arquivo)}" alt="${esc(x.desc||x.nome)}"></div><h2>${esc(x.nome)}</h2><p class="muted" style="margin:4px 0 12px">${esc(x.cat||'')}${x.desc?' · '+esc(x.desc):''}</p>
+  <div style="display:grid;gap:8px"><button class="btn red full" onclick="closeModal();nav('mestre')">${ic('crown')} Usar no Mestre (fichas e encontros)</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
 function listScreen(){
   const all=store.chars, cs=heroFiltered();
   /* só o que é desta tela: mesas, compêndio, manual, dados, gerador e mapa ficam na barra de navegação */
@@ -3245,8 +3310,10 @@ function listScreen(){
   const niveis=[...new Set(all.map(c=>c.nivel))].sort((a,b)=>a-b);
   const mesas=[...new Set(all.flatMap(c=>c.mesas||[]))];
   return `${topBar()}
-  <div class="hhead"><div><h1>Seus heróis</h1><div class="rule"></div><p class="muted" style="margin:4px 0 0">${all.length?`${all.length} ${all.length>1?'fichas guardadas':'ficha guardada'}${NET.user?' na sua conta':' neste aparelho'}.`:'Nenhuma ficha ainda. Comece criando seu primeiro personagem.'}</p></div>
-  <div class="cover"><img src="${COVER}" alt="Capa do Manual Básico de Steel Blood: uma guerreira de cabelos ruivos com um machado, montada num dragão vermelho"></div></div>
+  ${artBanner({cls:'home',bg:'var(--capa)',pos:'50% 34%',kick:'Steel Blood · Manual Básico',t:'Seus heróis',
+    sub:all.length?`${all.length} ${all.length>1?'fichas guardadas':'ficha guardada'}${NET.user?' na sua conta':' neste aparelho'}.`:'Nenhuma ficha ainda. Comece criando seu primeiro personagem.',
+    extra:balaoHTML(),
+    side:`<div class="cover"><img src="${COVER}" alt="Capa do Manual Básico de Steel Blood: uma guerreira de cabelos ruivos com um machado, montada num dragão vermelho"></div>`})}
   <div class="quick" role="group" aria-label="Atalhos rápidos">${quick.map(([i,l,f,red])=>`<button class="qbtn ${red?'red':''}" onclick="${f}">${ic(i)}${l}</button>`).join('')}</div>
   ${all.length?`<div class="filters"><div class="srch">${ic('search')}<input class="t" id="hq" placeholder="Buscar por nome ou conceito" value="${esc(UI.q)}" oninput="UI.q=this.value;heroRefresh()" aria-label="Buscar personagem"></div>
   <div class="vtog" role="group" aria-label="Visualização"><button class="${UI.view==='lista'?'on':''}" onclick="UI.view='lista';saveUI();render()" aria-label="Lista" aria-pressed="${UI.view==='lista'}">${ic('list')}</button><button class="${UI.view==='grade'?'on':''}" onclick="UI.view='grade';saveUI();render()" aria-label="Grade" aria-pressed="${UI.view==='grade'}">${ic('grid')}</button></div>
@@ -3255,6 +3322,7 @@ function listScreen(){
   <select class="t" aria-label="Ordenar" onchange="UI.ord=this.value;saveUI();heroRefresh()">${[['recentes','Mais recentes'],['nome','Nome (A–Z)'],['nivel','Maior nível'],['status','Em criação primeiro']].map(([v,l])=>`<option value="${v}" ${UI.ord===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <div id="hlist">${heroListHTML(cs)}</div>`
   :`<div class="plate empty-state">${ic('d6')}<h2 style="justify-content:center">Uma nova aventura vai começar</h2><p class="intro">Monte seu personagem em quatro passos. O app faz as contas de vida, mana e defesa, e rola os dados por você.</p><button class="btn red full" onclick="newChar()">${ic('plus')} Criar primeiro personagem</button><button class="btn full" style="margin-top:10px" onclick="prontosBox()">${ic('star')} Pegar um personagem pronto</button><button class="btn ghost full" style="margin-top:10px" onclick="importChar()">Importar uma ficha</button></div>`}
+  ${espreitaHTML()}
   ${credit()}`;
 }
 function heroListHTML(cs){ if(!cs.length) return `<div class="plate empty-state">${ic('search')}<p style="margin:6px 0 0"><b>Nenhum herói encontrado.</b><br><span class="muted small">Mude a busca ou os filtros.</span></p><button class="btn ghost sm" style="margin-top:8px" onclick="UI.q='';UI.nivel='';UI.mesa='';saveUI();render()">Limpar filtros</button></div>`;
@@ -3321,6 +3389,7 @@ SCREENS.compendio=function(){
       as.map(([k,a])=>`<div class="rowline"><span class="npcmini">${ic(GRUPO_ICON[a.grupo]||'skull')}</span><div class="grow"><b>${esc(a.nome)}</b><div class="small muted">${esc(GRUPOS[a.grupo])} · tipo ${esc(a.tipo)} · ${esc(FUNCOES[a.funcao].nome)}</div></div><button class="btn sm" onclick="abrirGerador({arq:'${k}'})">Gerar</button></div>`).join('')+
       `<button class="btn red full" style="margin-top:10px" onclick="nav('mestre');abrirBestiario()">${ic('folder')} Abrir meu bestiário pessoal</button>`; }
   return `<div class="bar"><h2 style="font-size:1.6rem;margin:0;display:flex;gap:8px;align-items:center">${ic('book')} Compêndio</h2><div class="grow"></div><button class="icon-btn" onclick="openManual()">${ic('scroll')} Manual</button></div>
+  ${artBanner({cls:'sm',bg:mapaBg('biblioteca'),pos:'50% 50%',kick:'Regras do Manual Básico',t:'Tudo o que existe em Steel Blood',sub:'Habilidades, magias, itens, encantamentos, condições e manobras. Busque ou navegue pelas abas.'})}
   <div class="srch" style="margin:4px 0 8px">${ic('search')}<input class="t" id="cpq" placeholder="Buscar em ${esc(CP_TABS.find(t=>t[0]===CP.tab)[1].toLowerCase())}" value="${esc(CP.q)}" oninput="CP.q=this.value;const p=this.selectionStart;render();const i=$('#cpq');i.focus();i.setSelectionRange(p,p)"></div>
   <div class="scroller" role="tablist">${CP_TABS.map(([k,l,i])=>`<button class="chip ${CP.tab===k?'on':''}" role="tab" aria-selected="${CP.tab===k}" onclick="CP.tab='${k}';CP.q='';render()">${ic(i)}${l}</button>`).join('')}</div>
   ${filt}<div class="plate"><p class="small muted" style="margin:0 0 4px">${n} ${n===1?'resultado':'resultados'}</p>${list||`<div class="empty-state">${ic('search')}<p class="muted">Nada encontrado com "${esc(CP.q)}".</p></div>`}</div>${credit()}`; };
@@ -3329,6 +3398,7 @@ SCREENS.compendio=function(){
 let DZ={n:2,mod:0,diff:'',mesa:''};
 SCREENS.dados=function(){ const ms=NET.mesas||[];
   return `<div class="bar"><h2 style="font-size:1.6rem;margin:0;display:flex;gap:8px;align-items:center">${ic('d6')} Dados</h2><div class="grow"></div></div>
+  ${artBanner({cls:'sm',bg:mapaBg('arena'),pos:'50% 50%',kick:'2d6 contra a dificuldade',t:'Que os dados decidam',sub:'Role, some os modificadores e mande o resultado para a mesa.'})}
   <div class="plate" id="dzres">${rollResultHTML(DZ.last||null,false)}</div>
   <div class="plate"><h2>${ic('d6')} Rolagem</h2>
   <label class="f">Quantidade de d6</label><div class="seg">${[1,2,3,4,5,6,8,10].map(n=>`<button class="${DZ.n===n?'on':''}" onclick="DZ.n=${n};render()">${n}</button>`).join('')}</div>
@@ -3773,7 +3843,7 @@ function npcTags(n,curto){ const D=DIFS[n.dif]; return `<span class="badge ${n.r
 SCREENS.mestre=function(){ limparSoltos(); const salvos=BEST.npcs.filter(n=>n.salvo); const cnt=k=>salvos.filter(n=>n.cat===k).length; const enc=BEST.enc&&BEST.enc.itens&&BEST.enc.itens.length;
   const rec=[...BEST.npcs].sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,4);
   return `${BAR('Ferramentas do Mestre','crown')}
-  <p class="muted" style="margin-top:0">Gere NPCs e criaturas, guarde no seu bestiário e monte encontros. Funciona sem mesa: você vincula as fichas a uma campanha depois. Tudo aqui é visível só para você.</p>
+  ${artBanner({cls:'sm',bg:mapaBg('covil-dragao'),pos:'50% 40%',kick:'Só você vê',t:'Atrás do escudo do mestre',sub:'Gere NPCs e criaturas, guarde no seu bestiário e monte encontros. Funciona sem mesa: você vincula as fichas a uma campanha depois.'})}
   <div class="tiles">
    <button class="tile big" onclick="abrirGerador()">${ic('bolt')}<b>Gerador de fichas</b><small>Rápido, avançado ou manual</small></button>
    <button class="tile big" onclick="abrirBestiario()">${ic('folder')}<b>Bestiário pessoal</b><small>${salvos.length} ${salvos.length===1?'criatura salva':'criaturas salvas'}</small></button>
