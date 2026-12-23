@@ -56,33 +56,106 @@ M.HABS={
  'Sentidos Aguçados':{t:P,desc:'+1d6 em testes de percepção.'},
  'Carismático':{t:P,desc:'+1d6 para convencer, blefar e intimidar.'},
  'Genialidade':{t:P,desc:'+1d6 em testes de conhecimento e raciocínio.'},
+ 'Pontos de Mana Extras':{t:P,nv:5,desc:'+20 de mana máxima.'},
+ 'Pontos de Vida Extras':{t:P,nv:5,desc:'+20 de vida máxima.'},
+ 'Saúde de Ferro':{t:P,desc:'Imune a veneno.'},
  'Mente de Ferro':{t:P,desc:'Imune a medo e a efeitos mentais.'},
  'Companheiro Animal':{t:P,desc:'Um lobo fiel luta ao seu lado nos combates.'},
  'Elementalista':{t:P,nota:1,desc:'Magias do seu elemento custam 5 a menos (mínimo 5).'},
- 'Tiro de Energia':{t:G,custo:0,desc:'Truque. Inteligência + 1d6 de dano a até 6 casas. Não gasta mana.'},
- 'Incinerar':{t:G,custo:10,el:'Fogo',desc:'Inteligência + 2d6 de Fogo a até 6 casas. O alvo fica Queimado.'},
- 'Ataque Mágico':{t:G,custo:10,el:'*',desc:'Inteligência + 2d6 a até 6 casas, no seu elemento.'},
- 'Ataque Mágico Superior':{t:G,custo:15,el:'*',req:3,desc:'Inteligência + 4d6 a até 13 casas, no seu elemento.'},
- 'Bola de Fogo':{t:G,custo:20,el:'Fogo',req:3,desc:'Inteligência + 4d6 de Fogo em todos numa área de 5×5 casas. Pega aliados também.'},
- 'Raio Sagrado':{t:G,custo:15,el:'Luz',desc:'Inteligência + 4d6 de Luz a até 13 casas. Dano dobrado contra mortos-vivos.'},
- 'Enxame de Trovões':{t:G,custo:15,el:'Ar',desc:'Inteligência + 2d6 a até 6 casas. O alvo fica Atordoado por 1 rodada.'},
- 'Congelar':{t:G,custo:10,el:'Água',desc:'Toque: o alvo testa Força ou fica Paralisado por 2 rodadas.'},
- 'Roubo de Vida':{t:G,custo:15,el:'Trevas',desc:'Toque: Força + 2d6 e você recupera metade do dano em vida.'},
- 'Cura Mágica':{t:G,custo:20,el:'Luz',desc:'Cura 20 de vida, em você ou em um aliado ao lado.'},
- 'Proteção Mágica':{t:G,custo:10,el:'*',desc:'Reduz em 3 todo dano recebido até o fim do combate.'}};
+ 'Tiro de Energia':{t:G,custo:0,desc:'Truque. Inteligência + 1d6 de dano a até 6 casas. Não gasta mana.',m:{id:'tiro',d:1}}};
+/* magias: nome, elemento, custo, pré-requisito, nível, descrição, como funciona em combate.
+   Pré-requisitos e níveis seguem o Manual Básico. 1 casa = 1,5 m. */
+const PARA='O alvo testa Força ou fica Paralisado', CAI='O alvo testa Força ou cai no chão.';
+for(const [n,el,custo,pre,nv,desc,mg] of [
+ ['Ataque Mágico','*',10,'',1,'Inteligência + 2d6 a até 6 casas, no seu elemento.',{d:2}],
+ ['Ataque Mágico Superior','*',15,'Ataque Mágico',1,'Inteligência + 4d6 a até 13 casas, no seu elemento.',{d:4,alc:13}],
+ ['Ataque Mágico Supremo','*',25,'Ataque Mágico Superior',5,'Inteligência + 8d6 a qualquer distância, no seu elemento.',{d:8,alc:20}],
+ ['Flechas Elementais','*',20,'Ataque Mágico',1,'Inteligência + 3d6 em vários alvos: um para cada ponto de Inteligência, a até 6 casas.',{d:3,multi:1}],
+ ['Flechas Elementais Superior','*',30,'Ataque Mágico Superior',5,'Inteligência + 6d6 em vários alvos: um para cada ponto de Inteligência, a até 13 casas.',{d:6,alc:13,multi:1}],
+ ['Aumento de Dano','*',10,'',1,'Seus ataques com arma causam +4 de dano até o fim do combate.',{tipo:'buff',buff:'dano',val:4}],
+ ['Aumento de Dano Superior','*',20,'Aumento de Dano',5,'Seus ataques com arma causam +8 de dano até o fim do combate.',{tipo:'buff',buff:'dano',val:8}],
+ ['Proteção Mágica','*',10,'',1,'Reduz em 3 todo dano recebido até o fim do combate.',{tipo:'buff',buff:'protecao',val:3}],
+ ['Proteção Mágica Superior','*',20,'Proteção Mágica',5,'Reduz em 6 todo dano recebido até o fim do combate.',{tipo:'buff',buff:'protecao',val:6}],
+ ['Fogo Amigo','*',10,'',1,'Suas magias em área deixam de ferir aliados até o fim do combate.',{tipo:'buff',buff:'amigo',val:1}],
+ ['Recuperar Mana','*',0,'',1,'Troca 10 de vida por 10 de mana.',{tipo:'troca',pv:10,pmGanho:10}],
+ ['Recuperar Mana Superior','*',0,'Recuperar Mana',5,'Troca 20 de vida por 30 de mana.',{tipo:'troca',pv:20,pmGanho:30}],
+ ['Incinerar','Fogo',10,'',1,'Inteligência + 2d6 a até 6 casas. O alvo fica Queimado.',{d:2,ef:'queima'}],
+ ['Lanças de Fogo','Fogo',15,'Incinerar',1,'Dispara 1d6 lanças a até 6 casas. Cada uma causa Inteligência + 1d6.',{d:1,vezes:6}],
+ ['Bola de Fogo','Fogo',20,'Incinerar',1,'Inteligência + 4d6 em todos numa área de 5×5 casas. Pega aliados também.',{tipo:'area',d:4,alc:13,raio:2}],
+ ['Baforada','Fogo',20,'Incinerar',1,'Inteligência + 3d6 em todos à sua frente, até 6 casas. Queima. Pega aliados também.',{d:3,cone:1,ef:'queima'}],
+ ['Tempestade de Chamas','Fogo',20,'Incinerar',1,'Inteligência + 4d6 em todos a até 2 casas de você. Pega aliados também.',{tipo:'aura',d:4,raio:2}],
+ ['Dragão de Fogo','Fogo',20,'Incinerar',1,'Inteligência + 3d6 em vários alvos: um para cada ponto de Inteligência, a até 6 casas.',{d:3,multi:1}],
+ ['Fogo-fátuo','Fogo',20,'',1,'Todos os inimigos a até 6 casas testam Agilidade ou ficam Queimados.',{tipo:'aura',d:-1,auto:1,raio:6,ef:'queima',testa:'agi',soIni:1}],
+ ['Toque Flamejante','Fogo',15,'',1,'Quem atacar você de perto sofre 5 de dano. Dura até o fim do combate.',{tipo:'buff',buff:'espinho',val:5}],
+ ['Golpe Flamejante','Fogo',15,'Toque Flamejante',1,'Ataque com a arma que causa +8 de dano e Queima. Usa Força ou Agilidade.',{golpe:8,ef:'queima'}],
+ ['Baforada Superior','Fogo',30,'Baforada',5,'Inteligência + 6d6 em todos à sua frente, até 6 casas. Queima. Pega aliados também.',{d:6,cone:1,ef:'queima'}],
+ ['Dragão de Fogo Superior','Fogo',30,'Dragão de Fogo',5,'Inteligência + 6d6 em vários alvos: um para cada ponto de Inteligência, a até 13 casas.',{d:6,alc:13,multi:1}],
+ ['Explosão','Fogo',30,'Bola de Fogo',5,'Inteligência + 8d6 em todos numa área de 7×7 casas. Pega aliados também.',{tipo:'area',d:8,alc:20,raio:3}],
+ ['Congelar','Água',10,'',1,'Toque. '+PARA+' por 2 rodadas.',{alc:1,d:-1,auto:1,ef:'paralisa',n:2}],
+ ['Pulso D’água','Água',15,'',1,'Inteligência + 3d6 a até 6 casas.',{d:3}],
+ ['Rajada de Gelo','Água',15,'Congelar',1,'Inteligência + 3d6 a até 6 casas. '+PARA+' por 1 rodada.',{d:3,ef:'paralisa',n:1}],
+ ['Golpe Glacial','Água',20,'Congelar',1,'Ataque com a arma que causa +8 de dano. '+PARA+' por 1 rodada. Usa Força ou Agilidade.',{golpe:8,ef:'paralisa',n:1}],
+ ['Fios de Gelo','Água',20,'Congelar',1,'Todos a até 6 casas testam Força ou ficam Paralisados por 2 rodadas. Pega aliados também.',{tipo:'aura',d:-1,auto:1,raio:6,ef:'paralisa',n:2}],
+ ['Esfera D’água','Água',20,'Pulso D’água',1,'Inteligência + 4d6 numa área de 3×3 casas. Quem falhar num teste de Força cai. Pega aliados também.',{tipo:'area',d:4,alc:6,raio:1,ef:'cai'}],
+ ['Rajada de Gelo Superior','Água',25,'Rajada de Gelo',1,'Inteligência + 6d6 a até 13 casas. '+PARA+' por 2 rodadas.',{d:6,alc:13,ef:'paralisa',n:2}],
+ ['Explosão de Gelo','Água',30,'Rajada de Gelo',5,'Inteligência + 8d6 em todos a até 3 casas de você. Pega aliados também.',{tipo:'aura',d:8,raio:3}],
+ ['Vortex de Água','Água',30,'Esfera D’água',5,'Inteligência + 8d6 em todos à sua frente, até 6 casas. Pega aliados também.',{d:8,cone:1}],
+ ['Rajada de Vento','Ar',10,'',1,'Inteligência + 2d6 a até 6 casas. '+CAI,{d:2,ef:'cai'}],
+ ['Enxame de Trovões','Ar',15,'',1,'Inteligência + 2d6 a até 6 casas. O alvo fica Atordoado por 1 rodada.',{d:2,ef:'atordoa',n:1}],
+ ['Armadura Elétrica','Ar',15,'',1,'Quem atacar você de perto sofre 5 de dano. Dura até o fim do combate.',{tipo:'buff',buff:'espinho',val:5}],
+ ['Golpe Trovejante','Ar',15,'Armadura Elétrica',1,'Ataque com a arma que causa +8 de dano e Atordoa por 1 rodada. Usa Força ou Agilidade.',{golpe:8,ef:'atordoa',n:1}],
+ ['Ondas de Vento','Ar',15,'Rajada de Vento',1,'Dispara 1d6 lâminas a até 6 casas. Cada uma causa Inteligência + 1d6.',{d:1,vezes:6}],
+ ['Lâmina de Vácuo','Ar',20,'Rajada de Vento',1,'Inteligência + 3d6 a até 6 casas, com +1d6 para acertar.',{d:3,dadoExtra:1}],
+ ['Rajada de Vento Superior','Ar',20,'Rajada de Vento',1,'Inteligência + 3d6 em todos à sua frente, até 6 casas. Pode derrubar. Pega aliados também.',{d:3,cone:1,ef:'cai'}],
+ ['Dragão de Raio','Ar',20,'Enxame de Trovões',1,'Inteligência + 3d6 em vários alvos: um para cada ponto de Inteligência, a até 6 casas.',{d:3,multi:1}],
+ ['Eletricidade Estática','Ar',25,'',1,'Todos os inimigos a até 6 casas testam Força ou ficam Atordoados até o fim do combate.',{tipo:'aura',d:-1,auto:1,raio:6,ef:'atordoa',n:99,testa:'for',soIni:1}],
+ ['Enxame de Trovões Superior','Ar',25,'Enxame de Trovões',1,'Inteligência + 5d6 a até 13 casas. O alvo fica Atordoado por 1 rodada.',{d:5,alc:13,ef:'atordoa',n:1}],
+ ['Dragão de Raio Superior','Ar',30,'Dragão de Raio',5,'Inteligência + 6d6 em vários alvos: um para cada ponto de Inteligência, a até 13 casas.',{d:6,alc:13,multi:1}],
+ ['Enxame de Trovões Supremo','Ar',40,'Enxame de Trovões Superior',5,'Inteligência + 10d6 a qualquer distância. Atordoa por 2 rodadas.',{d:10,alc:20,ef:'atordoa',n:2}],
+ ['Aríete Mágico','Terra',10,'',1,'Inteligência + 2d6 a até 6 casas. '+CAI,{d:2,ef:'cai'}],
+ ['Punho de Pedra','Terra',10,'',1,'Toque: Força + 2d6. '+CAI+' Usa Força ou Agilidade para acertar.',{alc:1,corpo:1,d:2,ef:'cai'}],
+ ['Enraizar','Terra',10,'',1,PARA+' por 2 rodadas. Alcança 6 casas.',{d:-1,auto:1,ef:'paralisa',n:2}],
+ ['Mísseis de Pedra','Terra',15,'Aríete Mágico',1,'Três espinhos a até 6 casas. Cada um causa Inteligência + 1d6.',{d:1,vezes:3}],
+ ['Ferrão do Caçador','Terra',25,'Enraizar',1,'Inteligência + 3d6 em todos os inimigos a até 6 casas.',{tipo:'aura',d:3,raio:6,soIni:1}],
+ ['Dragão de Terra','Terra',25,'Mísseis de Pedra',5,'Cinco dragões a até 6 casas. Cada um causa Inteligência + 1d6.',{d:1,vezes:5}],
+ ['Terremoto','Terra',40,'Ferrão do Caçador',5,'Inteligência + 10d6 em todos a até 6 casas de você. Pega aliados também.',{tipo:'aura',d:10,raio:6}],
+ ['Cura Mágica','Luz',20,'',1,'Cura 20 de vida, em você ou em um aliado ao lado.',{id:'cura',tipo:'cura',alc:1,cura:20}],
+ ['Cura Mágica Superior','Luz',30,'Cura Mágica',5,'Cura 60 de vida, em você ou em um aliado ao lado.',{tipo:'cura',alc:1,cura:60}],
+ ['Aura de Cura','Luz',20,'Cura Mágica',1,'Cura 10 de vida em você e em todos os aliados a até 2 casas. Fere mortos-vivos.',{tipo:'auraCura',cura:10,raio:2}],
+ ['Aura de Cura Superior','Luz',30,'Aura de Cura',5,'Cura 30 de vida em você e em todos os aliados a até 3 casas. Fere mortos-vivos.',{tipo:'auraCura',cura:30,raio:3}],
+ ['Purificar','Luz',5,'',1,'Remove veneno, fogo e outras condições de você.',{tipo:'purifica'}],
+ ['Exorcismo','Luz',15,'',1,'Toque: um morto-vivo comum testa Força ou é destruído na hora. Não afeta os mais poderosos.',{alc:1,d:-1,auto:1,ef:'exorciza'}],
+ ['Raio Sagrado','Luz',15,'Exorcismo',1,'Inteligência + 4d6 a até 13 casas. Dano dobrado contra mortos-vivos.',{d:4,alc:13}],
+ ['Desintegração Caótica','Luz',20,'Exorcismo',1,'Inteligência + 4d6 em todas as criaturas malignas a até 6 casas: mortos-vivos e quem usa Trevas.',{tipo:'aura',d:4,raio:6,soMal:1,soIni:1,simples:1}],
+ ['Raio Sagrado Superior','Luz',25,'Raio Sagrado',1,'Inteligência + 8d6 a qualquer distância. Dano dobrado contra mortos-vivos.',{d:8,alc:20}],
+ ['Cegueira','Trevas',5,'',1,'Todos a até 3 casas testam Inteligência ou ficam Cegos por 1 rodada. Pega aliados também.',{tipo:'aura',d:-1,auto:1,raio:3,ef:'cega',n:1,testa:'int'}],
+ ['Roubo de Vida','Trevas',15,'',1,'Toque: Força + 2d6 e você recupera metade do dano em vida. Usa Força ou Agilidade para acertar. Só criaturas vivas.',{alc:1,corpo:1,d:2,vampiro:1,soVivo:1}],
+ ['Onda das Trevas','Trevas',15,'',1,'Inteligência + 3d6 a até 13 casas.',{d:3,alc:13}],
+ ['Ferrões Venenosos','Trevas',15,'',1,'Inteligência + 2d6 a até 6 casas. O alvo testa Força ou fica Envenenado.',{d:2,ef:'veneno'}],
+ ['Toxina','Trevas',20,'',1,'Todos a até 6 casas testam Força ou ficam Envenenados. Pega aliados também.',{tipo:'aura',d:-1,auto:1,raio:6,ef:'veneno'}],
+ ['Onda das Trevas Superior','Trevas',25,'Onda das Trevas',1,'Inteligência + 6d6 a qualquer distância.',{d:6,alc:20}],
+ ['Ferrões Venenosos Superior','Trevas',25,'Ferrões Venenosos',1,'Inteligência + 2d6 em vários alvos: um para cada ponto de Inteligência. Podem ficar Envenenados.',{d:2,multi:1,ef:'veneno'}],
+ ['Esfera das Trevas','Trevas',35,'Onda das Trevas Superior',5,'Inteligência + 8d6 em todos a até 3 casas de você. Pega aliados também.',{tipo:'aura',d:8,raio:3}],
+ ['Arpão Negro','Trevas',40,'Onda das Trevas Superior',5,'Inteligência + 12d6 a qualquer distância.',{d:12,alc:20}]
+]) M.HABS[n]={t:G,custo,el,pre,nv,desc,m:mg};
+M.ELEMENTOS=['Fogo','Água','Ar','Terra','Luz','Trevas'];
+/* seções na ordem do Manual Básico */
+M.SECOES=['Truques','Magias Gerais',...M.ELEMENTOS];
+M.secao=n=>n==='Cegueira'||n==='Tiro de Energia'?'Truques':M.HABS[n].el==='*'?'Magias Gerais':M.HABS[n].el;
+/* o que esta magia libera depois */
+M.abre=n=>Object.keys(M.HABS).filter(x=>M.HABS[x].pre===n);
 M.temHab=(h,n)=>h.habs.some(x=>x.n===n);
 M.contaHab=(h,n)=>h.habs.filter(x=>x.n===n).length;
 M.elemento=h=>{ const e=h.habs.find(x=>x.n==='Elementalista'); return e&&e.nota||'Fogo'; };
 M.custoHab=(h,n)=>{ const b=M.HABS[n]; if(!b) return 0; let c=b.custo||0; if(b.t===G&&c>0){ const el=b.el==='*'?M.elemento(h):b.el; if(h.habs.some(x=>x.n==='Elementalista'&&x.nota===el)) c=Math.max(5,c-5); } return c; };
 /* o que oferecer ao subir de nível */
-M.opcoesNivel=h=>Object.keys(M.HABS).filter(n=>{ const b=M.HABS[n]; if(M.temHab(h,n)||n==='Companheiro Animal'||n==='Elementalista'||n==='Interpor') return false;
- if(b.req&&h.nivel+1<b.req) return false; const a=M.attrs(h), mago=a.int>=3;
- if(b.t===G) return n==='Roubo de Vida'||n==='Cura Mágica'||n==='Proteção Mágica'?a.int>=2:mago;
- if(/^Ataque Especial|Maestria|Fúria|Contra/.test(n)) return Math.max(a.for,a.agi)>=2&&!(mago&&n==='Fúria');
- return true; });
-
+/* por que ainda não dá para aprender: '' quando dá, null quando já aprendeu tudo o que podia */
+M.bloqueio=(h,n)=>{ const b=M.HABS[n], nv=h.nivel+1, q=M.contaHab(h,n); if(n==='Elementalista') return M.ELEMENTOS.every(e=>h.habs.some(x=>x.n===n&&x.nota===e))?null:''; if(q){ if(n==='Ataque Especial: Poderoso') return ''; if(n==='Defesa Aprimorada') return q<2?'':null; if(n==='Maestria em Arma') return q>=2?null:nv>=5?'':'Nível 5 para a segunda vez'; return null; }
+ return [nv<(b.nv||1)?'Nível '+b.nv:'',b.pre&&!M.temHab(h,b.pre)?b.pre:''].filter(Boolean).join('; '); };
+M.opcoesNivel=h=>Object.keys(M.HABS).filter(n=>n!=='Elementalista'&&n!=='Tiro de Energia'&&M.bloqueio(h,n)==='').concat(M.ELEMENTOS.filter(e=>!h.habs.some(x=>x.n==='Elementalista'&&x.nota===e)).map(e=>'Elementalista|'+e));
+M.ehMagia=n=>{ const b=M.HABS[n.split('|')[0]]; return !!b&&b.t===G; };
 /* sugestões para quem está começando */
-M.recomendadas=h=>(M.mago(h)?['Defesa Aprimorada','Ataque Mágico Superior','Vigoroso','Bola de Fogo']:['Ataque Especial: Poderoso','Defesa Aprimorada','Vigoroso','Maestria em Arma']).filter(n=>M.opcoesNivel(h).includes(n)).slice(0,2);
+M.recomendadas=h=>{ const el=M.elemento(h), int=M.attrs(h).int; const L=int>=3?(M.temHab(h,'Raio Sagrado')?['Raio Sagrado Superior','Defesa Aprimorada','Aura de Cura','Vigoroso']:['Bola de Fogo','Ataque Mágico Superior','Defesa Aprimorada','Dragão de Fogo','Vigoroso']):['Ataque Especial: Poderoso','Defesa Aprimorada','Vigoroso','Maestria em Arma']; const o=M.opcoesNivel(h); return L.filter(n=>o.includes(n)).slice(0,2); };
 
 /* ---------- herói ---------- */
 M.PRONTOS=[
@@ -99,7 +172,7 @@ M.attrs=h=>{ const a={...h.attr}; for(const n of h.niveis) for(const k of n.attr
 M.derivar=h=>{ const a=M.attrs(h), pvN=h.niveis.filter(n=>n.vida==='pv').length, pmN=h.niveis.filter(n=>n.vida==='pm').length;
  const ac=M.ACESSORIOS[h.eq.acessorio]||{}, ar=M.ARMADURAS[h.eq.armadura]||{}, es=M.ESCUDOS[h.eq.escudo]||{}, da=Math.min(2,M.contaHab(h,'Defesa Aprimorada'));
  const bonus=Math.min(4,(ar.def||0)+(es.def||0)+da*2+(ac.def||0));
- return {a,pvMax:40+10*a.for+10*pvN+(ac.pv||0),pmMax:40+10*a.int+10*pmN+(ac.pm||0),def:a.agi+5+bonus,bonus,rd:(ar.rd||0)+da+(M.temHab(h,'Vigoroso')?2:0),mov:Math.max(3,Math.floor((a.agi+5-(ar.pesada||es.pesada?2:0))/1.5))}; };
+ return {a,pvMax:40+10*a.for+10*pvN+(M.temHab(h,'Pontos de Vida Extras')?20:0)+(ac.pv||0),pmMax:40+10*a.int+10*pmN+(M.temHab(h,'Pontos de Mana Extras')?20:0)+(ac.pm||0),def:a.agi+5+bonus,bonus,rd:(ar.rd||0)+da+(M.temHab(h,'Vigoroso')?2:0),mov:Math.max(3,Math.floor((a.agi+5-(ar.pesada||es.pesada?2:0))/1.5))}; };
 M.podeUsar=(h,n)=>{ const i=M.item(n), a=M.attrs(h); return !i||!i.req||a[i.req[0]]>=i.req[1]; };
 /* equipa um item da bolsa; o que sai volta para a bolsa */
 M.equipar=(h,n)=>{ const t=M.tipoItem(n), i=M.item(n), k=h.bolsa.indexOf(n); if(k<0||!t||t==='pocao'||!M.podeUsar(h,n)) return false; h.bolsa.splice(k,1);
@@ -113,7 +186,7 @@ M.ajustar=h=>{ const d=M.derivar(h); h.pv=lim(h.pv,0,d.pvMax); h.pm=lim(h.pm,0,d
 M.usarPocao=(h,n)=>{ const p=M.POCOES[n]; if(!p||!(h.po[n]>0)) return null; h.po[n]--; if(!h.po[n]) delete h.po[n]; const d=M.derivar(h); if(p.pv) h.pv=Math.min(d.pvMax,h.pv+p.pv); if(p.pm) h.pm=Math.min(d.pmMax,h.pm+p.pm); return p; };
 M.descansar=(h,cheio)=>{ const d=M.derivar(h); if(cheio){ h.pv=d.pvMax; h.pm=d.pmMax; } else { h.pv=Math.min(d.pvMax,h.pv+Math.floor(d.pvMax/5)); h.pm=Math.min(d.pmMax,h.pm+Math.floor(d.pmMax/5)); } };
 M.nivelDeAtributo=n=>n===4||n===7||n===10;
-M.subirNivel=(h,vida,escolha)=>{ const a=M.derivar(h), n=h.nivel+1; h.niveis.push({n,vida,attrs:Array.isArray(escolha)?escolha:[]}); if(typeof escolha==='string'&&escolha) h.habs.push({n:escolha}); h.nivel=n; if(M.mago(h)&&!M.temHab(h,'Tiro de Energia')) h.habs.push({n:'Tiro de Energia'});
+M.subirNivel=(h,vida,escolha)=>{ const a=M.derivar(h), n=h.nivel+1; h.niveis.push({n,vida,attrs:Array.isArray(escolha)?escolha:[]}); if(typeof escolha==='string'&&escolha){ const [nome,nota]=escolha.split('|'); h.habs.push(nota?{n:nome,nota}:{n:nome}); } h.nivel=n; if(M.mago(h)&&!M.temHab(h,'Tiro de Energia')) h.habs.push({n:'Tiro de Energia'});
  const d=M.derivar(h); h.pv+=d.pvMax-a.pvMax; h.pm+=d.pmMax-a.pmMax; };
 /* teste fora de combate: 2d6 + atributo, +1d6 se tiver a habilidade certa */
 M.bonusTeste=(h,t)=>{ let b=0; if((t.habs||[]).includes('Furtividade')&&h.eq.acessorio==='Manto do ladrão') b++; return b+(t.bonus||0); };
@@ -139,12 +212,12 @@ M.CRIATURAS={
  esqueleto:{nome:'Esqueleto',ret:'esqueleto-01',a:[2,2,1],pv:22,def:8,mov:4,mv:1,ac:[at('Espada enferrujada',{d:1,mais:3})]},
  aranha:{nome:'Aranha gigante',ret:'aranha-01',a:[2,3,1],pv:24,def:8,mov:5,ac:[at('Picada',{attr:'agi',d:1,mais:2,ef:'veneno',dif:9})]},
  aranhaMae:{nome:'Viúva da floresta',ret:'aranha-02',a:[3,3,1],pv:52,def:9,mov:4,ac:[at('Presas',{d:2,mais:1,ef:'veneno',dif:9}),at('Teia',{attr:'agi',d:0,mais:2,alc:5,ef:'paralisa',dif:9,cd:3})]},
- selene:{nome:'Selene Vael',ret:'necromante-05',a:[1,2,4],pv:66,def:9,mov:4,longe:1,ac:[at('Energia negativa',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'}),at('Mãos do túmulo',{attr:'int',tipo:'marca',forma:'cruz',d:3,mais:3,alc:9,el:'Trevas',cd:3})]},
+ selene:{nome:'Selene Vael',ret:'necromante-05',a:[1,2,4],pv:66,def:9,mov:4,longe:1,mal:1,ac:[at('Energia negativa',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'}),at('Mãos do túmulo',{attr:'int',tipo:'marca',forma:'cruz',d:3,mais:3,alc:9,el:'Trevas',cd:3})]},
  edran:{nome:'O Sineiro',ret:'cavaleiro-morte-01',a:[4,2,2],pv:100,def:10,rd:1,mov:4,mv:1,ac:[at('Lâmina fria',{d:2,mais:3}),at('Badalada',{attr:'int',tipo:'marca',forma:'linha',d:3,mais:3,alc:12,el:'Trevas',cd:3})]},
  guarda:{nome:'Guarda do Barão',ret:'guarda-01',a:[2,2,1],pv:28,def:9,mov:4,ac:[at('Lança',{d:1,mais:3})]},
  besteiro:{nome:'Besteiro',ret:'guarda-08',a:[2,2,1],pv:26,def:8,mov:3,longe:1,ac:[at('Besta pesada',{attr:'agi',d:2,mais:1,alc:9})]},
  capitao:{nome:'Capitão Roque',ret:'guarda-04',a:[3,3,2],pv:56,def:10,mov:4,ac:[at('Espada de oficial',{d:2,mais:2}),at('Golpe poderoso',{d:2,mais:9,cd:3})]},
- barao:{nome:'Barão Vesper',ret:'nobre-03',a:[1,2,4],pv:54,def:9,mov:3,longe:1,ac:[at('Sangue comandado',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'})]},
+ barao:{nome:'Barão Vesper',ret:'nobre-03',a:[1,2,4],pv:54,def:9,mov:3,longe:1,mal:1,ac:[at('Sangue comandado',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'})]},
  kharzun:{nome:'Kharzun',ret:'dragao-04',a:[5,3,4],pv:150,def:10,rd:2,mov:4,tam:2,chefe:1,ac:[at('Garras',{d:2,mais:2}),at('Cauda',{d:1,mais:4,giro:1,cd:2}),at('Sopro de brasa',{attr:'int',tipo:'marca',forma:'cone',d:4,mais:4,alc:7,el:'Fogo',ef:'queima',cd:3})]},
  // aliados
  lobo:{nome:'Cinza',ret:'lobo-01',a:[2,3,1],pv:40,def:8,mov:6,ac:[at('Mordida',{attr:'agi',d:1,mais:3})]},
@@ -170,22 +243,22 @@ M.IMG={estrada:'estrada',floresta:'floresta-sombria',vila:'vila',mina:'mina',cri
 M.DIFS={facil:{nome:'Tranquila',pv:.75,dano:-2,desc:'Para curtir a história.'},normal:{nome:'Normal',pv:1,dano:0,desc:'O combate exige atenção.'},dificil:{nome:'Brutal',pv:1.3,dano:2,desc:'Para quem já conhece Steel Blood.'}};
 
 /* ---------- combate ---------- */
-M.criarUnidade=(tipo,lado,x,y,dif)=>{ const c=M.CRIATURAS[tipo], D=lado==='i'?M.DIFS[dif||'normal']:M.DIFS.normal, pv=Math.round(c.pv*D.pv); return {tipo,nome:c.nome,ret:c.ret,lado,x,y,tam:c.tam||1,pv,pvMax:pv,pm:0,pmMax:0,a:{for:c.a[0],agi:c.a[1],int:c.a[2]},def:c.def,rd:c.rd||0,mov:c.mov,mv:!!c.mv,longe:!!c.longe,chefe:!!c.chefe,dmais:lado==='i'?D.dano:0,acoes:JSON.parse(JSON.stringify(c.ac)),cd:{},cond:{},reac:{},ef:{}}; };
+M.criarUnidade=(tipo,lado,x,y,dif)=>{ const c=M.CRIATURAS[tipo], D=lado==='i'?M.DIFS[dif||'normal']:M.DIFS.normal, pv=Math.round(c.pv*D.pv); return {tipo,nome:c.nome,ret:c.ret,lado,x,y,tam:c.tam||1,pv,pvMax:pv,pm:0,pmMax:0,a:{for:c.a[0],agi:c.a[1],int:c.a[2]},def:c.def,rd:c.rd||0,mov:c.mov,mv:!!c.mv,mal:!!c.mal,longe:!!c.longe,chefe:!!c.chefe,dmais:lado==='i'?D.dano:0,acoes:JSON.parse(JSON.stringify(c.ac)),cd:{},cond:{},reac:{},ef:{}}; };
 M.acoesHeroi=h=>{ const L=[], a=M.attrs(h), arma=M.ARMAS[h.eq.arma], F=M.FOCOS[h.eq.foco]||{}, forte=M.temHab(h,'Forte')?2:0, ma=M.contaHab(h,'Maestria em Arma');
  const base=n=>{ const w=M.ARMAS[n]; return {tipo:'ataque',alc:w.dist?20:1,attr:w.dist?'agi':a.agi>a.for?'agi':'for',dAttr:'for',d:w.d,mais:(w.dist?0:forte)+(ma?ma*(w.duas?5:3):0)+(h.fio||0),arma:1,dist:!!w.dist,el:''}; };
  if(arma){ const b=base(h.eq.arma); L.push({...b,id:'arma',nome:h.eq.arma==='Adaga ou Faca'?'Adaga':h.eq.arma,custo:0});
-  const esp=(n,id,o)=>{ if(M.temHab(h,'Ataque Especial: '+n)) L.push({...b,id,nome:'Ataque '+n,custo:M.HABS['Ataque Especial: '+n].custo,...o,desc:M.HABS['Ataque Especial: '+n].desc}); };
-  esp('Poderoso','poderoso',{mais:b.mais+10}); esp('Preciso','preciso',{dadoExtra:1}); esp('Flamejante','flamejante',{el:'Fogo',ef:'queima'}); esp('Venenoso','venenoso',{ef:'veneno',dif:10+Math.floor(h.nivel/2)}); esp('Paralisante','paralisante',{ef:'paralisa',dif:10+Math.floor(h.nivel/2)}); if(!arma.dist) esp('Giratório','giratorio',{giro:1});
+  const esp=(n,id,o)=>{ if(M.temHab(h,'Ataque Especial: '+n)) L.push({...b,id,nome:'Ataque '+n,custo:M.HABS['Ataque Especial: '+n].custo,desc:M.HABS['Ataque Especial: '+n].desc,...o}); };
+  esp('Poderoso','poderoso',{mais:b.mais+10}); for(let k=2;k<=M.contaHab(h,'Ataque Especial: Poderoso');k++) esp('Poderoso','poderoso'+k,{nome:'Ataque Poderoso ×'+k,mais:b.mais+10*k,custo:10*k,desc:`Causa +${10*k} de dano por ${10*k} de mana.`}); esp('Preciso','preciso',{dadoExtra:1}); esp('Flamejante','flamejante',{el:'Fogo',ef:'queima'}); esp('Venenoso','venenoso',{ef:'veneno',dif:10+Math.floor(h.nivel/2)}); esp('Paralisante','paralisante',{ef:'paralisa',n:1,dif:10+Math.floor(h.nivel/2)}); if(!arma.dist) esp('Giratório','giratorio',{giro:1});
   if(M.temHab(h,'Combate com Duas Armas')&&h.eq.arma2&&!arma.duas) L.push({...b,id:'duas',nome:'Duas armas',custo:0,duplo:base(h.eq.arma2),completa:1,desc:M.HABS['Combate com Duas Armas'].desc}); }
  else if(!h.eq.foco||!M.mago(h)) L.push({id:'soco',nome:'Soco',tipo:'ataque',alc:1,attr:'for',d:0,mais:1+forte,custo:0,arma:1,el:''});
- const mg=(n,id,o)=>{ if(!M.temHab(h,n)) return; const b=M.HABS[n], el=b.el==='*'||!b.el?M.elemento(h):b.el; L.push({id,nome:n,tipo:'ataque',alc:6,attr:'int',d:1,mais:F.dano||0,atq:F.atq||0,custo:M.custoHab(h,n),el,mag:1,desc:b.desc,...o}); };
- mg('Tiro de Energia','tiro',{d:1}); mg('Incinerar','incinerar',{d:2,ef:'queima'}); mg('Ataque Mágico','atqmag',{d:2}); mg('Ataque Mágico Superior','atqmags',{d:4,alc:13}); mg('Raio Sagrado','raio',{d:4,alc:13}); mg('Enxame de Trovões','enxame',{d:2,ef:'atordoa'}); mg('Bola de Fogo','bola',{tipo:'area',d:4,alc:13,raio:2});
- mg('Congelar','congelar',{tipo:'ataque',alc:1,d:-1,mais:0,auto:1,ef:'paralisa2',dif:10+Math.floor(h.nivel/2)}); mg('Roubo de Vida','roubo',{alc:1,attr:a.agi>a.for?'agi':'for',dAttr:'for',d:2,mais:0,vampiro:1});
- mg('Cura Mágica','cura',{tipo:'cura',alc:1,cura:20+(F.cura||0)}); mg('Proteção Mágica','protecao',{tipo:'buff',buff:'protecao',alc:0});
+ const dif=10+Math.floor(h.nivel/2), fisico=a.agi>a.for?'agi':'for';
+ for(const x of h.habs){ const b=M.HABS[x.n]; if(!b||!b.m||L.some(l=>l.nome===x.n)) continue; const g=b.m, el=b.el==='*'||!b.el?M.elemento(h):b.el, comum={id:g.id||x.n,nome:x.n,custo:M.custoHab(h,x.n),el,mag:1,desc:b.desc,dif};
+  if(g.golpe){ const w=arma&&!arma.dist?base(h.eq.arma):{d:0,mais:1+forte}; L.push({...comum,tipo:'ataque',alc:1,attr:fisico,dAttr:'for',d:w.d,mais:w.mais+g.golpe,ef:g.ef,n:g.n,golpe:1}); continue; }
+  const o={tipo:'ataque',alc:6,attr:'int',mais:g.d>0?F.dano||0:0,atq:F.atq||0,...g}; if(g.corpo){ o.attr=fisico; o.dAttr='for'; o.mais=0; o.atq=0; } if(g.cura) o.cura=g.cura+(F.cura||0); if(g.multi) o.multi=Math.max(1,a.int); L.push({...o,...comum}); }
  if(M.temHab(h,'Guarda de Ferro')) L.push({id:'guarda',nome:'Guarda de Ferro',tipo:'buff',buff:'guarda',custo:10,livre:1,desc:M.HABS['Guarda de Ferro'].desc});
  if(M.temHab(h,'Fúria')) L.push({id:'furia',nome:'Fúria',tipo:'buff',buff:'furia',custo:30,desc:M.HABS['Fúria'].desc});
  return L; };
-M.unidadeHeroi=(h,x,y)=>{ const d=M.derivar(h); return {heroi:true,nome:h.nome,ret:h.ret,img:h.img,lado:'h',x,y,tam:1,pv:Math.max(1,h.pv),pvMax:d.pvMax,pm:h.pm,pmMax:d.pmMax,a:{...d.a},def:d.def,bonusDef:d.bonus,rd:d.rd,mov:d.mov,dmais:0,acoes:M.acoesHeroi(h),cd:{},cond:{},ef:{surpresa:M.temHab(h,'Furtividade')?1:0},reac:{Bloqueio:M.temHab(h,'Bloqueio'),Interpor:M.temHab(h,'Interpor'),'Contra-ataque':M.temHab(h,'Contra-ataque')}}; };
+M.unidadeHeroi=(h,x,y)=>{ const d=M.derivar(h); return {heroi:true,nome:h.nome,ret:h.ret,img:h.img,lado:'h',x,y,tam:1,pv:Math.max(1,h.pv),pvMax:d.pvMax,pm:h.pm,pmMax:d.pmMax,a:{...d.a},def:d.def,bonusDef:d.bonus,rd:d.rd,mov:d.mov,dmais:0,acoes:M.acoesHeroi(h),cd:{},cond:{},ef:{surpresa:M.temHab(h,'Furtividade')?1:0,saude:M.temHab(h,'Saúde de Ferro')?1:0},reac:{Bloqueio:M.temHab(h,'Bloqueio'),Interpor:M.temHab(h,'Interpor'),'Contra-ataque':M.temHab(h,'Contra-ataque')}}; };
 /* cfg: {mapa, heroi:[x,y], inimigos:[[tipo,x,y,{ajustes}]], aliados:[[tipo,x,y]], surpresa:'h'|'i'} */
 M.iniciar=(h,cfg,dif)=>{ const st={mapa:cfg.mapa,cfg,dif:dif||'normal',us:[],rodada:1,vez:0,marcas:[],h,fim:null,log:[]}; let k=0; const poe=u=>{ u.id=k++; st.us.push(u); return u; };
  poe(M.unidadeHeroi(h,cfg.heroi[0],cfg.heroi[1])); const al=[...(cfg.aliados||[])]; if(M.temHab(h,'Companheiro Animal')) al.unshift(['lobo',0,0]);
@@ -207,40 +280,55 @@ M.livrePerto=(st,x,y,tam)=>{ const u={tam}; for(let r=0;r<12;r++) for(let dy=-r;
 M.alcance=(st,u,mov)=>{ const m=mov==null?M.movDe(u):mov, vis={}, q=[{x:u.x,y:u.y,c:0,de:null}]; vis[u.x+','+u.y]=q[0]; while(q.length){ const p=q.shift(); if(p.c>=m) continue; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){ const x=p.x+dx,y=p.y+dy,k=x+','+y; if(vis[k]||!M.cabe(st,u,x,y,true)) continue; if(dx&&dy&&!M.cabe(st,u,p.x+dx,p.y,true)&&!M.cabe(st,u,p.x,p.y+dy,true)) continue; vis[k]={x,y,c:p.c+1,de:p.x+','+p.y}; q.push(vis[k]); } }
  for(const k in vis){ const p=vis[k]; p.para=(p.x===u.x&&p.y===u.y)||M.cabe(st,u,p.x,p.y); } return vis; };
 M.caminho=(vis,x,y)=>{ const r=[]; let k=x+','+y; while(k&&vis[k]){ r.unshift([vis[k].x,vis[k].y]); k=vis[k].de; } return r; };
-M.movDe=u=>u.cond.paralisado?0:u.cond.caido?Math.max(1,Math.floor(u.mov/2)):u.mov;
+M.movDe=u=>u.cond.paralisado?0:u.levanta||u.cond.caido?Math.max(1,Math.floor(u.mov/2)):u.mov;
 M.def=u=>{ let d=u.def; if(u.ef.guarda) d=Math.max(d,u.a.for+5+(u.bonusDef||0)); return d-(u.cond.caido?2:0); };
-M.rdDe=u=>u.rd+(u.ef.protecao?3:0)+(u.ef.guarda?u.a.for:0);
+M.rdDe=u=>u.rd+(u.ef.protecao||0)+(u.ef.guarda?u.a.for:0);
 M.custoOk=(u,ac)=>u.pm>=(ac.custo||0)&&!(u.cd[ac.id]>0);
 M.alvos=(st,u,ac)=>{ if(ac.tipo==='ataque') return M.vivos(st,u.lado==='h'?'i':'h').filter(a=>M.dist(u,a)<=ac.alc); if(ac.tipo==='cura') return M.vivos(st,u.lado).filter(a=>M.dist(u,a)<=ac.alc&&a.pv<a.pvMax&&!a.mv); return []; };
 M.casasArea=(x,y,r)=>{ const L=[]; for(let j=y-r;j<=y+r;j++) for(let i=x-r;i<=x+r;i++) if(i>=0&&j>=0&&i<M.COLS&&j<M.ROWS) L.push([i,j]); return L; };
 /* chance de acertar, para mostrar na tela */
 M.chanceAcerto=(u,alvo,ac)=>{ if(ac.auto) return 1; const n=2+M.dadosAtq(u,alvo,ac), m=M.modAtq(u,ac); let ok=0,t=0; const f=(k,s,um,seis)=>{ if(!k){ t++; if(!um&&(seis>=2||s+m>=M.def(alvo))) ok++; return; } for(let i=1;i<=6;i++) f(k-1,s+i,um&&i===1,seis+(i===6?1:0)); }; f(n,0,true,0); return ok/t; };
 M.dadosAtq=(u,alvo,ac)=>(ac.dadoExtra||0)+(u.ef.surpresa?1:0)+(alvo.cond.paralisado?1:0);
-M.modAtq=(u,ac)=>u.a[ac.attr]+(ac.atq||0)-(!ac.dist&&!ac.mag&&ac.alc<=1&&u.cond.queimado?2:0)-(u.cond.caido&&ac.alc<=1?2:0);
-M.danoMedio=(u,alvo,ac)=>{ if(ac.d<0) return 0; let v=ac.d*3.5+(ac.d>=0&&!(ac.d===0&&ac.arma)?u.a[ac.dAttr||ac.attr]:u.a.for)+ac.mais+(u.dmais||0); if(alvo.mv&&ac.el==='Luz') v*=2; return Math.max(1,v-M.rdDe(alvo)); };
+M.modAtq=(u,ac)=>u.a[ac.attr]+(ac.atq||0)-(!ac.dist&&!ac.mag&&ac.alc<=1&&u.cond.queimado?2:0)-(u.cond.caido&&ac.alc<=1?2:0)-(u.cond.cego?(ac.alc>1?3:2):0);
+M.danoMedio=(u,alvo,ac)=>{ if(ac.d<0||!M.afeta(alvo,ac)) return 0; let v=(ac.mag?0:u.ef.dano||0)+ac.d*3.5+(ac.d>=0&&!(ac.d===0&&ac.arma)?u.a[ac.dAttr||ac.attr]:u.a.for)+ac.mais+(u.dmais||0); if(alvo.mv&&ac.el==='Luz'&&!ac.simples) v*=2; return Math.max(1,v-M.rdDe(alvo))*(ac.vezes===6?3.5:ac.vezes||1); };
+/* algumas magias só pegam vivos, mortos-vivos ou criaturas malignas */
+M.afeta=(a,ac)=>!(ac.soVivo&&a.mv)&&!(ac.soMal&&!a.mv&&!a.mal)&&!(ac.ef==='exorciza'&&!a.mv);
 /* tira vida e devolve os eventos */
 const ferir=(st,alvo,v,ev,o={})=>{ if(alvo.pv<=0) return 0; const real=Math.min(alvo.pv,v); alvo.pv-=real; ev.push({t:'dano',id:alvo.id,v,...o}); if(v>0&&!o.perda&&alvo.cond.paralisado){ delete alvo.cond.paralisado; } if(alvo.pv<=0){ alvo.pv=0; alvo.cond={}; ev.push({t:'cai',id:alvo.id}); st.marcas=st.marcas.filter(m=>m.de!==alvo.id); } return real; };
-const aplicaEfeito=(st,u,alvo,ac,ev)=>{ if(!ac.ef||alvo.pv<=0) return; const e=ac.ef; if(e==='queima'){ if(!alvo.chefe||u.lado==='i'){ alvo.cond.queimado=3; ev.push({t:'cond',id:alvo.id,c:'Queimado'}); } return; }
- if(e==='atordoa'){ alvo.cond.atordoado=1; ev.push({t:'cond',id:alvo.id,c:'Atordoado'}); return; }
- if(e==='veneno'&&alvo.mv) return; const v=M.rolar(2), tot=soma(v)+alvo.a.for, dif=(ac.dif||10)-(alvo.chefe?3:0); if(tot>=dif){ ev.push({t:'txt',id:alvo.id,s:'Resistiu'}); return; }
- if(e==='veneno'){ alvo.cond.envenenado=4; ev.push({t:'cond',id:alvo.id,c:'Envenenado'}); } else { alvo.cond.paralisado=e==='paralisa2'?2:1; ev.push({t:'cond',id:alvo.id,c:'Paralisado'}); } };
-const umAtaque=(st,u,alvo,ac,ev,o={})=>{ if(alvo.pv<=0||u.pv<=0) return;
+const aplicaEfeito=(st,u,alvo,ac,ev)=>{ if(!ac.ef||alvo.pv<=0) return; const e=ac.ef, n=ac.n||1;
+ if(e==='exorciza'){ if(!alvo.mv||alvo.chefe||alvo.pvMax>60){ ev.push({t:'txt',id:alvo.id,s:'Imune'}); return; } }
+ if(e==='veneno'&&(alvo.mv||alvo.ef.saude)) return;
+ /* queimar e atordoar com um golpe não têm teste; em área, têm */
+ const direto=(e==='queima'||e==='atordoa')&&!ac.testa; if(e==='queima'&&alvo.chefe&&u.lado==='h') return;
+ if(!direto){ const v=M.rolar(2), tot=soma(v)+alvo.a[ac.testa||'for'], dif=(ac.dif||10)-(alvo.chefe?3:0); if(tot>=dif){ ev.push({t:'txt',id:alvo.id,s:'Resistiu'}); return; } }
+ if(e==='exorciza'){ ferir(st,alvo,alvo.pv,ev,{el:'Luz'}); return; }
+ const [c,q,nome]={queima:['queimado',3,'Queimado'],veneno:['envenenado',4,'Envenenado'],atordoa:['atordoado',n,'Atordoado'],paralisa:['paralisado',n,'Paralisado'],cai:['caido',1,'Caído'],cega:['cego',n,'Cego']}[e]; alvo.cond[c]=Math.max(alvo.cond[c]||0,q); ev.push({t:'cond',id:alvo.id,c:nome}); };
+const umAtaque=(st,u,alvo,ac,ev,o={})=>{ if(alvo.pv<=0||u.pv<=0) return; if(!M.afeta(alvo,ac)){ ev.push({t:'txt',id:alvo.id,s:'Sem efeito'}); return; }
  if(alvo.lado==='h'&&!alvo.heroi&&!ac.auto&&!o.area){ const pr=st.us.find(p=>p.reac.Interpor&&p.pv>12&&p.pm>=5&&!p.cond.paralisado&&M.dist(p,alvo)<=1); if(pr){ pr.pm-=5; ev.push({t:'txt',id:pr.id,s:'Interpor!'}); alvo=pr; } }
  let acertou=true, crit=false, v=[], tot=0, falha=false;
  if(!ac.auto){ const n=2+M.dadosAtq(u,alvo,ac); v=M.rolar(n); tot=soma(v)+M.modAtq(u,ac); falha=v.every(x=>x===1); crit=v.filter(x=>x===6).length>=2; acertou=!falha&&(crit||tot>=M.def(alvo)); }
  if(u.ef.surpresa) u.ef.surpresa=0;
  ev.push({t:'ataque',de:u.id,id:alvo.id,ac:ac.nome,v,tot,def:M.def(alvo),ok:acertou,crit,falha,el:ac.el||'',alc:ac.alc,auto:!!ac.auto});
  if(!acertou){ if(alvo.reac['Contra-ataque']&&alvo.pm>=10&&M.dist(u,alvo)<=1&&!o.contra&&!alvo.cond.paralisado){ const w=alvo.acoes.find(x=>x.arma&&x.alc<=1&&!x.custo&&!x.duplo); if(w){ alvo.pm-=10; ev.push({t:'txt',id:alvo.id,s:'Contra-ataque!'}); umAtaque(st,alvo,u,w,ev,{contra:1}); } } return; }
- if(ac.d>=0){ const dd=M.rolar(ac.d); let dano=soma(dd)+u.a[ac.dAttr||ac.attr]+(ac.mais||0)+(u.dmais||0); if(crit) dano*=2; if(alvo.mv&&ac.el==='Luz') dano*=2; dano=Math.max(1,dano-M.rdDe(alvo));
+ if(ac.d>=0){ const dd=M.rolar(ac.d); let dano=soma(dd)+u.a[ac.dAttr||ac.attr]+(ac.mais||0)+(u.dmais||0)+(ac.mag?0:u.ef.dano||0); if(crit) dano*=2; if(alvo.mv&&ac.el==='Luz'&&!ac.simples) dano*=2; dano=Math.max(1,dano-M.rdDe(alvo));
   if(alvo.reac.Bloqueio&&alvo.pm>=15&&dano>=14&&!alvo.cond.paralisado){ alvo.pm-=15; dano=Math.floor(dano/2); ev.push({t:'txt',id:alvo.id,s:'Bloqueio!'}); }
   const real=ferir(st,alvo,dano,ev,{crit,el:ac.el||''}); if(ac.vampiro&&!alvo.mv&&real){ const c=Math.floor(dano/2); u.pv=Math.min(u.pvMax,u.pv+c); ev.push({t:'cura',id:u.id,v:c}); } }
- aplicaEfeito(st,u,alvo,ac,ev); };
+ aplicaEfeito(st,u,alvo,ac,ev); if(alvo.ef.espinho&&u.lado!==alvo.lado&&ac.alc<=1&&!o.area&&u.pv>0){ ev.push({t:'txt',id:u.id,s:'Queima ao tocar'}); ferir(st,u,alvo.ef.espinho,ev,{}); } };
+/* aliados dentro de uma magia que não escolhe alvo */
+M.aliadosNaArea=(st,u,ac)=>ac.soIni||u.ef.amigo?[]:M.vivos(st,u.lado).filter(a=>a!==u&&M.dist(u,a)<=ac.raio);
 /* executa a ação do personagem u. alvo: unidade, ou [x,y] nas ações de área */
 M.agir=(st,u,ac,alvo)=>{ const ev=[]; u.pm-=ac.custo||0; if(ac.cd) u.cd[ac.id]=ac.cd+1; const outro=u.lado==='h'?'i':'h';
- if(ac.tipo==='ataque'){ if(ac.giro){ for(const a of M.vivos(st,outro)) if(M.dist(u,a)<=1) umAtaque(st,u,a,ac,ev); } else { umAtaque(st,u,alvo,ac,ev); if(ac.duplo){ let a2=alvo.pv>0?alvo:M.vivos(st,outro).find(a=>M.dist(u,a)<=1); if(a2) umAtaque(st,u,a2,{...ac.duplo,nome:'Segunda arma'},ev); } } }
- else if(ac.tipo==='area'){ const cs=M.casasArea(alvo[0],alvo[1],ac.raio); ev.push({t:'area',casas:cs,el:ac.el,de:u.id}); for(const a of st.us.filter(a=>a.pv>0&&a!==u&&cs.some(c=>M.ocupa(a,c[0],c[1])))) umAtaque(st,u,a,ac,ev,{area:1}); }
+ if(ac.tipo==='ataque'){ if(ac.giro){ for(const a of M.vivos(st,outro)) if(M.dist(u,a)<=1) umAtaque(st,u,a,ac,ev); } else if(ac.cone){ const cs=M.casasMarca(st,u,{forma:'cone',alc:ac.alc},alvo); ev.push({t:'area',casas:cs,el:ac.el,de:u.id}); for(const a of st.us.filter(a=>a.pv>0&&a!==u&&(a===alvo||cs.some(c=>M.ocupa(a,c[0],c[1])))&&!(u.ef.amigo&&a.lado===u.lado))) umAtaque(st,u,a,ac,ev,{area:1}); }
+  else if(ac.multi){ const L=M.vivos(st,outro).filter(a=>a!==alvo&&M.dist(u,a)<=ac.alc).sort((a,b)=>M.dist(alvo,a)-M.dist(alvo,b)); for(const a of [alvo,...L].slice(0,ac.multi)) umAtaque(st,u,a,ac,ev); }
+  else if(ac.vezes){ const q=ac.vezes===6?M.d6():ac.vezes; let bonus=ac.mais; for(let i=0;i<q;i++){ const a=alvo.pv>0?alvo:M.vivos(st,outro).filter(a=>M.dist(u,a)<=ac.alc).sort((a,b)=>M.dist(u,a)-M.dist(u,b))[0]; if(!a) break; umAtaque(st,u,a,{...ac,mais:bonus},ev); bonus=0; } }
+  else { umAtaque(st,u,alvo,ac,ev); if(ac.duplo){ let a2=alvo.pv>0?alvo:M.vivos(st,outro).find(a=>M.dist(u,a)<=1); if(a2) umAtaque(st,u,a2,{...ac.duplo,nome:'Segunda arma'},ev); } } }
+ else if(ac.tipo==='area'){ const cs=M.casasArea(alvo[0],alvo[1],ac.raio); ev.push({t:'area',casas:cs,el:ac.el,de:u.id}); for(const a of st.us.filter(a=>a.pv>0&&a!==u&&!(u.ef.amigo&&a.lado===u.lado)&&cs.some(c=>M.ocupa(a,c[0],c[1])))) umAtaque(st,u,a,ac,ev,{area:1}); }
+ else if(ac.tipo==='aura'){ ev.push({t:'area',casas:M.casasArea(u.x,u.y,ac.raio),el:ac.el,de:u.id}); for(const a of [...M.vivos(st,outro).filter(a=>M.dist(u,a)<=ac.raio&&M.afeta(a,ac)),...M.aliadosNaArea(st,u,ac)]) umAtaque(st,u,a,ac,ev,{area:1}); }
+ else if(ac.tipo==='auraCura'){ for(const a of st.us.filter(a=>a.pv>0&&M.dist(u,a)<=ac.raio)){ if(a.mv){ if(a.lado!==u.lado) ferir(st,a,ac.cura,ev,{el:'Luz'}); continue; } if(a.lado!==u.lado) continue; const c=Math.min(ac.cura,a.pvMax-a.pv); if(c>0){ a.pv+=c; ev.push({t:'cura',id:a.id,v:c}); } } }
+ else if(ac.tipo==='purifica'){ u.cond={}; ev.push({t:'txt',id:u.id,s:'Purificado'}); }
+ else if(ac.tipo==='troca'){ u.pv=Math.max(1,u.pv-ac.pv); const c=Math.min(ac.pmGanho,u.pmMax-u.pm); u.pm+=c; ev.push({t:'mana',id:u.id,v:c}); }
  else if(ac.tipo==='cura'){ if(alvo.mv) return ev; const c=Math.min(ac.cura,alvo.pvMax-alvo.pv); alvo.pv+=c; ev.push({t:'cura',id:alvo.id,v:c}); }
- else if(ac.tipo==='buff'){ u.ef[ac.buff]=1; if(ac.buff==='furia') u.a.for+=2; ev.push({t:'txt',id:u.id,s:ac.nome}); }
+ else if(ac.tipo==='buff'){ u.ef[ac.buff]=ac.val||1; if(ac.buff==='furia') u.a.for+=2; ev.push({t:'txt',id:u.id,s:ac.nome}); }
  else if(ac.tipo==='marca'){ const cs=M.casasMarca(st,u,ac,alvo); st.marcas.push({de:u.id,ac,casas:cs}); ev.push({t:'marca',de:u.id,casas:cs,ac:ac.nome}); }
  M.verFim(st); return ev; };
 /* ataque anunciado: as casas ficam marcadas e o golpe cai no turno seguinte de quem marcou */
@@ -254,16 +342,16 @@ M.pocaoCombate=(st,u,n)=>{ const p=M.POCOES[n], h=st.h, ev=[]; if(!p||!(h.po[n]>
 /* começo do turno: efeitos, condições. Devolve {ev, pula, atordoado} */
 M.comecarTurno=st=>{ const u=M.atual(st), ev=[]; u.ef.guarda=0; for(const k in u.cd) if(u.cd[k]>0) u.cd[k]--; ev.push(...M.resolverMarcas(st,u)); if(st.fim) return {ev,pula:true};
  for(const [c,n] of [['queimado','Queimado'],['envenenado','Envenenado']]) if(u.cond[c]&&u.pv>0){ ferir(st,u,5,ev,{perda:1,cond:n}); if(u.pv>0&&--u.cond[c]<=0) delete u.cond[c]; }
- let pula=u.pv<=0, at=false; if(u.cond.paralisado){ pula=true; ev.push({t:'txt',id:u.id,s:'Paralisado'}); if(--u.cond.paralisado<=0) delete u.cond.paralisado; } if(u.cond.atordoado){ at=true; delete u.cond.atordoado; }
+ let pula=u.pv<=0, at=false; if(u.cond.paralisado){ pula=true; ev.push({t:'txt',id:u.id,s:'Paralisado'}); if(--u.cond.paralisado<=0) delete u.cond.paralisado; } u.levanta=0; if(!pula&&u.cond.caido){ u.levanta=1; delete u.cond.caido; ev.push({t:'txt',id:u.id,s:'Levanta'}); } if(u.cond.atordoado){ at=true; if(--u.cond.atordoado<=0) delete u.cond.atordoado; }
  M.verFim(st); return {ev,pula,atordoado:at}; };
-M.proximo=st=>{ for(let i=0;i<st.ordem.length*2;i++){ st.vez++; if(st.vez>=st.ordem.length){ st.vez=0; st.rodada++; } if(M.atual(st).pv>0) return M.atual(st); } return null; };
+M.proximo=st=>{ const s=M.atual(st); if(s.cond.cego&&--s.cond.cego<=0) delete s.cond.cego; for(let i=0;i<st.ordem.length*2;i++){ st.vez++; if(st.vez>=st.ordem.length){ st.vez=0; st.rodada++; } if(M.atual(st).pv>0) return M.atual(st); } return null; };
 M.verFim=st=>{ if(st.fim) return st.fim; const h=st.us[0]; if(h.pv<=0) st.fim='derrota'; else if(!M.vivos(st,'i').length) st.fim='vitoria'; return st.fim; };
 M.encerrar=st=>{ const h=st.h, u=st.us[0]; h.pv=Math.max(st.fim==='vitoria'?1:0,u.pv); h.pm=u.pm; M.ajustar(h); };
 /* decisão de quem é controlado pelo jogo. Devolve {casa:[x,y], ac, alvo} */
 M.decidir=(st,u,at)=>{ const ini=M.vivos(st,u.lado==='h'?'i':'h'); if(!ini.length) return {}; const vis=M.alcance(st,u), casas=Object.values(vis).filter(p=>p.para); const prontas=u.acoes.filter(a=>M.custoOk(u,a)&&(a.tipo==='ataque'||a.tipo==='marca'||a.tipo==='area')); let best=null;
  const perigo=(x,y)=>st.marcas.some(m=>M.u(st,m.de).lado!==u.lado&&m.casas.some(c=>c[0]===x&&c[1]===y));
- for(const p of casas){ const q={x:p.x,y:p.y,tam:u.tam}; for(const a of ini){ const d=M.dist(q,a); for(const ac of prontas){ if(d>ac.alc) continue; if(ac.tipo==='area'&&M.casasArea(a.x,a.y,ac.raio).some(c=>st.us.some(o=>o!==u&&o.pv>0&&o.lado===u.lado&&M.ocupa(o,c[0],c[1]))||(c[0]===p.x&&c[1]===p.y))) continue; if(at&&p.c>0) continue;
-   let n=ac.tipo==='marca'?14+(a.heroi?3:0):M.danoMedio(u,a,ac)*(ac.auto?1:M.chanceAcerto(u,a,ac)); if(ac.tipo==='ataque'&&M.danoMedio(u,a,ac)>=a.pv) n+=8; if(ac.giro) n*=ini.filter(b=>M.dist(q,b)<=1).length*.95; if(ac.ef&&!a.cond[{queima:'queimado',veneno:'envenenado',paralisa:'paralisado'}[ac.ef]]) n+=3; if(a.heroi) n+=1.5; n-=p.c*.15; if(u.longe) n+=Math.min(5,Math.min(...ini.map(b=>M.dist(q,b))))*.7; if(perigo(p.x,p.y)) n-=14; n+=M.rng()*1.5; if(!best||n>best.n) best={n,casa:[p.x,p.y],ac,alvo:ac.tipo==='area'?[a.x,a.y]:a}; } } }
+ const auras=u.acoes.filter(a=>a.tipo==='aura'&&M.custoOk(u,a)); for(const p of casas){ const q={x:p.x,y:p.y,tam:u.tam,lado:u.lado,ef:u.ef}; if(!(at&&p.c)) for(const ac of auras){ const L=ini.filter(b=>M.dist(q,b)<=ac.raio&&M.afeta(b,ac)); if(!L.length||M.aliadosNaArea(st,{...q},ac).some(a=>a!==u)) continue; const n=L.reduce((s,b)=>s+(ac.d<0?3:M.danoMedio(u,b,ac)*M.chanceAcerto(u,b,ac)),0)-p.c*.15+M.rng(); if(!best||n>best.n) best={n,casa:[p.x,p.y],ac,alvo:null}; } for(const a of ini){ const d=M.dist(q,a); for(const ac of prontas){ if(d>ac.alc||!M.afeta(a,ac)) continue; if(ac.cone&&M.vivos(st,u.lado).length>1&&!u.ef.amigo) continue; if(ac.tipo==='area'&&M.casasArea(a.x,a.y,ac.raio).some(c=>st.us.some(o=>o!==u&&o.pv>0&&o.lado===u.lado&&M.ocupa(o,c[0],c[1]))||(c[0]===p.x&&c[1]===p.y))) continue; if(at&&p.c>0) continue;
+   let n=ac.tipo==='marca'?14+(a.heroi?3:0):M.danoMedio(u,a,ac)*(ac.auto?1:M.chanceAcerto(u,a,ac)); if(ac.tipo==='ataque'&&M.danoMedio(u,a,ac)>=a.pv) n+=8; if(ac.multi) n*=Math.min(ac.multi,ini.filter(b=>M.dist(q,b)<=ac.alc).length)*.9; if(ac.giro) n*=ini.filter(b=>M.dist(q,b)<=1).length*.95; if(ac.ef&&!a.cond[{queima:'queimado',veneno:'envenenado',paralisa:'paralisado'}[ac.ef]]) n+=3; if(a.heroi) n+=1.5; n-=p.c*.15; if(u.longe) n+=Math.min(5,Math.min(...ini.map(b=>M.dist(q,b))))*.7; if(perigo(p.x,p.y)) n-=14; n+=M.rng()*1.5; if(!best||n>best.n) best={n,casa:[p.x,p.y],ac,alvo:ac.tipo==='area'?[a.x,a.y]:a}; } } }
  if(best) return best; let mv=null; const g=M.alcance(st,{...u},40); let alvo=null; for(const a of ini) for(const k in g){ const p=g[k]; if(p.para&&M.dist({x:p.x,y:p.y,tam:u.tam},a)<=1&&(!alvo||p.c<alvo.c)) alvo=p; }
  if(alvo){ const cam=M.caminho(g,alvo.x,alvo.y); for(const c of cam){ const v=vis[c[0]+','+c[1]]; if(v&&v.para) mv=c; } } else { let md=99; for(const p of casas) for(const a of ini){ const d=M.dist({x:p.x,y:p.y,tam:u.tam},a)+p.c*.01; if(d<md){ md=d; mv=[p.x,p.y]; } } }
  return {casa:mv}; };
