@@ -159,11 +159,11 @@ const epilogo=(e,fim)=>{ const L=[]; if(['afogado','juntos','negocio','cofre','a
  if(e.f.medalhas) L.push('**As cinco medalhas** estão penduradas em cinco casas. É tudo o que voltou deles.');
  if(e.f.isaura>=1&&fim!=='fuga') L.push(fim==='porta'&&e.f.familias?'**Isaura** passou uma hora com Bento na barca. Não contou a ninguém o que conversaram. No verão, começou a construir uma casa, com uma janela a mais.':'**Isaura** vendeu o navio. Deixou na sua porta um dos dois copos da taverna, vazio, sem bilhete.');
  if(e.f.destruiu) L.push('**A página do diário** virou papel molhado no fundo do mar. Você é a única pessoa viva que sabe dos três minutos.');
- if(e.f.povo===-1&&e.visto.verd_matou) L.push('**A família de Jonas** pôs o nome dele junto aos dos afogados. São quinze, agora.');
+ if(e.f.povo===-1&&e.visto.verd_matou&&!e.f.jonasVive) L.push('**A família de Jonas** pôs o nome dele junto aos dos afogados. São quinze, agora.');
  if(e.f.henrique) L.push('**Vasco** foi julgado pelo casco podre. Perdeu os navios. Henrique leu os catorze nomes no tribunal, devagar.'); else if(e.f.vitima==='Henrique') L.push('**A carta de Henrique** apareceu na praia um mês depois, seca, dentro do saco encerado. Ninguém sabia de quem era a letra.');
  if(e.f.roubouIsa) L.push('**A casa de Isaura e Bento** nunca foi construída. Faltavam quarenta moedas. Passaram a faltar cento e sessenta.');
  if(e.f.vendeuNot) L.push('**As famílias** repetem entre si as histórias que você vendeu. Algumas se contradizem. Ninguém comenta.');
- if(e.visto.troca_velho&&e.f.vitima!=='Seu Elias') L.push('**Seu Elias** viu a primavera. Morreu em maio, na cama, de janela aberta.');
+ if(e.visto.troca_velho&&e.f.vitima!=='Seu Elias'&&!e.f.eliasCurado) L.push('**Seu Elias** viu a primavera. Morreu em maio, na cama, de janela aberta.');
  return L; };
 const KF=k=>'t_'+k; for(const c of Object.values(CENAS)) if(c.final) c.final=KF(c.final); for(const k of Object.keys(FINAIS)){ FINAIS[KF(k)]=FINAIS[k]; delete FINAIS[k]; }
 (raiz.AVENTURAS=raiz.AVENTURAS||[]).push({id:'mares',versao:2,nome:'Três Marés',ret:'ceifador-01',capa:'praia-naufragio',sub:'Você sobreviveu a um naufrágio porque alguém morreu no seu lugar. Você tem três marés para desfazer a troca e para lembrar o que fez naquela noite.',pergunta:'Quem acorda na praia?',botao:'Abrir os olhos',morte:'fim_afogado',CENAS,FINAIS,PISTAS,epilogo:(e,k)=>epilogo(e,k.slice(2)),
