@@ -269,9 +269,9 @@ textarea.t{min-height:110px;resize:vertical}
 .cndbox p{margin:5px 0 0}.cndbox .tag{margin:0 4px 0 0}
 :root[data-tema=escuro] .tag.cnd{color:#c59bff;border-color:#c59bff}
 .vmini{flex:1;min-width:0;max-width:260px;display:grid;gap:3px;background:none;border:0;padding:0;margin-left:4px}
-.vm{position:relative;display:block;height:19px;border:2px solid var(--ink);border-radius:4px;background:var(--card);overflow:hidden;text-align:left}
+.vm{position:relative;display:block;height:20px;border:2px solid var(--ink);border-radius:4px;background:var(--card);overflow:hidden;text-align:left}
 .vm i{position:absolute;left:0;top:0;bottom:0;background:var(--blood);transition:width .25s}.vm.pm i{background:var(--mana)}
-.vm b{position:relative;font-size:.74rem;line-height:15px;padding:0 6px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000;white-space:nowrap}
+.vm b{position:relative;display:block;font-size:.74rem;line-height:16px;padding:0 6px;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000;white-space:nowrap}
 .vezbox{border-width:3px;box-shadow:3px 3px 0 var(--shadow)}
 .invsec{font-family:var(--display);font-size:1.05rem;letter-spacing:.03em;text-transform:uppercase;margin:14px 0 2px;display:flex;gap:6px;align-items:center}
 @media(min-width:1100px){.mlayout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}.mlado{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding:0 6px 8px 2px;overscroll-behavior:contain}.mlado .plate{margin:12px 0}}
@@ -425,7 +425,7 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
   body.sub .app{padding-bottom:110px}
   .tabs,.nowbar{left:var(--side);bottom:0}
   .vercanto{bottom:2px}
-  body.sub .vercanto{bottom:58px}
+  body.sub .vercanto{bottom:70px}
   .nowbar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   .toast{left:calc(50% + var(--side)/2);bottom:28px}
 }
@@ -476,6 +476,24 @@ body.sub .app{padding-bottom:calc(var(--gnav-h) + 104px + env(safe-area-inset-bo
 .guia .gx:hover{opacity:1}
 body.comguias .bar{top:var(--gh,44px);padding-top:10px}
 body.comguias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(--gh,44px) - 16px)}
+.icon-btn{white-space:nowrap}
+.mdica summary{cursor:pointer;font-weight:700;padding:6px 0}
+/* celular e tablet: o selo da versão fica no fim da página, à direita, para não cobrir botões */
+@media(max-width:999px){
+  body{position:relative}
+  .vercanto{position:absolute;bottom:calc(var(--gnav-h,0px) + 10px + env(safe-area-inset-bottom,0px));right:14px}
+  body.sub .vercanto{bottom:calc(var(--gnav-h,0px) + 70px + env(safe-area-inset-bottom,0px))}
+  [data-plat=android] .vercanto{right:92px}
+}
+@media(max-width:620px){
+  .bar.comv{flex-wrap:wrap;gap:6px}
+  .bar.comv .vmini{order:9;flex:0 0 100%;max-width:none;margin:0;grid-template-columns:1fr 1fr;gap:8px}
+  .bar.comv .vm{height:24px}.bar.comv .vm b{line-height:20px;font-size:.86rem}
+  .bar.comv .btx{display:none}
+  .bar.bmapa h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .mferr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mferr.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mferr button{min-height:44px;padding:4px;font-size:.84rem;line-height:1.15;border-left:0;box-shadow:0 0 0 1px var(--ink)}
+}
 /* faixas de arte em estilo HQ (capa do manual e mapas da biblioteca) */
 .kickt{display:inline-block;background:var(--blood);color:#fff;font:800 .7rem var(--body);letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border:2px solid #000;box-shadow:2px 2px 0 #000;transform:rotate(-2deg)}
 .hart{position:relative;overflow:hidden;isolation:isolate;border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--blood);background:#140d0b;color:#F4E9D6;margin:8px 0 16px;min-height:170px;display:flex;align-items:flex-end}
@@ -1089,7 +1107,7 @@ function delChar(){ confirmBox('Excluir personagem',`A ficha de ${esc(cur().nome
 /* sheet */
 function sheetScreen(){
   const c=cur(), d=derived(c);
-  const top=`<div class="bar"><button class="icon-btn" onclick="back()" aria-label="Voltar">‹ ${view.fromMesa?'Mesa':'Fichas'}</button>${vminiHTML(c,d)}<div class="grow"></div>${!view.ro&&(UNDO[c.id]||[]).length?`<button class="icon-btn" onclick="undo()" aria-label="Desfazer a última alteração">${ic('undo')} Desfazer</button>`:''}${view.ro?'':`<button class="icon-btn" onclick="menu()">Opções</button>`}</div>${view.ro?`<div class="warnbox" style="margin-top:8px"><b>Ficha de ${esc(view.roDono||'outro jogador')}.</b> Só para ver: ela atualiza sozinha quando o dono muda algo, e o que você mexer aqui não é salvo.</div>`:''}${mesaCombatBanner()}`;
+  const top=`<div class="bar comv"><button class="icon-btn" onclick="back()" aria-label="Voltar">‹ ${view.fromMesa?'Mesa':'Fichas'}</button>${vminiHTML(c,d)}<div class="grow"></div>${!view.ro&&(UNDO[c.id]||[]).length?`<button class="icon-btn" onclick="undo()" aria-label="Desfazer a última alteração">${ic('undo')}<span class="btx">Desfazer</span></button>`:''}${view.ro?'':`<button class="icon-btn" onclick="menu()">Opções</button>`}</div>${view.ro?`<div class="warnbox" style="margin-top:8px"><b>Ficha de ${esc(view.roDono||'outro jogador')}.</b> Só para ver: ela atualiza sozinha quando o dono muda algo, e o que você mexer aqui não é salvo.</div>`:''}${mesaCombatBanner()}`;
   let body='';
   if(view.tab==='ficha') body=fichaTab(c,d);
   if(view.tab==='habs') body=habsTab(c,d);
@@ -2216,9 +2234,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612061251 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612231706 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612061251', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612231706', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2243,11 +2261,11 @@ function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUA
   ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
 function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 /* Versão no canto inferior direito (toque para procurar atualização) */
-const APP_VERSAO='1.6.2'; // número da versão do site/app; troque a cada publicação importante
+const APP_VERSAO='1.6.3'; // número da versão do site/app; troque a cada publicação importante
 function versaoTexto(){ return 'Versão '+(window.AndroidBridge?apkVersao():APP_VERSAO); }
 function buildData(){ return /^\d{12}$/.test(APP_BUILD)?APP_BUILD.slice(6,8)+'/'+APP_BUILD.slice(4,6)+'/'+APP_BUILD.slice(0,4)+' '+APP_BUILD.slice(8,10)+':'+APP_BUILD.slice(10,12):'local'; }
 (function(){ const b=document.createElement('button'); b.id='verCanto'; b.className='vercanto'; b.type='button'; b.textContent=versaoTexto();
-  b.title='Publicada em '+buildData()+'. Toque para procurar atualização'; b.setAttribute('aria-label','Versão '+b.textContent+'. Procurar atualização'); b.onclick=()=>verAtualizacao(false); document.body.appendChild(b); })();
+  b.title='Publicada em '+buildData()+'. Toque para procurar atualização'; b.setAttribute('aria-label',b.textContent+'. Procurar atualização'); b.onclick=()=>verAtualizacao(false); document.body.appendChild(b); })();
 setTimeout(()=>verAtualizacao(true),8000);
 if(!window.AndroidBridge){ setInterval(()=>{ if(!document.hidden) verAtualizacao(true); },30*60e3);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-(window._atualVisto||0)>10*60e3){ window._atualVisto=Date.now(); verAtualizacao(true); } }); }
@@ -2724,7 +2742,7 @@ function mapaFerramentasHTML(){ const C=mapaCfg();
 function mapaJogadorHTML(){ const me=NET.user&&NET.user.uid; if(!me) return ''; const meus=(NET.fichas||[]).filter(f=>f.uid===me&&!Object.values(mapaTokens()).some(t=>t.cid===f.id));
   return `<div class="plate"><h2>${ic('shield')} Seus tokens</h2><div class="row wrap">${meus.map(f=>`<button class="btn sm" onclick="mapaAddMeu('${esc(f.id)}')">Colocar ${esc(f.c.nome||'meu personagem')} no mapa</button>`).join('')}<button class="btn ghost sm" onclick="mapaMeuExtra()">${ic('paw')} Companheiro ou invocação</button></div><p class="small muted" style="margin:8px 0 0">Você move todos os tokens que são seus. O mestre também pode te dar o controle de um token.</p></div>`; }
 function mapaScreen(){ const mid=view.mesa, m=mid&&NET.mesaInfo&&NET.mesaInfo.id===mid?NET.mesaInfo:null, mestre=mapaEhMestre();
-  const bar=`<div class="bar"><button class="icon-btn" onclick="mapaVoltar()">‹ ${mid?'Mesa':view.back==='combat'?'Combate':view.back==='list'?'Heróis':'Mestre'}</button><h2 style="font-size:1.4rem;margin:0 0 0 6px;display:flex;gap:6px;align-items:center">${ic('map')} Mapa${mid&&m?' · '+esc(m.nome):''}</h2><div class="grow"></div><button class="icon-btn" onclick="mapaZoom(-1)" aria-label="Diminuir o mapa">−</button><button class="icon-btn" onclick="mapaZoom(1)" aria-label="Aumentar o mapa">+</button></div>`;
+  const bar=`<div class="bar bmapa"><button class="icon-btn" onclick="mapaVoltar()">‹ ${mid?'Mesa':view.back==='combat'?'Combate':view.back==='list'?'Heróis':'Mestre'}</button><h2 style="font-size:1.4rem;margin:0 0 0 6px;display:flex;gap:6px;align-items:center">${ic('map')} Mapa${mid&&m?' · '+esc(m.nome):''}</h2><div class="grow"></div><button class="icon-btn" onclick="mapaZoom(-1)" aria-label="Diminuir o mapa">−</button><button class="icon-btn" onclick="mapaZoom(1)" aria-label="Aumentar o mapa">+</button></div>`;
   if(mid&&!m) return `${bar}<div class="plate"><p class="muted" style="margin:0">${NET.mesaErro?esc(NET.mesaErro):'Carregando a mesa…'}</p></div>`;
   const erro=mid&&NET.mapaErro?`<div class="warnbox">${NET.mapaErro==='permission-denied'?'O servidor ainda não aceita o mapa compartilhado. O dono do app precisa publicar as regras novas do Firebase (arquivo firestore.rules).':'Não deu para sincronizar o mapa. Confira a internet.'}</div>`:'';
   const cego=!mestre&&mapaCfg().vis&&!Object.values(mapaTokens()).some(t=>t&&mapaPodeMover(t))?`<div class="warnbox">${ic('eye')} A visão dinâmica está ligada: você só enxerga pelos olhos do seu personagem. Coloque-o no mapa pela aba "Seus tokens".</div>`:'';
@@ -3084,7 +3102,7 @@ function mapaModoHTML(){ const mestre=mapaEhMestre(), C=mapaCfg(), M=MAPA.modo;
   let extra='';
   const compart=view.mesa&&MAPA.med?` <button class="btn sm" onclick="mapaAreaCompartilhar()">${ic('share')} Mostrar para a mesa</button>`:'';
   const tirar=view.mesa&&mapaAreaMesa()?` <button class="btn ghost sm" onclick="mapaAreaCompartilhar(true)">Tirar da mesa</button>`:'';
-  if(M==='mover') extra=`<p class="small muted" style="margin:0"><b>Arraste</b> um token para mover: a régua aparece sozinha e segue as curvas que você fizer. Passe por onde quiser antes de soltar; voltar pelo caminho desfaz a curva. <b>Vários de uma vez:</b> ${matchMedia('(pointer:coarse)').matches?'use "Selecionar vários"':'arraste numa área vazia do mapa, ou Shift + clique nos tokens'}. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p>`;
+  if(M==='mover') extra=`<details class="mdica small muted" ${MAPA.dica?'open':''} ontoggle="MAPA.dica=this.open"><summary>Como mover, medir e pingar</summary><p style="margin:4px 0 0"><b>Arraste</b> um token para mover: a régua aparece sozinha e segue as curvas que você fizer. Passe por onde quiser antes de soltar; voltar pelo caminho desfaz a curva. <b>Vários de uma vez:</b> ${matchMedia('(pointer:coarse)').matches?'use "Selecionar vários"':'arraste numa área vazia do mapa, ou Shift + clique nos tokens'}. <b>Toque numa casa vazia</b> para fazer um ping. Com um token seu selecionado, o toque leva o token até a casa; para pingar nessa hora, segure o dedo${matchMedia('(pointer:coarse)').matches?'':' ou clique com o botão direito'}.</p></details>`;
   if(M==='selec') extra=`<p class="small muted" style="margin:0">Arraste no mapa para desenhar uma área: todos os tokens que você pode mover dentro dela ficam selecionados. Depois volte para <b>Mover e pingar</b> e arraste qualquer um deles: o grupo anda junto, na mesma formação.</p>`;
   if(M==='ping') extra=`<p class="small muted" style="margin:0">Toque numa casa para chamar a atenção de todos${view.mesa?' da mesa':''} para ela.</p>`;
   if(M==='desenho') extra=mapaDesFerrHTML();
@@ -3093,7 +3111,7 @@ function mapaModoHTML(){ const mestre=mapaEhMestre(), C=mapaCfg(), M=MAPA.modo;
   if(M==='nevoa') extra=!C.nevoa?`<p class="small muted" style="margin:0">Com a névoa ligada o mapa começa coberto e você revela aos poucos. Os jogadores só veem o que estiver revelado.</p><div class="row wrap"><button class="btn red sm" onclick="mapaSalvarCfg({nevoa:true,nv:'0'.repeat(mapaCfg().cols*mapaCfg().rows)})">Ligar névoa</button></div>`
     :`<div class="row wrap" style="gap:8px;align-items:center"><div class="seg" role="group" aria-label="Pincel"><button class="${MAPA.pincel==='1'?'on':''}" onclick="MAPA.pincel='1';mapaRedesenhar(true)">Revelar</button><button class="${MAPA.pincel==='0'?'on':''}" onclick="MAPA.pincel='0';mapaRedesenhar(true)">Cobrir</button></div><div class="seg" role="group" aria-label="Tamanho do pincel">${[1,3,5].map(n=>`<button class="${MAPA.pTam===n?'on':''}" onclick="MAPA.pTam=${n};mapaRedesenhar(true)">${n}×${n}</button>`).join('')}</div></div>
     <div class="row wrap"><button class="btn ghost sm" onclick="mapaSalvarCfg({nv:'1'.repeat(mapaCfg().cols*mapaCfg().rows)})">Revelar tudo</button><button class="btn ghost sm" onclick="mapaSalvarCfg({nv:'0'.repeat(mapaCfg().cols*mapaCfg().rows)})">Cobrir tudo</button><button class="btn ghost sm" onclick="MAPA.comoJog=!MAPA.comoJog;mapaRedesenhar(true)">${MAPA.comoJog?'Ver como mestre':'Ver como jogador'}</button><button class="btn ghost sm" onclick="mapaSalvarCfg({nevoa:false})">Desligar névoa</button></div><p class="small muted" style="margin:0">Arraste no mapa para ${MAPA.pincel==='1'?'revelar':'cobrir'} casas.</p>`;
-  return `<div class="mmodo"><div class="seg" role="group" aria-label="Ferramenta do mapa">${modos.map(([k,l])=>`<button class="${M===k?'on':''}" onclick="MAPA.modo='${k}';MAPA.med=null;mapaRedesenhar(true)">${l}</button>`).join('')}</div>${extra}</div>`; }
+  return `<div class="mmodo"><div class="seg mferr n${modos.length}" role="group" aria-label="Ferramenta do mapa">${modos.map(([k,l])=>`<button class="${M===k?'on':''}" onclick="MAPA.modo='${k}';MAPA.med=null;mapaRedesenhar(true)">${l}</button>`).join('')}</div>${extra}</div>`; }
 function mapaCasaEv(e){ const C=mapaCfg(), r=$('#mboard').getBoundingClientRect(), cell=MAPA.cell; return {x:clamp(Math.floor((e.clientX-r.left)/cell),0,C.cols-1),y:clamp(Math.floor((e.clientY-r.top)/cell),0,C.rows-1)}; }
 function mapaPintar(p){ const P=MAPA.pinta, C=mapaCfg(), h=Math.floor(MAPA.pTam/2);
   for(let y=p.y-h;y<=p.y+h;y++) for(let x=p.x-h;x<=p.x+h;x++){ if(x<0||y<0||x>=C.cols||y>=C.rows) continue; P.a[y*C.cols+x]=MAPA.pincel; }
