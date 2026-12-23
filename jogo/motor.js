@@ -219,7 +219,31 @@ M.CRIATURAS={
  capitao:{nome:'Capitão Roque',ret:'guarda-04',a:[3,3,2],pv:56,def:10,mov:4,ac:[at('Espada de oficial',{d:2,mais:2}),at('Golpe poderoso',{d:2,mais:9,cd:3})]},
  barao:{nome:'Barão Vesper',ret:'nobre-03',a:[1,2,4],pv:54,def:9,mov:3,longe:1,mal:1,ac:[at('Sangue comandado',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'})]},
  kharzun:{nome:'Kharzun',ret:'dragao-04',a:[5,3,4],pv:150,def:10,rd:2,mov:4,tam:2,chefe:1,ac:[at('Garras',{d:2,mais:2}),at('Cauda',{d:1,mais:4,giro:1,cd:2}),at('Sopro de brasa',{attr:'int',tipo:'marca',forma:'cone',d:4,mais:4,alc:7,el:'Fogo',ef:'queima',cd:3})]},
+ // Três Marés
+ afogado:{nome:'Marujo afogado',ret:'zumbi-02',a:[2,1,1],pv:20,def:7,mov:3,mv:1,ac:[at('Mãos inchadas',{d:1,mais:2})]},
+ esqPirata:{nome:'Esqueleto pirata',ret:'esqueleto-03',a:[2,3,1],pv:26,def:8,mov:4,mv:1,ac:[at('Sabre enferrujado',{d:1,mais:3})]},
+ esqArqPirata:{nome:'Esqueleto artilheiro',ret:'esqueleto-02',a:[1,2,1],pv:18,def:8,mov:3,mv:1,longe:1,ac:[at('Flecha molhada',{attr:'agi',d:1,mais:2,alc:8})]},
+ tubarao:{nome:'Tubarão',ret:'tubarao-01',a:[4,3,1],pv:44,def:8,mov:5,ac:[at('Mordida',{d:2,mais:2})]},
+ tritao:{nome:'Lanceiro tritão',ret:'tritao-01',a:[2,3,2],pv:28,def:9,mov:4,ac:[at('Lança de coral',{attr:'agi',d:1,mais:3,alc:2})]},
+ naga:{nome:'A Guardiã',ret:'naga-01',a:[3,3,3],pv:66,def:9,mov:4,ac:[at('Duas espadas',{d:2,mais:1}),at('Seis espadas',{d:2,mais:2,giro:1,cd:3}),at('Redemoinho',{attr:'int',tipo:'marca',forma:'cruz',d:3,mais:2,alc:8,el:'Água',cd:3})]},
+ isauraInimiga:{nome:'Capitã Isaura',ret:'pirata-03',a:[2,3,2],pv:46,def:9,mov:4,ac:[at('Sabre',{attr:'agi',d:2,mais:1}),at('Pistola',{attr:'agi',d:2,mais:3,alc:7,cd:2})]},
+ marujo:{nome:'Marujo',ret:'pirata-02',a:[2,2,1],pv:24,def:8,mov:4,ac:[at('Sabre',{d:1,mais:3})]},
+ barqueiro:{nome:'O Barqueiro',ret:'ceifador-01',a:[4,3,4],pv:105,def:10,rd:1,mov:4,mv:1,chefe:1,ac:[at('Remo e foice',{d:2,mais:3}),at('Maré negra',{attr:'int',tipo:'marca',forma:'cone',d:3,mais:4,alc:7,el:'Água',cd:3}),at('Cobrança',{attr:'int',d:2,mais:3,alc:6,el:'Trevas',cd:2})]},
+ // O Baile de Ninguém
+ armadura:{nome:'Armadura vazia',ret:'armadura-assombrada-01',a:[3,1,1],pv:30,def:9,mov:3,mv:1,ac:[at('Manopla',{d:1,mais:3})]},
+ reflexo:{nome:'Reflexo',ret:'espectro-01',a:[1,3,3],pv:26,def:9,mov:5,mv:1,ac:[at('Toque frio',{attr:'agi',d:1,mais:3,el:'Trevas'})]},
+ guardaReal:{nome:'Guarda real',ret:'soldado-01',a:[2,2,1],pv:28,def:9,mov:4,ac:[at('Espada',{d:1,mais:3})]},
+ esgrimista:{nome:'Príncipe Florian',ret:'nobre-07',a:[2,4,2],pv:46,def:10,mov:5,ac:[at('Florete',{attr:'agi',d:2,mais:1})]},
+ envenenadora:{nome:'Duquesa Odete',ret:'nobre-06',a:[2,3,3],pv:44,def:9,mov:3,ac:[at('Lâmina da bengala',{attr:'agi',d:1,mais:4,ef:'veneno',dif:10})]},
+ inquisidor:{nome:'Inquisidor Gaspar',ret:'sacerdote-04',a:[2,3,3],pv:46,def:9,mov:4,longe:1,ac:[at('Besta de prata',{attr:'agi',d:2,mais:2,alc:8})]},
+ bertaInimiga:{nome:'Capitã Berta',ret:'guarda-02',a:[4,2,2],pv:60,def:10,mov:4,ac:[at('Alabarda',{d:2,mais:2,alc:2})]},
+ ninguem:{nome:'Ninguém',ret:'sombra-01',a:[3,4,4],pv:100,def:10,rd:1,mov:5,mal:1,chefe:1,ac:[at('Garra sem linhas',{attr:'agi',d:2,mais:2,el:'Trevas'}),at('Meia-noite',{attr:'int',tipo:'marca',forma:'cruz',d:4,mais:3,alc:9,el:'Trevas',cd:3}),at('Passo de valsa',{attr:'agi',d:1,mais:3,giro:1,el:'Trevas',cd:2})]},
  // aliados
+ isaura:{nome:'Isaura',ret:'pirata-03',a:[2,3,2],pv:50,def:9,mov:4,ac:[at('Sabre',{attr:'agi',d:2,mais:2}),at('Pistola',{attr:'agi',d:2,mais:4,alc:7,cd:2})]},
+ nerissa:{nome:'Nerissa',ret:'sereia-01',a:[2,3,3],pv:42,def:9,mov:5,ac:[at('Tridente',{attr:'agi',d:2,mais:1,alc:2})]},
+ imediato:{nome:'Sua tripulação',ret:'pirata-02',a:[3,3,1],pv:50,def:9,mov:4,ac:[at('Sabre',{d:2,mais:2})]},
+ berta:{nome:'Berta',ret:'guarda-02',a:[4,2,2],pv:56,def:10,mov:4,ac:[at('Alabarda',{d:2,mais:3,alc:2})]},
+ conde:{nome:'Conde Dragomir',ret:'vampiro-04',a:[3,4,3],pv:46,def:10,mov:6,mv:1,ac:[at('Garras de conde',{attr:'agi',d:2,mais:2})]},
  lobo:{nome:'Cinza',ret:'lobo-01',a:[2,3,1],pv:40,def:8,mov:6,ac:[at('Mordida',{attr:'agi',d:1,mais:3})]},
  nix:{nome:'Nix',ret:'goblin-07',a:[1,3,3],pv:32,def:9,mov:5,longe:1,ac:[at('Atirar parafusos',{attr:'agi',d:1,mais:3,alc:7}),{id:'Bomba',nome:'Bomba caseira',tipo:'area',alc:6,raio:1,attr:'int',d:3,mais:3,custo:0,cd:3,el:'Fogo'}]},
  dagna:{nome:'Dagna',ret:'ferreira-02',a:[4,1,2],pv:60,def:9,rd:1,mov:3,ac:[at('Martelo de forja',{d:2,mais:3})]},
@@ -238,8 +262,17 @@ M.MAPAS={
  ponte:['############','#.########.#','#..######..#','............','..########..','#.########.#','############','############'],
  salao:['############','#...####...#','#..#.....#.#','#..........#','#..........#','#..#.....#.#','#..........#','#..........#'],
  covil:['############','############','###.......##','##........##','##........##','##.......###','####.....###','#####..#####'],
+ navio:['############','############','###......###','###.#....###','###......###','###......###','############','############'],
+ praia:['############','##.....#..##','##.......###','##.....#####','##....######','#..#########','############','############'],
+ submerso:['############','#####..#####','##.#....#.##','##..#..#..##','##........##','##..#..#..##','####....####','#####..#####'],
+ porto:['############','#.####.#####','##......#.##','#.........##','#.##.##.#.##','#.##.####.##','#.##.####.##','############'],
+ telhados:['############','###...######','###...######','###....#.###','###.#...####','###.....####','###....#####','############'],
+ biblioteca:['############','############','##.#....#.##','##.#....#.##','##.#....#.##','##........##','#####..#####','#####..#####'],
+ lab:['############','############','###.......##','##........##','##........##','##........##','##.#####..##','##.#####..##'],
+ jardim:['############','#..........#','####....####','####.##.####','####.##.####','####....####','#..........#','#####..#####'],
+ sombras:['############','######..#..#','#####...#..#','####..#...##','#####....###','######...###','#####...####','#####.######'],
  taverna:['############','####.#######','#..........#','##.##...#..#','##........##','#..#..#..#.#','##........##','#####..#####']};
-M.IMG={estrada:'estrada',floresta:'floresta-sombria',vila:'vila',mina:'mina',cripta:'cripta',cemiterio:'cemiterio',ponte:'ponte-abismo',salao:'salao-castelo',covil:'covil-dragao',taverna:'taverna'};
+M.IMG={estrada:'estrada',floresta:'floresta-sombria',vila:'vila',mina:'mina',cripta:'cripta',cemiterio:'cemiterio',ponte:'ponte-abismo',salao:'salao-castelo',covil:'covil-dragao',taverna:'taverna',navio:'navio',praia:'praia-naufragio',submerso:'templo-submerso',porto:'porto',telhados:'telhados',biblioteca:'biblioteca',lab:'laboratorio',jardim:'jardim-palacio',sombras:'plano-sombras'};
 M.DIFS={facil:{nome:'Tranquila',pv:.75,dano:-2,desc:'Para curtir a história.'},normal:{nome:'Normal',pv:1,dano:0,desc:'O combate exige atenção.'},dificil:{nome:'Brutal',pv:1.3,dano:2,desc:'Para quem já conhece Steel Blood.'}};
 
 /* ---------- combate ---------- */
