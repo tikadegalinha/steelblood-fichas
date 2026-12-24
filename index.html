@@ -282,6 +282,16 @@ textarea.t{min-height:110px;resize:vertical}
 .mabas-dica{margin:4px 0 0}
 .mwrapbox{position:relative}
 .mfeed{position:absolute;left:10px;top:18px;z-index:15;display:grid;gap:6px;justify-items:start;max-width:min(380px,calc(100% - 20px));pointer-events:none}
+.cine{position:fixed;inset:0;z-index:400;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 18px;cursor:pointer;animation:cineA .45s ease-out;overflow:hidden}
+.cine .fd{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;filter:grayscale(.5)}
+.cine .rt{position:relative;width:min(320px,64vw);aspect-ratio:4/5;border:5px solid #C8372D;box-shadow:12px 12px 0 #3a0d0a;overflow:hidden;background:#1b1412;display:flex;align-items:center;justify-content:center;animation:cineB 3.4s ease-out}
+.cine .rt img{width:100%;height:100%;object-fit:cover;object-position:top}.cine .rt .emblem{font-family:var(--display);font-size:6rem;color:#F3E9DA;background:none;border:0}
+.cine b{position:relative;font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,10vw,5.4rem);line-height:1;color:#F3E9DA;text-shadow:5px 5px 0 #C8372D;margin-top:26px;max-width:100%;overflow-wrap:anywhere}
+.cine.chefe b{text-transform:uppercase;font-size:clamp(2.8rem,12vw,7rem)}
+.cine .cc{position:relative;color:#E8A317;font-weight:700;font-size:1.05rem;margin-top:10px}.cine .fr{position:relative;color:#F3E9DA;font-size:1.2rem;font-style:italic;max-width:560px;margin-top:12px}
+.cine .pl{position:absolute;bottom:14px;left:0;right:0;color:#a89a89;font-size:.85rem}
+@keyframes cineA{from{opacity:0}to{opacity:1}}@keyframes cineB{from{transform:scale(1.14)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.cine,.cine .rt{animation:none}}
 .mbolha{background:var(--card);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--shadow);border-radius:6px;padding:4px 9px;font-size:.88rem;animation:mbolha 6.5s forwards;overflow-wrap:anywhere}
 .mbolha.rol{border-color:var(--blood)}.mbolha .evt{font-family:var(--display);font-size:1.25rem}
 @keyframes mbolha{0%{opacity:0;transform:translateY(-6px)}6%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
@@ -2075,7 +2085,7 @@ function openMesas(){ if(!NET.user){ accountBox(); aerr('Entre na sua conta para
 function mesasScreen(){
   const ms=NET.mesas;
   return `<div class="bar"><button class="icon-btn" onclick="back()">‹ Fichas</button><div class="grow"></div></div>
-  ${artBanner({cls:'sm',bg:mapaBg('taverna'),pos:'50% 45%',kick:'Mesas online',t:'Mesas',sub:'O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.'})}
+  ${artBanner({cls:'sm',bg:mapaBg('taverna'),pos:'50% 45%',kick:'Mesas online',t:'Mesas',sub:'O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.',extra:balaoHTML()})}
   <div class="row wrap"><button class="btn red" onclick="newMesa()">${ic('plus')} Criar mesa</button><button class="btn" onclick="joinMesaAsk()">Entrar com código</button><button class="btn ghost" onclick="openCombat()">${ic('swords')} Combate avulso</button></div>
   ${ms.length?ms.map(m=>`<button class="plate" style="display:block;width:100%;text-align:left;cursor:pointer" onclick="openMesa('${esc(m.id)}')"><h3 style="margin:0">${esc(m.nome)}</h3><div class="muted small">${m.papel==='mestre'?'Você é o mestre':'Você joga'} · código <b>${esc(m.id)}</b></div></button>`).join(''):`<div class="plate"><p class="muted" style="margin:0">Você ainda não está em nenhuma mesa.</p></div>`}${credit()}`;
 }
@@ -2098,7 +2108,7 @@ function mesaScreen(){
   ${cenaPlate(m,mestre)}${mestre?iniMesaPlate(m):combatePlate(m,false)}${mapaPlate(m,mestre)}
   <div class="plate"><h2>${ic('shield')} Personagens na mesa</h2>${fs.length?fs.map(f=>{ const c=f.c; let d; try{ d=derived(c); }catch(e){ d={pvMax:'?',pmMax:'?',def:'?'}; } const own=f.uid===me; return `<div class="entry"><div class="head"><button style="all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;align-items:center" onclick="viewFicha('${esc(f.id)}')"><span class="mesa-pic">${portraitHTML(c)}</span><span style="min-width:0"><span class="name" style="display:block">${esc(c.nome||'Sem nome')} <span class="muted small">Nv ${c.nivel}</span></span><span class="small muted" style="display:block">${esc(f.jogador||'')}${own?' (você)':''} · ${ic('heart')}${c.pv}/${d.pvMax} · ${ic('mana')}${c.pm}/${d.pmMax} · ${ic('shield')}${d.def} · ${c.xp||0} PE${(c.cond||[]).length?' · '+esc(c.cond.join(', ')):''}</span></span></button>${mestre&&!own?`<button class="btn sm" onclick="ajustarFicha('${esc(f.id)}')" aria-label="Ajustar ${esc(c.nome||'ficha')}">Ajustar</button>`:''}${own||mestre?`<button class="btn ghost sm" onclick="removeFicha('${esc(f.id)}')" aria-label="Tirar ${esc(c.nome||'ficha')} da mesa">✕</button>`:''}</div></div>`; }).join(''):'<p class="muted">Nenhum personagem ainda.</p>'}
   ${mine.length?`<button class="btn red full" style="margin-top:10px" onclick="bringChar()">${ic('plus')} Levar um personagem meu</button>`:`<p class="small muted">${store.chars.some(c=>c.criado)?'Todos os seus personagens já estão nesta mesa.':'Crie um personagem para levar à mesa.'}</p>`}</div>
-  ${mestre?`<div class="plate"><h2>${ic('star')} Ferramentas do mestre</h2><div class="row wrap"><button class="btn" onclick="lootAsk()">${ic('gift')} Dar loot</button><button class="btn" onclick="xpAsk()">${ic('up')} PE para todos</button><button class="btn" onclick="openBiblioteca()">${ic('image')} Mostrar imagem</button><button class="btn" onclick="mesaRoll()">${ic('d6')} Rolar dados</button><button class="btn" onclick="entregaNova()">${ic('scroll')} Entregar texto ou imagem</button><button class="btn" onclick="openTabelas('${esc(id)}')">${ic('list')} Tabelas aleatórias</button></div>
+  ${mestre?`<div class="plate"><h2>${ic('star')} Ferramentas do mestre</h2><div class="row wrap"><button class="btn" onclick="lootAsk()">${ic('gift')} Dar loot</button><button class="btn" onclick="xpAsk()">${ic('up')} PE para todos</button><button class="btn" onclick="openBiblioteca()">${ic('image')} Mostrar imagem</button><button class="btn" onclick="mesaRoll()">${ic('d6')} Rolar dados</button><button class="btn" onclick="entregaNova()">${ic('scroll')} Entregar texto ou imagem</button><button class="btn" onclick="openTabelas('${esc(id)}')">${ic('list')} Tabelas aleatórias</button><button class="btn" onclick="mesaAbertura()">${ic('star')} Apresentar personagens</button></div>
   <label class="f">Música da mesa</label><div class="seg" role="group" aria-label="Música da mesa">${[['','Cada um'],['taverna','Taverna'],['masmorra','Masmorra'],['combate','Combate'],['silencio','Silêncio']].map(([k,l])=>`<button class="${(m.trilha||'')===k?'on':''}" onclick="mesaTrilha('${k}')">${l}</button>`).join('')}</div>
   <p class="small muted" style="margin:6px 0 0">Troca a trilha de todos que estão com a música ligada em Ajustes. "Cada um" deixa cada jogador com a própria escolha.</p></div>`:''}
   ${mestre?mesaNpcsPlate(id):''}${mestre?'':entregasPlate(false)}${eventosPlate()}${mestre?entregasPlate(true)+notasPlate(id):''}`}${credit()}`;
@@ -2238,9 +2248,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232041 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232147 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612232041', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612232147', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2265,7 +2275,7 @@ function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUA
   ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
 function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 /* Versão no canto inferior direito (toque para procurar atualização) */
-const APP_VERSAO='2.2'; // número da versão do site/app; troque a cada publicação importante
+const APP_VERSAO='2.3'; // número da versão do site/app; troque a cada publicação importante
 function versaoTexto(){ return 'Versão '+(window.AndroidBridge?apkVersao():APP_VERSAO); }
 function buildData(){ return /^\d{12}$/.test(APP_BUILD)?APP_BUILD.slice(6,8)+'/'+APP_BUILD.slice(4,6)+'/'+APP_BUILD.slice(0,4)+' '+APP_BUILD.slice(8,10)+':'+APP_BUILD.slice(10,12):'local'; }
 (function(){ const b=document.createElement('button'); b.id='verCanto'; b.className='vercanto'; b.type='button'; b.textContent=versaoTexto();
@@ -2442,6 +2452,27 @@ async function fichaImagem(){ const c=cur(), d=derived(c); toast('Montando a ima
 
 /* ---------- mesa: rolagens, ajustes do mestre, loot, PE ---------- */
 function hhmm(t){ const d=new Date(t||0); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+/* cinema: card de apresentação dos personagens e entrada do chefe, em tela cheia, para a mesa toda */
+const cineImgOk=s=>typeof s==='string'&&(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)||/^biblioteca\/[\w\/.-]+$/.test(s)&&!s.includes('..'))?s:'';
+let CINE=null;
+function cineFim(){ if(!CINE) return; clearTimeout(CINE.tm); CINE.el.remove(); CINE=null; }
+function cineProx(){ const C=CINE; if(!C) return; clearTimeout(C.tm); const x=C.l[++C.i]; if(!x){ cineFim(); return; } const img=cineImgOk(x.img), resto=C.l.length-C.i-1;
+  C.el.className='cine'+(x.chefe?' chefe':''); C.el.innerHTML=`<div class="fd" ${img&&/^biblioteca/.test(img)?`style="background-image:url('${esc(img)}')"`:''}></div><div class="rt">${img?`<img src="${esc(img)}" alt="">`:`<div class="emblem">${esc((x.nome||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?')}</div>`}</div><b>${esc(x.nome||'?')}</b>${x.sub?`<span class="cc">${esc(x.sub)}</span>`:''}${x.frase?`<span class="fr">“${esc(x.frase)}”</span>`:''}<span class="pl">${resto?'Toque para o próximo':'Toque para fechar'}</span>`;
+  C.el.style.animation='none'; C.el.offsetWidth; C.el.style.animation=''; sfx(x.chefe?'crit':'aviso'); C.tm=setTimeout(cineProx,x.chefe?4200:5200); }
+function cinema(l){ l=(l||[]).filter(x=>x&&x.nome).slice(0,12); if(!l.length) return; cineFim(); const el=document.createElement('div'); el.className='cine'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Apresentação'); el.tabIndex=-1; el.onclick=cineProx; document.body.appendChild(el); el.focus({preventScroll:true}); CINE={l,i:-1,el,tm:0}; cineProx(); }
+document.addEventListener('keydown',e=>{ if(CINE&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopPropagation(); e.key==='Escape'?cineFim():cineProx(); } },true);
+const cineFicha=c=>({nome:c.nome||'Sem nome',sub:[c.conceito,'nível '+(c.nivel||1)].filter(Boolean).join(' · '),frase:String(c.frase||'').slice(0,160),img:c.retrato||''});
+function heroCinema(id){ const c=store.chars.find(x=>x.id===id); if(!c) return;
+  modal(`<h2>Card de cinema</h2><p class="small muted" style="margin:0">O mestre pode apresentar os personagens no começo da sessão. O card mostra o retrato, o nome, o conceito e uma frase.</p><label class="f" for="cfr">Frase do personagem</label><input class="t" id="cfr" maxlength="160" value="${esc(c.frase||'')}" placeholder="Ex.: Eu só abro portas. O que está atrás não é problema meu."><div class="row wrap" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn" id="cver">Ver o card</button><button class="btn red" id="cok">Salvar</button></div>`);
+  const guarda=()=>{ c.frase=($('#cfr').value||'').trim().slice(0,160); save(); }; $('#cver').onclick=()=>{ guarda(); cinema([cineFicha(c)]); }; $('#cok').onclick=()=>{ guarda(); closeModal(); toast('Frase guardada'); }; }
+function mesaAbertura(){ const id=view.mesa, L=(NET.fichas||[]).filter(f=>f.c); if(!L.length){ toast('Ainda não há personagens na mesa'); return; } sendEvento(id,{tipo:'cinema',k:'abertura',texto:'O mestre apresentou os personagens.'}); cinema(L.map(f=>cineFicha(f.c))); }
+/* entrada do chefe: revela o token, se estiver escondido, e mostra para todos */
+function mapaChefe(){ const id=MAPA.sel, t=id&&mapaTokens()[id]; if(!t) return;
+  modal(`<h2>Entrada do chefe</h2><p class="small muted" style="margin:0">A tela de todos escurece e o nome aparece em letras grandes.${t.oculto?' O token deixa de ficar escondido.':''}</p><label class="f" for="chn">Nome</label><input class="t" id="chn" maxlength="60" value="${esc(t.nome||'')}"><label class="f" for="chs">Frase curta (opcional)</label><input class="t" id="chs" maxlength="120" value="${esc(t.sub||'')}" placeholder="Ex.: Dorme há cem anos. Acordou com fome."><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" id="chok">Mostrar para todos</button></div>`);
+  $('#chok').onclick=()=>{ const nome=($('#chn').value||'').trim()||t.nome||'?', sub=($('#chs').value||'').trim(), img=cineImgOk(mapaCurta(mapaImg(t))||''); closeModal(); if(t.oculto||sub!==(t.sub||'')){ mapaSalvarToken(id,{...t,oculto:false,sub}); mapaRedesenhar(); }
+    if(view.mesa) sendEvento(view.mesa,{tipo:'cinema',k:'chefe',nome,sub,img,texto:nome+' entrou em cena.'}); cinema([{nome,sub,img:img||mapaImg(t)||'',chefe:1}]); }; }
+/* chega da mesa: só aceita o que veio há pouco e de quem é o mestre */
+window.cinemaEvento=function(x){ if(!x||x.tipo!=='cinema'||Date.now()-(x.em||0)>25000) return; const m=NET.mesaInfo; if(!m||x.de!==m.mestre) return; if(x.k==='abertura') cinema((NET.fichas||[]).filter(f=>f.c).map(f=>cineFicha(f.c))); else if(x.k==='chefe') cinema([{nome:String(x.nome||'?').slice(0,60),sub:String(x.sub||'').slice(0,120),img:x.img,chefe:1}]); };
 function sendEvento(mid,e){ if(!window.SB||!NET.user||!mid) return; try{ SB.evento(mid,e).catch(()=>{}); }catch(x){} }
 function sendAjuste(mid,a){ if(!window.SB||!NET.user||!mid) return; try{ SB.ajuste(mid,a).catch(()=>toast('Não deu para enviar ao jogador. Confira a internet.')); }catch(x){} }
 function shareRoll(){ try{ if(view.ro||view.screen!=='sheet'||!NET.user) return; const c=store.chars.find(x=>x.id===view.id); if(!c||!(c.mesas||[]).length) return; const r=lastRoll;
@@ -2733,7 +2764,7 @@ function mapaPainelHTML(){ if((MAPA.multi||[]).length>1) return mapaGrupoHTML();
   return `<div class="plate mtok"><div class="row" style="gap:10px;align-items:center"><span class="mpic" style="border-color:${mapaCor(t.cor)}">${img?`<img src="${esc(img)}" alt="">`:`<b>${esc(mapaIni(t.nome))}</b>`}</span><div class="grow" style="min-width:0"><b>${esc(t.nome||'Token')}</b>${t.oculto?' <span class="tag warn">escondido</span>':''}<div class="small muted">${o&&o.pvMax?`${ic('heart')} ${o.pv}/${o.pvMax} · `:''}coluna ${t.x+1}, linha ${t.y+1}${(()=>{ const r=MAPA.alcInfo; return r&&r.id===id?` · anda ${r.g} ${r.g===1?'casa':'casas'}${r.y>r.g?` (${r.y} trocando a ação)`:''}`:''; })()}</div>${mapaConds(t,o).map(n=>`<p class="condexp"><b>${esc(n)}:</b> ${esc((DATA.condicoes.find(x=>x.nome===n)||{}).desc||'')}</p>`).join('')}</div><button class="btn ghost sm" onclick="MAPA.sel=null;mapaRedesenhar()">Fechar</button></div>${mapaAlvosHTML(id)}
   ${!mapaPodeMover(t)?'':matchMedia('(pointer:coarse)').matches?`<div class="msetasf">${mapaSetasHTML(id)}</div><p class="small muted" style="margin:8px 0 0">Use as setas no canto da tela para andar uma casa.</p>`:`<div class="mtokmov">${mapaSetasHTML(id)}<span class="small muted" style="flex:1;min-width:160px">Clique nas setas ou use as setas do teclado para andar uma casa.</span></div>`}
   ${mestre?`<div class="row wrap" style="margin-top:10px;gap:10px;align-items:center"><div class="seg" role="group" aria-label="Tamanho">${[1,2,3].map(n=>`<button class="${(t.tam||1)===n?'on':''}" onclick="mapaTok('tam',${n})">${n}×${n}</button>`).join('')}</div><div class="row" style="gap:6px" role="group" aria-label="Cor da borda">${MAPA_CORES.map(c=>`<button class="mcor ${t.cor===c?'on':''}" style="background:${c}" onclick="mapaTok('cor','${c}')" aria-label="Borda ${c}"></button>`).join('')}</div></div>
-  <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>${mapaAuraHTML(t)}${mapaDonoHTML(t)}`
+  <div class="row wrap" style="margin-top:10px">${acoes?`<button class="btn red sm" onclick="hpAsk('${part.id}')">${ic('sword')} Dano ou cura</button><button class="btn ghost sm" onclick="condAsk('${part.id}')">${ic('skull')} Condições</button>`:''}${view.mesa?`<button class="btn ghost sm" onclick="mapaTok('oculto',${!t.oculto})">${t.oculto?'Mostrar aos jogadores':'Esconder dos jogadores'}</button>`:''}<button class="btn ghost sm" onclick="mapaTokImg()">${ic('image')} Imagem</button><button class="btn ghost sm" onclick="mapaTokNome()">${ic('edit')} Nome</button><button class="btn ghost sm" onclick="mapaChefe()">${ic('star')} Entrada do chefe</button><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>${mapaAuraHTML(t)}${mapaDonoHTML(t)}`
   :mapaPodeMover(t)?`<p class="small muted" style="margin:8px 0 0">${t.cid?'É o seu personagem: arraste para mover.':'Este token é seu: arraste para mover.'}</p>${mapaAuraHTML(t)}${t.cid?'':`<div class="row wrap" style="margin-top:8px"><button class="btn ghost sm" onclick="mapaTokDel()">Tirar do mapa</button></div>`}`
   :`<p class="small muted" style="margin:8px 0 0">Só o mestre move este token.</p>`}</div>`; }
 function mapaFerramentasHTML(){ const C=mapaCfg();
@@ -3246,7 +3277,7 @@ function mapaFundoLista(){ const el=$('#mfl'), l=MAPAS_PRONTOS||[]; if(!el) retu
   const cats=[...new Set(l.map(x=>x.cat||'Outros'))], vis=l.map((x,i)=>[x,i]).filter(([x])=>MAPA_CAT==='Todos'||(x.cat||'Outros')===MAPA_CAT);
   el.innerHTML=`<div class="scroller" style="margin-bottom:8px" role="tablist">${['Todos',...cats].map(c=>`<button class="chip ${MAPA_CAT===c?'on':''}" role="tab" aria-selected="${MAPA_CAT===c}" onclick="MAPA_CAT='${esc(c)}';mapaFundoLista()">${esc(c)} <span class="muted small">${c==='Todos'?l.length:l.filter(x=>(x.cat||'Outros')===c).length}</span></button>`).join('')}</div>
   <div class="map-grid">${vis.map(([x,i])=>`<button class="map-it" onclick="mapaFundoOk(${i})" aria-label="Usar o mapa ${esc(x.nome)}"><img src="biblioteca/${esc(x.arquivo)}" alt="" loading="lazy"><span>${esc(x.nome)}</span></button>`).join('')}</div>`; }
-function mapaFundoOk(i){ const x=(MAPAS_PRONTOS||[])[i]; if(!x) return; closeModal(); mapaSalvarCfg({fundo:'biblioteca/'+x.arquivo,cols:x.cols||24,rows:x.rows||16}); toast(`Mapa: ${x.nome}`); }
+function mapaFundoOk(i){ const x=(MAPAS_PRONTOS||[])[i]; if(!x) return; closeModal(); mapaSalvarCfg({fundo:'biblioteca/'+x.arquivo,cols:x.cols||24,rows:x.rows||16}); const C=mapaCfg(); for(const [id,t] of Object.entries(mapaTokens())){ const s=t.tam||1, X=Math.max(0,Math.min(C.cols-s,t.x)), Y=Math.max(0,Math.min(C.rows-s,t.y)); if(X!==t.x||Y!==t.y) mapaSalvarToken(id,{...t,x:X,y:Y}); } mapaRedesenhar(true); toast(`Mapa: ${x.nome}`); }
 function mapaEnviarFundo(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
   inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const im=new Image();
     im.onload=()=>{ const s=Math.min(1,1600/im.naturalWidth), cv=document.createElement('canvas'); cv.width=Math.round(im.naturalWidth*s); cv.height=Math.round(im.naturalHeight*s); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
@@ -3592,7 +3623,7 @@ function listScreen(){
     extra:balaoHTML(),
     side:`<button class="cover capabtn" onclick="nav('compendio')" title="Abrir o Manual" aria-label="Abrir o Manual: habilidades, magias, itens e regras"><img src="${COVER}" alt=""><span class="capatag">Abrir o Manual</span></button>`})}
   <div class="quick" role="group" aria-label="Atalhos rápidos">${quick.map(([i,l,f,red])=>`<button class="qbtn ${red?'red':''}" onclick="${f}">${ic(i)}${l}</button>`).join('')}</div>
-  <a class="jogob" href="jogo/index.html"><img src="biblioteca/ilustracoes/cavaleiro-morte-01.jpg" alt=""><span><small>Aventuras solo, sem mestre</small><b>Jogar Steel Blood RPG</b><i>3 aventuras, 36 finais: que tipo de pessoa você vai ser?</i></span></a>
+  <a class="jogob" href="jogo/index.html"><img src="biblioteca/ilustracoes/cavaleiro-morte-01.jpg" alt=""><span><small>Aventuras solo, sem mestre</small><b>Jogar Steel Blood RPG</b><i>9 aventuras de até 1 hora, 93 finais: que tipo de pessoa você vai ser?</i></span></a>
   ${all.length?`<div class="filters"><div class="srch">${ic('search')}<input class="t" id="hq" placeholder="Buscar por nome ou conceito" value="${esc(UI.q)}" oninput="UI.q=this.value;heroRefresh()" aria-label="Buscar personagem"></div>
   <div class="vtog" role="group" aria-label="Visualização"><button class="${UI.view==='lista'?'on':''}" onclick="UI.view='lista';saveUI();render()" aria-label="Lista" aria-pressed="${UI.view==='lista'}">${ic('list')}</button><button class="${UI.view==='grade'?'on':''}" onclick="UI.view='grade';saveUI();render()" aria-label="Grade" aria-pressed="${UI.view==='grade'}">${ic('grid')}</button></div>
   <div class="sel"><select class="t" aria-label="Filtrar por nível" onchange="UI.nivel=this.value;saveUI();heroRefresh()"><option value="">Todos os níveis</option>${niveis.map(n=>`<option value="${n}" ${UI.nivel==String(n)?'selected':''}>Nível ${n}</option>`).join('')}</select>
@@ -3613,6 +3644,7 @@ function heroMenu(id){ const c=store.chars.find(x=>x.id===id); if(!c) return; co
   <button class="btn ghost full" onclick="closeModal();corrigirAttrs('${id}')">${ic('edit')} Corrigir atributos</button>
   <button class="btn ghost full" onclick="heroDuplicar('${id}')">${ic('copy')} Duplicar</button>
   <button class="btn ghost full" onclick="heroRenomear('${id}')">${ic('quill')} Renomear</button>
+  <button class="btn ghost full" onclick="heroCinema('${id}')">${ic('star')} Card de cinema</button>
   <button class="btn ghost full" onclick="heroVincular('${id}')">${ic('link')} Vincular a uma mesa</button>
   <button class="btn ghost full" onclick="heroExportar('${id}')">${ic('export')} Exportar ficha</button>
   <button class="btn red full" onclick="heroExcluir('${id}')">${ic('trash')} Excluir personagem</button>
@@ -3676,7 +3708,7 @@ SCREENS.compendio=function(){
 let DZ={n:2,mod:0,diff:'',mesa:''};
 SCREENS.dados=function(){ const ms=NET.mesas||[];
   return `<div class="bar"><h2 style="font-size:1.6rem;margin:0;display:flex;gap:8px;align-items:center">${ic('d6')} Dados</h2><div class="grow"></div></div>
-  ${artBanner({cls:'sm',bg:mapaBg('arena'),pos:'50% 50%',kick:'2d6 contra a dificuldade',t:'Que os dados decidam',sub:'Role, some os modificadores e mande o resultado para a mesa.'})}
+  ${artBanner({cls:'sm',bg:mapaBg('arena'),pos:'50% 50%',kick:'2d6 contra a dificuldade',t:'Que os dados decidam',sub:'Role, some os modificadores e mande o resultado para a mesa.',extra:balaoHTML()})}
   <div class="plate" id="dzres">${rollResultHTML(DZ.last||null,false)}</div>
   <div class="plate"><h2>${ic('d6')} Rolagem</h2>
   <label class="f">Quantidade de d6</label><div class="seg">${[1,2,3,4,5,6,8,10].map(n=>`<button class="${DZ.n===n?'on':''}" onclick="DZ.n=${n};render()">${n}</button>`).join('')}</div>
@@ -4813,6 +4845,7 @@ try{
         const novos=snap.docChanges().filter(ch=>ch.type==='added'&&!ch.doc.metadata.hasPendingWrites).length;
         NET.eventos=snap.docs.map(d=>({id:d.id,...d.data()}));
         const chs=snap.docChanges().filter(ch=>ch.type==='added'&&!ch.doc.metadata.hasPendingWrites).map(ch=>ch.doc.data());
+        chs.filter(x=>x.tipo==='cinema'&&x.de!==me()).slice(-1).forEach(x=>{ try{ window.cinemaEvento&&cinemaEvento(x); }catch(e){} });
         if(view.screen==='mapa'){ chs.filter(x=>x.tipo==='ping'&&x.de!==me()&&Date.now()-(x.em||0)<20000).forEach(x=>window.mapaSinal&&mapaSinal(x)); if(chs.some(x=>x.tipo==='area')) window.mapaAtualizou&&mapaAtualizou(false); try{ window.mapaEventos&&mapaEventos(chs); }catch(e){} }
         if(view.screen==='mesa'&&chs.length&&chs.every(x=>x.tipo==='ping'||x.tipo==='area'||x.tipo==='rota')) return;
         if(view.screen==='mesa'){ const a=document.activeElement; if(a&&a.id==='mchat'&&$('#mlog')) $('#mlog').innerHTML=eventosLog(); else softRender(); if(novos&&novos<5&&NET.eventos[0]&&NET.eventos[0].de!==me()) sfx('aviso'); }

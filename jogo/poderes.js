@@ -22,6 +22,7 @@ const marca=(e,s,bem=0)=>{ (e.marcas=e.marcas||[]).push([s,bem]); (e.marcaNova=e
 const val=(v,e,g)=>typeof v==='function'?v(e,g):v;
 const S3={florian:'O Príncipe Florian',odete:'A Duquesa Odete',gaspar:'O Inquisidor Gaspar'};
 
+const TODOS=raiz.AVENTURAS;
 const L={
 /* ==================== O SINO DE FERROBRASA ==================== */
 sino:[
@@ -226,10 +227,10 @@ baile:[
 function nova(e,av,...l){ for(const k of l) if(!e.f['p_'+k]){ e.f['p_'+k]=1; e.nova=(e.nova||[]).concat(k); } }
 
 for(const av of raiz.AVENTURAS){ const C=av.CENAS, ks=[];
- (L[av.id]||[]).forEach((x,i)=>{ for(const em of [].concat(x.em)){ const base=C[em]; if(!base||!base.ops) throw new Error('poder em cena inexistente: '+em); const key='pw_'+(x.k||em+'_'+i), pid='pw_'+em+'_'+i, pd=e=>M.poderDe(e.h,x.p); if(x.fim&&!ks.some(a=>a[0]===key)) ks.push([key,x.fim]);
+ (L[av.id]||[]).concat(av.poderes||[]).forEach((x,i)=>{ for(const em of [].concat(x.em)){ const base=C[em]; if(!base||!base.ops) throw new Error('poder em cena inexistente: '+em); const key='pw_'+(x.k||em+'_'+i), pid='pw_'+em+'_'+i, pd=e=>M.poderDe(e.h,x.p); if(x.fim&&!ks.some(a=>a[0]===key)) ks.push([key,x.fim]);
   C[pid]={mapa:base.mapa,img:base.img,quem:x.quem!==undefined?x.quem:base.quem,txt:e=>val(x.r,e,e.pg),fx:x.fx,ops:[{t:x.vai?'Continuar':'Voltar à decisão',fx:x.vai?null:e=>{ e.volta=1; },vai:x.vai||em}]};
   (base.pw=base.pw||[]).push({poder:x.p,t:e=>val(x.t,e,(pd(e)||{}).g||x.p.split(' ')[0]),se:e=>!e.f[key]&&(!x.se||x.se(e)),tag:e=>{ const p=pd(e); return p.n+(p.custo?' · '+p.custo+' PMs':''); },pode:e=>e.h.pm>=pd(e).custo,trava:e=>`Falta mana: você tem ${e.h.pm} PMs.`,fx:e=>{ const p=pd(e); e.h.pm-=p.custo; e.f[key]=1; e.pg=p.g; e.poderes=(e.poderes||0)+1; },vai:pid}); } });
- const ep=av.epilogo; av.epilogo=(e,k)=>{ const r=ep(e,k); /* finais sem epílogo continuam sem */ const semEp=/_(cinzas|pedra|fuga|escrivao|pago|servo|ricos|afogado|juntos|negocio|cofre|anos|eterna|mascara|esquecido|corretor|tesouro)$/.test(k)&&k!=='n_anos'; return semEp?r:r.concat(ks.filter(a=>e.f[a[0]]).map(a=>val(a[1],e))); }; }
+ const ep=av.epilogo; av.epilogo=(e,k)=>{ const r=ep(e,k); /* finais sem epílogo continuam sem */ const semEp=/_(cinzas|pedra|fuga|escrivao|pago|servo|ricos|afogado|juntos|negocio|cofre|anos|eterna|mascara|esquecido|corretor|tesouro)$/.test(k)&&k!=='n_anos'||!!(av.semPoderNoFim&&av.semPoderNoFim(k)); return semEp?r:r.concat(ks.filter(a=>e.f[a[0]]).map(a=>val(a[1],e))); }; }
 /* opções de poder que o herói pode ver nesta cena, e os poderes que abririam outras */
 M.opsPoder=(c,e)=>(c.pw||[]).filter(o=>o.se(e)&&M.poderDe(e.h,o.poder));
 M.dicaPoder=(c,e)=>[...new Set((c.pw||[]).filter(o=>o.se(e)&&!M.poderDe(e.h,o.poder)).flatMap(o=>o.poder.split(' ').map(M.nomePoder)))];

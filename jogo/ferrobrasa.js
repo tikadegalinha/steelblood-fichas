@@ -189,7 +189,7 @@ const epilogo=(e,fim)=>{ const L=[]; if(['cinzas','pedra','fuga','escrivao','pag
  if(e.f.livroPraca) L.push('**O livro** ficou aberto na praça, debaixo de um vidro. Toda criança aprende a ler nele.');
  return L; };
 const KF=k=>'f_'+k; for(const c of Object.values(CENAS)) if(c.final) c.final=KF(c.final); for(const k of Object.keys(FINAIS)){ FINAIS[KF(k)]=FINAIS[k]; delete FINAIS[k]; }
-const novo={id:'sino',versao:2,nome:'O Sino de Ferrobrasa',ret:'cavaleiro-morte-01',capa:'mina',sub:'Sua irmã foi escolhida para morrer, e a sua mãe votou a favor. Você tem até a lua nova para decidir quem Ferrobrasa vai perder.',pergunta:'Quem volta para Ferrobrasa?',botao:'Pegar a estrada',morte:'fim_pedra',CENAS,FINAIS,PISTAS,epilogo:(e,k)=>epilogo(e,k.slice(2)),
+const novo={id:'sino',genero:'Drama · a vila que vota quem morre',versao:2,nome:'O Sino de Ferrobrasa',ret:'cavaleiro-morte-01',capa:'mina',sub:'Sua irmã foi escolhida para morrer, e a sua mãe votou a favor. Você tem até a lua nova para decidir quem Ferrobrasa vai perder.',pergunta:'Quem volta para Ferrobrasa?',botao:'Pegar a estrada',morte:'fim_pedra',CENAS,FINAIS,PISTAS,epilogo:(e,k)=>epilogo(e,k.slice(2)),
  loja:{nome:'Mascate',fala:'— Escolha depressa. Quero estar longe daqui antes de o sino tocar.'},antesLuta:()=>{},
  relogio:e=>({tit:'Tempo',txt:e.f.lado?'A lua nova é esta noite.':'Marta será entregue ao sino amanhã à noite, na lua nova.'})};
 raiz.AVENTURAS=raiz.AVENTURAS||[]; const i=raiz.AVENTURAS.findIndex(a=>a.id==='sino'); if(i>=0) raiz.AVENTURAS[i]=novo; else raiz.AVENTURAS.unshift(novo);

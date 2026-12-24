@@ -166,7 +166,7 @@ const epilogo=(e,fim)=>{ const L=[]; if(['afogado','juntos','negocio','cofre','a
  if(e.visto.troca_velho&&e.f.vitima!=='Seu Elias'&&!e.f.eliasCurado) L.push('**Seu Elias** viu a primavera. Morreu em maio, na cama, de janela aberta.');
  return L; };
 const KF=k=>'t_'+k; for(const c of Object.values(CENAS)) if(c.final) c.final=KF(c.final); for(const k of Object.keys(FINAIS)){ FINAIS[KF(k)]=FINAIS[k]; delete FINAIS[k]; }
-(raiz.AVENTURAS=raiz.AVENTURAS||[]).push({id:'mares',versao:2,nome:'Três Marés',ret:'ceifador-01',capa:'praia-naufragio',sub:'Você sobreviveu a um naufrágio porque alguém morreu no seu lugar. Você tem três marés para desfazer a troca e para lembrar o que fez naquela noite.',pergunta:'Quem acorda na praia?',botao:'Abrir os olhos',morte:'fim_afogado',CENAS,FINAIS,PISTAS,epilogo:(e,k)=>epilogo(e,k.slice(2)),
+(raiz.AVENTURAS=raiz.AVENTURAS||[]).push({id:'mares',genero:'Mar e culpa · você voltou dos mortos',versao:2,nome:'Três Marés',ret:'ceifador-01',capa:'praia-naufragio',sub:'Você sobreviveu a um naufrágio porque alguém morreu no seu lugar. Você tem três marés para desfazer a troca e para lembrar o que fez naquela noite.',pergunta:'Quem acorda na praia?',botao:'Abrir os olhos',morte:'fim_afogado',CENAS,FINAIS,PISTAS,epilogo:(e,k)=>epilogo(e,k.slice(2)),
  loja:{nome:'Vendedor do porto',fala:'— Isso era de alguém que não vai mais precisar. Aqui quase tudo é.'},antesLuta:()=>{},
  relogio:e=>({tit:'As marés',txt:/Terceira|barca|Barqueiro/.test(e.ato||'')?'É a última maré.':/Segunda|troca|verdade|fundo/i.test(e.ato||'')?'A primeira maré já passou. Restam duas.':'Você tem três marés.'})});
 if(typeof module!=='undefined'&&module.exports) module.exports=raiz.AVENTURAS[raiz.AVENTURAS.length-1];

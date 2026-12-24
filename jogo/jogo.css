@@ -146,3 +146,14 @@ h1,h2,h3{font-family:var(--tit);font-weight:400;letter-spacing:.02em;line-height
 .esco{margin:0;padding:0;list-style:none;display:grid;gap:6px}.esco li{padding:6px 10px;border-left:5px solid #a99c88;background:#ece0c9;line-height:1.4;font-size:.95rem}.esco li.b{border-color:#3f9f62}.esco li.r{border-color:#b3261e}
 
 .op.pw{border-color:#e2b04a;background:#1d1405}.op.pw em{display:block;font-style:normal;font-size:.8rem;font-weight:700;color:#ffd77a;margin-bottom:2px}.op.pw:hover:not(:disabled) em{color:#fff}.dicapw{margin:2px 0 0;font-size:.88rem;color:#d8cbb6}
+
+/* indicadores da aventura (comida, confiança, dias…) e entrada do chefe */
+.meds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.meds span{border:2px solid #000;border-radius:4px;padding:2px 9px;font-size:.86rem;background:#efe3cf;color:#1a1210}
+.meds .mal{background:#a3271c;color:#fff}
+.chf{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;animation:chfA .35s ease-out}
+.chf img{width:min(300px,62vw);aspect-ratio:4/5;object-fit:cover;object-position:top;border:5px solid #C8372D;box-shadow:12px 12px 0 #3a0d0a;animation:chfB 2.4s ease-out}
+.chf b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:clamp(2.6rem,11vw,6rem);line-height:1;color:#F3E9DA;text-transform:uppercase;margin-top:26px;text-shadow:5px 5px 0 #C8372D}
+.chf span{color:#e6cfae;font-size:1.1rem;margin-top:12px;max-width:520px}
+@keyframes chfA{from{opacity:0}to{opacity:1}}@keyframes chfB{from{transform:scale(1.18)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.chf,.chf img{animation:none}}

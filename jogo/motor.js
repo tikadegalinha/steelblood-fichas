@@ -201,7 +201,7 @@ M.importar=c=>{ const fora=[], habs=[]; for(const x of c.habs||[]){ if(M.HABS[x.
  const h=M.novoHeroi({nome:c.nome||'Herói',papel:c.conceito||'Sua ficha',g:c.genero==='f'?'f':'m',img:c.retrato||'',attr:{for:+c.attr.for||1,agi:+c.attr.agi||1,int:+c.attr.int||1},nivel:c.nivel||1,niveis:JSON.parse(JSON.stringify(c.niveis||[])),habs,eq,po,moedas:Math.min(200,Math.max(30,c.moedas||0))}); h.bolsa=bolsa.slice(0,12); return {h,fora}; };
 
 /* ---------- criaturas ---------- */
-const at=(nome,o)=>({id:nome,nome,tipo:'ataque',alc:1,attr:'for',d:1,mais:0,custo:0,...o});
+const at=M.at=(nome,o)=>({id:nome,nome,tipo:'ataque',alc:1,attr:'for',d:1,mais:0,custo:0,...o});
 M.CRIATURAS={
  goblin:{nome:'Goblin',ret:'goblin-01',a:[1,3,1],pv:18,def:8,mov:5,ac:[at('Faca torta',{attr:'agi',d:1,mais:1})]},
  goblinArq:{nome:'Goblin arqueiro',ret:'goblin-03',a:[1,3,1],pv:14,def:8,mov:4,longe:1,ac:[at('Flecha torta',{attr:'agi',d:1,mais:1,alc:8})]},
@@ -213,12 +213,12 @@ M.CRIATURAS={
  aranha:{nome:'Aranha gigante',ret:'aranha-01',a:[2,3,1],pv:24,def:8,mov:5,ac:[at('Picada',{attr:'agi',d:1,mais:2,ef:'veneno',dif:9})]},
  aranhaMae:{nome:'Viúva da floresta',ret:'aranha-02',a:[3,3,1],pv:52,def:9,mov:4,ac:[at('Presas',{d:2,mais:1,ef:'veneno',dif:9}),at('Teia',{attr:'agi',d:0,mais:2,alc:5,ef:'paralisa',dif:9,cd:3})]},
  selene:{nome:'Selene Vael',ret:'necromante-05',a:[1,2,4],pv:66,def:9,mov:4,longe:1,mal:1,ac:[at('Energia negativa',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'}),at('Mãos do túmulo',{attr:'int',tipo:'marca',forma:'cruz',d:3,mais:3,alc:9,el:'Trevas',cd:3})]},
- edran:{nome:'O Sineiro',ret:'cavaleiro-morte-01',a:[4,2,2],pv:100,def:10,rd:1,mov:4,mv:1,ac:[at('Lâmina fria',{d:2,mais:3}),at('Badalada',{attr:'int',tipo:'marca',forma:'linha',d:3,mais:3,alc:12,el:'Trevas',cd:3})]},
+ edran:{nome:'O Sineiro',sub:'Setenta anos de pé na mesma ponte',chefe:1,ret:'cavaleiro-morte-01',a:[4,2,2],pv:100,def:10,rd:1,mov:4,mv:1,ac:[at('Lâmina fria',{d:2,mais:3}),at('Badalada',{attr:'int',tipo:'marca',forma:'linha',d:3,mais:3,alc:12,el:'Trevas',cd:3})]},
  guarda:{nome:'Guarda do Barão',ret:'guarda-01',a:[2,2,1],pv:28,def:9,mov:4,ac:[at('Lança',{d:1,mais:3})]},
  besteiro:{nome:'Besteiro',ret:'guarda-08',a:[2,2,1],pv:26,def:8,mov:3,longe:1,ac:[at('Besta pesada',{attr:'agi',d:2,mais:1,alc:9})]},
  capitao:{nome:'Capitão Roque',ret:'guarda-04',a:[3,3,2],pv:56,def:10,mov:4,ac:[at('Espada de oficial',{d:2,mais:2}),at('Golpe poderoso',{d:2,mais:9,cd:3})]},
  barao:{nome:'Barão Vesper',ret:'nobre-03',a:[1,2,4],pv:54,def:9,mov:3,longe:1,mal:1,ac:[at('Sangue comandado',{attr:'int',d:2,mais:2,alc:7,el:'Trevas'})]},
- kharzun:{nome:'Kharzun',ret:'dragao-04',a:[5,3,4],pv:150,def:10,rd:2,mov:4,tam:2,chefe:1,ac:[at('Garras',{d:2,mais:2}),at('Cauda',{d:1,mais:4,giro:1,cd:2}),at('Sopro de brasa',{attr:'int',tipo:'marca',forma:'cone',d:4,mais:4,alc:7,el:'Fogo',ef:'queima',cd:3})]},
+ kharzun:{nome:'Kharzun',sub:'Dormia embaixo de quatrocentas pessoas',ret:'dragao-04',a:[5,3,4],pv:150,def:10,rd:2,mov:4,tam:2,chefe:1,ac:[at('Garras',{d:2,mais:2}),at('Cauda',{d:1,mais:4,giro:1,cd:2}),at('Sopro de brasa',{attr:'int',tipo:'marca',forma:'cone',d:4,mais:4,alc:7,el:'Fogo',ef:'queima',cd:3})]},
  // Ferrobrasa
  guardaNovo:{nome:'Guarda novato',ret:'soldado-03',a:[2,2,1],pv:20,def:8,mov:4,ac:[at('Lança trêmula',{d:1,mais:2})]},
  cao:{nome:'Cão de guarda',ret:'cao-01',a:[2,3,1],pv:20,def:8,mov:6,ac:[at('Mordida',{attr:'agi',d:1,mais:2,ef:'cai',dif:9})]},
@@ -232,7 +232,7 @@ M.CRIATURAS={
  naga:{nome:'A Guardiã',ret:'naga-01',a:[3,3,3],pv:66,def:9,mov:4,ac:[at('Duas espadas',{d:2,mais:1}),at('Seis espadas',{d:2,mais:2,giro:1,cd:3}),at('Redemoinho',{attr:'int',tipo:'marca',forma:'cruz',d:3,mais:2,alc:8,el:'Água',cd:3})]},
  isauraInimiga:{nome:'Capitã Isaura',ret:'pirata-03',a:[2,3,2],pv:46,def:9,mov:4,ac:[at('Sabre',{attr:'agi',d:2,mais:1}),at('Pistola',{attr:'agi',d:2,mais:3,alc:7,cd:2})]},
  marujo:{nome:'Marujo',ret:'pirata-02',a:[2,2,1],pv:24,def:8,mov:4,ac:[at('Sabre',{d:1,mais:3})]},
- barqueiro:{nome:'O Barqueiro',ret:'ceifador-01',a:[4,3,4],pv:105,def:10,rd:1,mov:4,mv:1,chefe:1,ac:[at('Remo e foice',{d:2,mais:3}),at('Maré negra',{attr:'int',tipo:'marca',forma:'cone',d:3,mais:4,alc:7,el:'Água',cd:3}),at('Cobrança',{attr:'int',d:2,mais:3,alc:6,el:'Trevas',cd:2})]},
+ barqueiro:{nome:'O Barqueiro',sub:'Ninguém no bote dele morreu',ret:'ceifador-01',a:[4,3,4],pv:105,def:10,rd:1,mov:4,mv:1,chefe:1,ac:[at('Remo e foice',{d:2,mais:3}),at('Maré negra',{attr:'int',tipo:'marca',forma:'cone',d:3,mais:4,alc:7,el:'Água',cd:3}),at('Cobrança',{attr:'int',d:2,mais:3,alc:6,el:'Trevas',cd:2})]},
  // O Baile de Ninguém
  armadura:{nome:'Armadura vazia',ret:'armadura-assombrada-01',a:[3,1,1],pv:30,def:9,mov:3,mv:1,ac:[at('Manopla',{d:1,mais:3})]},
  reflexo:{nome:'Reflexo',ret:'espectro-01',a:[1,3,3],pv:26,def:9,mov:5,mv:1,ac:[at('Toque frio',{attr:'agi',d:1,mais:3,el:'Trevas'})]},
@@ -241,7 +241,7 @@ M.CRIATURAS={
  envenenadora:{nome:'Duquesa Odete',ret:'nobre-06',a:[2,3,3],pv:44,def:9,mov:3,ac:[at('Lâmina da bengala',{attr:'agi',d:1,mais:4,ef:'veneno',dif:10})]},
  inquisidor:{nome:'Inquisidor Gaspar',ret:'sacerdote-04',a:[2,3,3],pv:46,def:9,mov:4,longe:1,ac:[at('Besta de prata',{attr:'agi',d:2,mais:2,alc:8})]},
  bertaInimiga:{nome:'Capitã Berta',ret:'guarda-02',a:[4,2,2],pv:60,def:10,mov:4,ac:[at('Alabarda',{d:2,mais:2,alc:2})]},
- ninguem:{nome:'Ninguém',ret:'sombra-01',a:[3,4,4],pv:100,def:10,rd:1,mov:5,mal:1,chefe:1,ac:[at('Garra sem linhas',{attr:'agi',d:2,mais:2,el:'Trevas'}),at('Meia-noite',{attr:'int',tipo:'marca',forma:'cruz',d:4,mais:3,alc:9,el:'Trevas',cd:3}),at('Passo de valsa',{attr:'agi',d:1,mais:3,giro:1,el:'Trevas',cd:2})]},
+ ninguem:{nome:'Ninguém',sub:'Quarenta e duas vozes ao mesmo tempo',ret:'sombra-01',a:[3,4,4],pv:100,def:10,rd:1,mov:5,mal:1,chefe:1,ac:[at('Garra sem linhas',{attr:'agi',d:2,mais:2,el:'Trevas'}),at('Meia-noite',{attr:'int',tipo:'marca',forma:'cruz',d:4,mais:3,alc:9,el:'Trevas',cd:3}),at('Passo de valsa',{attr:'agi',d:1,mais:3,giro:1,el:'Trevas',cd:2})]},
  // aliados
  isaura:{nome:'Isaura',ret:'pirata-03',a:[2,3,2],pv:50,def:9,mov:4,ac:[at('Sabre',{attr:'agi',d:2,mais:2}),at('Pistola',{attr:'agi',d:2,mais:4,alc:7,cd:2})]},
  nerissa:{nome:'Nerissa',ret:'sereia-01',a:[2,3,3],pv:42,def:9,mov:5,ac:[at('Tridente',{attr:'agi',d:2,mais:1,alc:2})]},
@@ -275,8 +275,18 @@ M.MAPAS={
  lab:['############','############','###.......##','##........##','##........##','##........##','##.#####..##','##.#####..##'],
  jardim:['############','#..........#','####....####','####.##.####','####.##.####','####....####','#..........#','#####..#####'],
  sombras:['############','######..#..#','#####...#..#','####..#...##','#####....###','######...###','#####...####','#####.######'],
- taverna:['############','####.#######','#..........#','##.##...#..#','##........##','#..#..#..#.#','##........##','#####..#####']};
-M.IMG={estrada:'estrada',floresta:'floresta-sombria',vila:'vila',mina:'mina',cripta:'cripta',cemiterio:'cemiterio',ponte:'ponte-abismo',salao:'salao-castelo',covil:'covil-dragao',taverna:'taverna',navio:'navio',praia:'praia-naufragio',submerso:'templo-submerso',porto:'porto',telhados:'telhados',biblioteca:'biblioteca',lab:'laboratorio',jardim:'jardim-palacio',sombras:'plano-sombras'};
+ taverna:['############','####.#######','#..........#','##.##...#..#','##........##','#..#..#..#.#','##........##','#####..#####'],
+ neve:['############','##.....#.###','###.......##','##.........#','##.#.......#','##.##.....##','##...##.####','############'],
+ arena:['############','############','##..#.....##','##......#.##','##........##','##.#....#.##','####....####','#####..#####'],
+ deserto:['############','####..###...','#...######..','#..#######..','#...#####..#','#........###','##.#.....###','############'],
+ templo:['############','##........##','#.#......#.#','#....##....#','#....##....#','#.#......#.#','##........##','#####..#####'],
+ piramide:['############','####....####','####.##.####','#....##....#','####....####','###......###','#####..#####','#####..#####'],
+ caverna:['############','##...###..##','##..#####.##','##....######','##..########','##......####','###...######','############'],
+ acampamento:['############','############','####.....###','####.##..###','#####....###','#####...####','#####..#####','#####..#####'],
+ fort:['############','####....####','###......###','###..##..###','###......###','###......###','####....####','#####..#####'],
+ masmorra:['############','#....##....#','#....##....#','##.#####.###','#..........#','####.###.###','####.##....#','############'],
+ pantano:['############','##.....#..##','#.........##','##.......#.#','##........##','#...##....##','#.........##','############']};
+M.IMG={fort:'fortaleza-gelo',masmorra:'masmorra',neve:'neve',arena:'arena',deserto:'deserto',templo:'templo',piramide:'piramide',caverna:'caverna',acampamento:'acampamento',pantano:'pantano',estrada:'estrada',floresta:'floresta-sombria',vila:'vila',mina:'mina',cripta:'cripta',cemiterio:'cemiterio',ponte:'ponte-abismo',salao:'salao-castelo',covil:'covil-dragao',taverna:'taverna',navio:'navio',praia:'praia-naufragio',submerso:'templo-submerso',porto:'porto',telhados:'telhados',biblioteca:'biblioteca',lab:'laboratorio',jardim:'jardim-palacio',sombras:'plano-sombras'};
 M.DIFS={facil:{nome:'Tranquila',pv:.95,dano:0,teste:0,desc:'Para quem quer só a história.'},normal:{nome:'Normal',pv:1.3,dano:2,teste:1,atq:1,desc:'Difícil, mas justa. Jogar sem pensar custa caro.'},dificil:{nome:'Brutal',pv:1.6,dano:4,teste:2,atq:2,desc:'Um erro pode ser o último.'}};
 
 /* ---------- combate ---------- */
