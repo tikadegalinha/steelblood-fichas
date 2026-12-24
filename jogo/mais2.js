@@ -161,8 +161,8 @@ A terceira maré começa a subir.
 
 ~ f.gato :: **O gato listrado** só come quando cantam. Aprendeu a gostar de mais de uma música.
 ~ f.cartaLu :: **Doutor Anselmo** recebeu uma carta da irmã, com o carimbo de uma semana antes. Ela pedia desculpas. Ele também não lembrava qual tinha sido a briga.
-~ f.janela :: **A segunda janela** dá para o mar. Isaura diz a todo mundo que foi ideia sua e que é luz demais.
-~ f.avisouSev :: **Dois dados viciados** ficam em cima da sua mesa. Você deve duzentas e dezesseis maçãs a alguém e paga uma por dia.
+~ f.janela&&e.fimk==='porta'&&f.familias&&f.isaura>=1&&!f.roubouIsa :: **A segunda janela** dá para o mar. Isaura diz a todo mundo que foi ideia sua e que é luz demais.
+~ f.avisouSev&&!['volta','remo','forca'].includes(e.fimk) :: **Dois dados viciados** ficam em cima da sua mesa. Você deve duzentas e dezesseis maçãs a alguém e paga uma por dia.
 `);
 LIGAR('mares',['cais_honesto','cais_mente','cais_nega','cais_vende'],'tarde','k_quarto');
 TODAS('mares','mar','f_navio',['mar_mortos','mar_calma','mar_luta','fv_salvo']);
@@ -409,7 +409,7 @@ O vento muda, e os sons vão embora. Só resta a respiração, embaixo. Você co
 ?f.pedra? A pedra está ali. Cinza, comum. Dez anos.
 > Encarar a ponte => antessala
 
-~ f.pedra :: **A pedra cinza** foi devolvida. Marta a examinou por todos os lados, com muita seriedade, e disse que estava igual.
+~ f.pedra&&['divida','aco','sobrou','barao'].includes(e.fimk) :: **A pedra cinza** foi devolvida. Marta a examinou por todos os lados, com muita seriedade, e disse que estava igual.
 ~ f.aman===1 :: **Amâncio** usa sapatos sem cadarço. Joga damas na praça, de graça, com qualquer um. Deixa todos ganharem.
 ~ f.aman===2 :: **Amâncio** esperou aquele tanto. Foram buscá-lo no dia seguinte. Ele tinha arrumado a galeria, para a visita.
 `);
@@ -421,7 +421,7 @@ LIGAR('sino',['s_fogueira','s_errado'],'antessala','z_acima');
 { const lim=(e,k,n,a,b)=>{ e.f[k]=Math.max(a,Math.min(b,(e.f[k]||0)+n)); }, aj={mor:(e,n)=>lim(e,'moral',n,0,10),com:(e,n)=>lim(e,'com',n,0,40),gen:(e,n)=>lim(e,'gente',n,5,99)};
 CA('cerco',`
 @ MATIAS Matias, o intendente | comerciante-09
-@ PRES Erik, o prisioneiro | campones-01
+@ PRES Erik | campones-01
 @ HELGA Tenente Helga | cavaleira-02
 @ BRIDA Brida, a caçadora | barbara-02
 @ NINA Nina | halfling-01
@@ -524,9 +524,9 @@ fx: A.mor(e,1)
 Você volta com o casaco. Serve em Bruno. Helga olha para o bilhete, para você, e não diz nada. No livro de contas, com outra letra, alguém escreve o número do dia. Está errado. Ninguém percebe.
 > Dormir => d4
 
-~ f.lauro===1 :: **Lauro** recebeu uma caixa de tabaco com quatrocentas cartas e uma pena de coruja. Chegou a Hadrak no verão. Não sabia o que dizer, então consertou o trenó.
-~ f.matias===3&&f.abriu :: **Matias** ensina aritmética. O primeiro problema é sempre o mesmo: quanto pesa uma pessoa que falta?
-~ f.empate&&f.abriu :: **Um tabuleiro de botões** fica montado em cima do muro. A partida não acaba. É esse o combinado.
+~ f.lauro===1&&!['silencio','graos'].includes(e.fimk) :: **Lauro** recebeu uma caixa de tabaco com quatrocentas cartas e uma pena de coruja. Chegou a Hadrak no verão. Não sabia o que dizer, então consertou o trenó.
+~ f.matias===3&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **Matias** ensina aritmética. O primeiro problema é sempre o mesmo: quanto pesa uma pessoa que falta?
+~ f.empate&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **Um tabuleiro de botões** fica montado em cima do muro. A partida não acaba. É esse o combinado.
 `,aj);
 LIGAR('cerco',['d1_vence','d1_pega','d1_corta'],'d2','y_livro');
 LIGAR('cerco','pa_nome','d4','y_xadrez'); }
@@ -582,7 +582,7 @@ ato: Dia 4 · Febre
 obj: Atravessar a noite.
 ?f.tosse>=1&&!f.voceCurado? Às três da manhã, a febre chega de verdade. Você sabe que está no hospital. Também sabe que está em casa, aos sete anos, e que há alguém sentado aos pés da cama.
 ?!(f.tosse>=1&&!f.voceCurado)? Você não dorme há quatro dias. Às três da manhã, encosta a cabeça na parede do hospital por um segundo. Quando abre os olhos, está em casa, aos sete anos, e há alguém sentado aos pés da cama.
-Tem a sua cara, mais cansada. — Vamos ver o que você descobriu — diz. — De verdade. Sem público. — Conta nos dedos. — Uma moça boa que mata. Um médico bom que é um monstro. Um bispo covarde que contou a verdade. E você. **Você é o quê?**
+Tem a sua cara, mais cansada. — Vamos ver o que você descobriu — diz. — De verdade. Sem público. — Conta nos dedos. — Uma moça boa que mata. Um médico bom que é um monstro. <<v.q_bispo||v.n4_bispo?'Um bispo covarde que contou a verdade.':'Um noviço que morreu contente.'>> E você. **Você é o quê?**
 > "Eu sou quem descobre." => rd_descobre
 > "Eu ainda não sei." => rd_naosei
 > "Eu quero ir para casa." => rd_casa
@@ -614,7 +614,7 @@ Pela janela, o céu está da cor de um hematoma que começa a sarar.
 > Levantar-se => d5
 
 ~ f.tecelao&&['quatro','todos'].includes(e.fimk) :: **Rita, a filha do tecelão,** passou o verão batendo em portas pregadas. Achou quarenta e uma pessoas boas.
-~ !f.tecelao&&f.curados===undefined :: **A casa da rua dos tecelões** foi aberta no outono. Havia marcas de unha na altura de um adulto e na altura de uma criança.
+~ !f.tecelao&&f.curados===undefined&&['quatro','todos'].includes(e.fimk) :: **A casa da rua dos tecelões** foi aberta no outono. Havia marcas de unha na altura de um adulto e na altura de uma criança.
 `);
 LIGAR('peste','hub_p','cais','r_tabuas');
 LIGAR('peste','noite4','d5','r_delirio');
@@ -728,7 +728,7 @@ São catorze. Karim conta outra vez, para ajudar. — Quinze — corrige. — Te
 > Voltar para o esconderijo => zr_goro
 
 # zr_goro taverna
-Naquela noite, a equipe janta junta pela primeira vez. É um desastre.
+<<A.n(e)>0?'Naquela noite, a equipe janta junta pela primeira vez. É um desastre.':'Naquela noite, a equipe inteira janta junta: você e Dalila. Sobra cadeira.'>>
 ?A.tem(e,'goro')? Goro cozinhou. Trouxe a filha, Lila, de sete anos, que faz perguntas. — Vocês são ladrões? — ela quer saber. Silêncio. — Somos *mudanceiros* — improvisa o pai. — A gente muda coisas de lugar.
 ?A.tem(e,'tom')? Vaga-lume come em pé, em cima do armário.
 ?A.tem(e,'sete')? Sete-Dedos abre o vinho sem saca-rolhas, sem quebrar a garrafa e sem que ninguém entenda como.
@@ -843,6 +843,7 @@ obj: Passar pela inspeção da Ordem.
 fx: f.inv=7; DORME(1); G(30)
 Uma vez por ano, um inspetor da Ordem visita as escolas. Este tem chapéu de aba larga, uma maleta e uma voz macia. As crianças ficam em fila. Ele passa diante de cada uma com uma vela acesa e observa a chama.
 Os pais assistem do fundo da sala. Você está entre a parede e a mãe de alguém, com a mão na maçaneta. Mestre Bram sua tanto que a gola escureceu.
+?!v.i6_teo? Na ponta da fila está Teo, o filho do moleiro, o melhor amigo dela. Faz caretas para a vela.
 Faltam quatro crianças. A chama está reta. Faltam três. <<f.nome>> olha para trás, procurando você.
 > Piscar para ela, para que respire => vi_pisca
 > Derrubar uma prateleira => vi_barulho ;; fx=f.barulho=1
@@ -936,7 +937,8 @@ CA('forca',`
 ato: Dia 5 · A capital, ao anoitecer
 obj: Ensinar o ofício, ou não.
 Na porta do depósito das cordas há uma garota de uns dezesseis anos, sentada num rolo de cânhamo. Levanta-se num pulo. — Eu sou a Bia — diz. — A sua aprendiz. Me escolheram na semana passada. **Disseram que você ia precisar de alguém para o lugar.**
-Você nunca pediu aprendiz. Pensa na segunda folha da carta. O juiz é um homem que planeja.
+?f.abriu? Você nunca pediu aprendiz. Pensa na segunda folha da carta. O juiz é um homem que planeja.
+?!f.abriu? Você nunca pediu aprendiz. Pensa no lacre vermelho. O juiz é um homem que planeja.
 Ela está com um capuz novo dobrado embaixo do braço. — Eu tenho uma lista de perguntas — avisa Bia. — A primeira é: dói?
 > "Neles ou em você?" => na_doi
 > "Volte para casa." => na_casa
@@ -948,7 +950,7 @@ Ela não tinha pensado na segunda parte. Abaixa a lista. — Meu pai fazia caix�
 > Mostrar o nó => na_no
 
 # na_casa vila NOVA img=beco
-— Eu não tenho — ela responde, sem drama. — É por isso que escolheram a mim. — *Alguém sem família importante.* A frase volta com outra voz. Todos os que aquele homem escolhe têm isso em comum. Você tinha uma cadeira a menos na mesa.
+— Eu não tenho — ela responde, sem drama. — É por isso que escolheram a mim. — <<v.es_lino?'*Alguém sem família importante.* A frase volta com outra voz. ':''>>Todos os que aquele homem escolhe têm isso em comum. Você tinha uma cadeira a menos na mesa.
 > Sentar-se ao lado dela => na_conversa
 
 # na_regras vila NOVA img=beco
@@ -958,7 +960,8 @@ Dezenove anos. Ninguém nunca tinha lhe perguntado isso.
 > "Nada. A gente não faz nada." => na_conversa
 
 # na_conversa vila NOVA img=beco
-— O meu pai conversava — responde ela, depois de pensar. — Com os mortos. Enquanto media. *"O senhor é alto, seu Joaquim."* Eu achava engraçado. — Dobra e desdobra o capuz. — Se eu não fizer amanhã, vão pôr outra pessoa?
+?v.na_doi? — O meu pai conversava — responde ela, depois de pensar. — Com os mortos. Enquanto media. *"O senhor é alto, seu Joaquim."* Eu achava engraçado. — Dobra e desdobra o capuz. — Se eu não fizer amanhã, vão pôr outra pessoa?
+?!v.na_doi? — O meu pai fazia caixões — ela conta, depois de um tempo. — Conversava com os mortos enquanto media. *"O senhor é alto, seu Joaquim."* Eu achava engraçado. — Dobra e desdobra o capuz. — Se eu não fizer amanhã, vão pôr outra pessoa?
 — Vão — você diz.
 — E se *ninguém* fizer?
 Lá na praça, o carpinteiro martela o último degrau. É uma pergunta muito simples. Você fica com ela na mão, como se fica com um objeto de que não se conhece a utilidade.

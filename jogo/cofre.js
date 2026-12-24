@@ -366,7 +366,8 @@ Amira ri, porque acha que é brincadeira.
 > Afastar-se => mn_eq ;; fx=P('pocos')
 
 # mn_eq taverna
-Metade da sua equipe está no esconderijo. Ninguém contou o ouro. O barril de água no canto está pela metade, e todos olham para ele.
+?A.n(e)>0? Metade da sua equipe está no esconderijo. Ninguém contou o ouro. O barril de água no canto está pela metade, e todos olham para ele.
+?A.n(e)===0? O esconderijo está vazio. O ouro continua nos sacos. O barril de água no canto está pela metade, e é para ele que você olha.
 ?A.tem(e,'goro')? — A minha menina mora aqui — diz Goro. É a primeira frase dele do dia.
 ?A.tem(e,'nuri')? — Eu avisei — fala Nuri, sem prazer. — A areia avisou.
 ?A.tem(e,'sete')? — *Não é para vocês que está trancado* — murmura Sete-Dedos. — Não era para a gente não entrar. Era para ele não *sair*.
@@ -448,7 +449,7 @@ O rapaz abre a corrente com a própria chave.
 # sd_idris templo
 fx: f.idris=2; P('deus'); K('Você contou a verdade ao Ouvinte.',2)
 Idris está sentado diante da porta aberta do cofre, com a cabeça encostada na pedra. — Parou — ele diz. — Não chora mais. — Você conta tudo. Ele não fica bravo. Fica **aliviado**, e isso o horroriza.
-— Eu li o livro proibido — confessa o rapaz. — Todo Ouvinte lê. Ele não morreu de amor. O rei arrancou o coração dele e o prendeu aqui, para doer sempre. O rio é o choro. **A gente bebe isso. A gente batiza os filhos nisso.** — Ele enxuga o rosto. — Eu escutei aquilo durante dois anos e depois ia almoçar.
+— Eu li o livro proibido — confessa o rapaz. — <<v.pl_sacer?'Todo Ouvinte lê.':'Meu cargo é escutar do lado de fora do cofre. Chamam de Ouvinte. Todo Ouvinte acaba lendo.'>> Ele não morreu de amor. O rei arrancou o coração dele e o prendeu aqui, para doer sempre. O rio é o choro. **A gente bebe isso. A gente batiza os filhos nisso.** — Ele enxuga o rosto. — Eu escutei aquilo durante dois anos e depois ia almoçar.
 > "Se eu trouxer de volta, ele volta a chorar." => id_volta
 > "E o que ele quer?" => id_quer
 
@@ -495,9 +496,9 @@ São seis baldes. Seis. Você os carrega de porta em porta. No fim, sobram três
 > Voltar => sede1
 
 # deserto1 deserto nivel virada
-ato: Terceiro dia · O mar de sal
+ato: Quarto dia · O mar de sal
 obj: Alcançar a caravana de Farid.
-fx: f.seca=3; DORME(.2)
+fx: f.seca=4; DORME(.2)
 Uma pessoa aguenta três dias. Você faz essa conta a cada passo.
 ?A.com(e,'nuri')? Nuri vai na frente, e as dunas saem do caminho, contrariadas.
 ?f.rashidVai? Atrás de vocês vêm Rashid e quarenta guardas sem farda. Um deles canta baixinho, até a garganta falhar.
@@ -517,7 +518,7 @@ Carapaças do tamanho de carroças passam por baixo dos seus pés, uma atrás da
 > Continuar => ds_noite
 
 # ds_noite deserto DALILA
-ato: Terceira noite · O acampamento
+ato: Quarta noite · O acampamento
 obj: Decidir o que fazer com Dalila.
 ?f.daliViva===2? Ela se senta na beira da luz da fogueira, longe o bastante para não atrapalhar. — Eu posso entrar no acampamento dele — diz Dalila. — Ele ainda acha que é meu dono. Abro a caixa de chumbo por dentro.
 ?f.daliViva===1? Você encontra Dalila na beira do acampamento. Veio sozinha, de camelo, com pontos abertos. — O médico era ruim — ela explica. — Eu posso entrar no acampamento dele. Ele ainda acha que é meu dono. Abro a caixa de chumbo por dentro.
@@ -533,9 +534,9 @@ obj: Decidir o que fazer com Dalila.
 > "Você fica amarrada." => assalto2 ;; fx=f.daliPresa=1
 
 # assalto2 cemiterio img=ruinas
-ato: Quarto dia · As Ruínas do Sal
+ato: Quinto dia · As Ruínas do Sal
 obj: Roubar a pedra de volta.
-fx: f.seca=4
+fx: f.seca=5
 É engraçado. É o mesmo plano, só que ao contrário. Há uma porta, há guardas, há um cofre. Do outro lado das ruínas brilha o mar, que é a maior quantidade de água do mundo e não serve para nada. Um navio espera, com as velas soltas.
 ?f.daliVai? Um pano verde está amarrado numa coluna. É o sinal.
 > Entrar pelo caminho do pano verde => a2_dali ;; se=f.daliVai
@@ -570,7 +571,7 @@ Ele estende a mão, e a sua língua seca na boca.
 
 # fa_fim deserto FARID
 Ele cai de joelhos na linha da maré. A água salgada chega até as mãos dele e recua. — Está molhado — diz Farid, com espanto. — Quanto custa? — E não fala mais.
-A pedra está no seu bolso, quente como febre. Trinta mil pessoas, quatro dias. O navio ainda está ali, de velas soltas.
+A pedra está no seu bolso, quente como febre. Trinta mil pessoas, cinco dias. O navio ainda está ali, de velas soltas.
 > Voltar para Qarim sem parar => volta
 > Entrar no navio com a pedra => fim_mar ;; nota=Final ;; fx=K('Você embarcou com o coração do rio.',-12)
 > Encostar a pedra no ouvido => fa_ouve
@@ -582,7 +583,7 @@ fx: P('deus','dor'); f.ouviu=2
 > Voltar para Qarim => volta ;; fx=f.conversou=1
 
 # volta deserto nivel virada
-ato: Quarta noite · O caminho de volta
+ato: Quinta noite · O caminho de volta
 obj: Chegar a tempo.
 fx: DORME(.2); P('deus','dor')
 Vocês correm. Os camelos correm até um cair, e depois outro. A pedra brilha no escuro, dentro da meia, e dá para ver os seus dedos através da luz.
@@ -603,9 +604,9 @@ O silêncio dura três dunas. *Ninguém nunca...* começa Hamun, e para. *Eu que
 > "Uma chuva não dura para sempre." => final0
 
 # final0 vila AMIRA nivel img=mercado
-ato: Quinto dia sem água · Qarim
+ato: Sexto dia sem água · Qarim
 obj: Decidir o que fazer com o coração.
-fx: f.seca=5; DORME(1)
+fx: f.seca=6; DORME(1)
 Eles estão vivos. A maioria. Estão deitados nas margens do rio seco, à sombra dos barcos encalhados, de mãos dadas para saber quem ainda responde.
 ?f.pocoAberto? Há uma fila diante de um poço sem corrente. Uma velha ainda a organiza.
 ?!f.pocoAberto? Os poços têm sangue nas tampas.
@@ -655,7 +656,7 @@ Alguém devolveu as alianças do cofre a quem tinha sobrenome parecido. **Karim 
 ! doce ruim -2 mumia-02 vila | Água doce | Trinta mil pessoas gritaram de alegria.
 O rio volta em uma hora. As pessoas mergulham de roupa. Riem, choram, bebem até passar mal. Põem flores no seu pescoço. Amira enche um copo e o estende para você. — De graça — ela diz, sem pensar. Então vocês dois olham para o copo.
 Ela bebe. Tem um filho. **Você também bebe.** É a melhor água do mundo. Só fica doce depois de um quilômetro de pedra.
-Você vai embora na manhã seguinte. Em qualquer cidade, daí em diante, quando alguém deixa uma torneira aberta, você acorda. Levanta. Vai fechar. Fica com a mão na torneira, no escuro, **ouvindo se tem pausas**.
+Você vai embora na manhã seguinte. Em qualquer cidade, daí em diante, quando alguém deixa uma bica aberta, você acorda. Levanta. Vai fechar. Fica com a mão na bica, no escuro, **ouvindo se tem pausas**.
 
 ! ouvinte bom 4 espirito-ancestral-01 piramide | O Ouvinte | O cargo existia há mil anos. Ninguém nunca tinha respondido.
 Você se senta de costas para a porta. O choro começa. É baixo e não para, e você entende por que trocavam o Ouvinte a cada dois anos.
@@ -701,7 +702,7 @@ Na cidade, um menino troca a água de um peixe pela última vez. Dá a ele a met
 ~ f.daliPresa :: **Dalila** soltou-se das cordas na primeira noite, mas ficou. Deixou o nó desfeito em cima do seu travesseiro.
 ~ !f.daliViva&&['chuva','doce','ouvinte','seco'].includes(e.fimk) :: **Dalila** foi encontrada nas Ruínas do Sal, com um pano verde amarrado numa coluna. Tinha aberto a caixa de chumbo antes de vocês chegarem.
 ~ f.idris===2&&e.fimk==='chuva' :: **Idris** ficou sem emprego. É a pessoa mais feliz de Qarim. Fala o dia inteiro.
-~ f.rashidVai :: **O Capitão Rashid** pendurou a farda. Os cinco filhos aprenderam a nadar.
+~ f.rashidVai :: **O Capitão Rashid** pendurou a farda. <<e.fimk==='seco'?'Os cinco filhos aprenderam a andar no deserto antes de aprender a ler.':'Os cinco filhos aprenderam a nadar.'>>
 ~ f.peixe :: **O peixe** viveu onze anos, o que é impossível para aquela espécie.
 ~ f.cabraHeroi :: **Princesa, a cabra,** foi declarada sagrada por engano. Ninguém teve coragem de corrigir.
 ~ f.ameaca :: **Os filhos de Rashid** não brincam mais na rua depois que escurece.

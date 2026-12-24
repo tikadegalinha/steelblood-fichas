@@ -215,7 +215,7 @@ Ela fica quieta. Depois tira o relógio do pescoço e o pendura no poste. — En
 
 ~ f.barquinho :: **Um barco do tamanho de um pão** foi visto por três navios diferentes naquele ano. Sempre em linha reta. Sempre sem ninguém.
 ~ f.dividas :: **Nove famílias** nunca receberam uma cobrança. O agiota mudou de ramo. Vende tinta.
-~ f.noiva :: **A noiva** usou o vestido uma vez, dois anos depois, para outro. Você foi convidado. A mãe dela dançou com você.
+~ f.noiva&&!['volta','remo','forca','fuga'].includes(e.fimk) :: **A noiva** usou o vestido uma vez, dois anos depois, para outro. Você recebeu um convite. A mãe dela dançou com você.
 `.replace('Você foi convidado. A mãe dela','Mandaram um convite para você. A mãe dela'));
 { const o=AV('mares').CENAS.tarde.ops.find(o=>o.vai==='m_velorio'); o.vai='e_portas'; o.t='A maré virou. Fazer o que falta fazer'; }
 LIGAR('mares','n_fim','barca','p_pedagio');

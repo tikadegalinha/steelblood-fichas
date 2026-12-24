@@ -27,7 +27,7 @@ raiz.CONTAR({id:'filha',nome:'Doze Invernos',ret:'dragao-07',capa:'neve',genero:
 @ TEO Teo | campones-01
 @ BRAM Mestre Bram | bardo-03
 @ YS Ysolde | cavaleiro-08
-$ guarda Véspera não roubou a menina. Ela a encontrou na neve e a criou por três anos.
+$ guarda A dragoa criava a menina como filha. Pediu a você que não a deixe sozinha no décimo segundo inverno.
 $ mulher Véspera já foi uma mulher. Perdeu os filhos num incêndio, e a dor não achou por onde sair.
 $ dragoes Dragões não nascem. São pessoas em quem a dor não coube. Todos os que a Ordem matou foram gente.
 $ fogo O fogo da menina desperta no décimo segundo inverno. O que ela for por dentro é o que vai voar.
@@ -477,6 +477,7 @@ Ela põe as mãos na cabeça e se dobra sobre a pedra. Você continua ali.
 Amanhece. Ela se levanta. Está mais alta, ou é a luz. — Eu odeio você — diz <<f.nome>>, com calma, como quem lê um termômetro. — Eu também não sei morar em outro lugar.
 ?f.lig>=6? Desce a montanha na sua frente. No trecho mais liso, para, sem se virar, e estende a mão para trás.
 ?f.lig<6? Desce a montanha na sua frente. No trecho mais liso, você escorrega. Ela espera de costas até ouvir que você se levantou.
+Na descida, você conta o que faltava: o décimo segundo inverno, e que ela não pode estar sozinha quando ele chegar. Ela não responde. Mas anda mais devagar.
 > Voltar para casa => inv11
 
 # inv11 taverna MOCA nivel loja
@@ -497,8 +498,8 @@ A Ordem está mais perto. Há cartazes. Uma paladina chamada Ysolde montou acamp
 
 # n11_sopa taverna MOCA
 fx: A.lig(e,f.receitas||f.sopa?3:2); f.fezSopa=1
-Sem cenoura. Mais mel do que parece razoável. Ela prova. A colher para no ar. — É esta — diz <<f.nome>>. — É *esta*. — Come três tigelas, sem olhar para você, com as lágrimas pingando dentro. Então busca no armário a tigela que ninguém usa há dez anos e a põe na mesa, no terceiro lugar.
-Ninguém a lava escondido desta vez. Vocês a lavam juntos.
+Sem cenoura. Mais mel do que parece razoável. Ela prova. A colher para no ar. — É esta — diz <<f.nome>>. — É *esta*. — Come três tigelas, sem olhar para você, com as lágrimas pingando dentro. Então busca no armário <<v.i1_viagem?'a tigela que ninguém usa há dez anos':'uma tigela a mais'>> e a põe na mesa, no terceiro lugar.
+?v.i1_viagem? Ninguém a lava escondido desta vez. Vocês a lavam juntos.
 > Voltar => inv11
 
 # n11_ouve taverna MOCA
@@ -641,7 +642,7 @@ Queima tanto que você não sente. — De *você* — ela responde. — De você
 > "Me perdoe." => ds_mais ;; fx=f.pediu=1
 
 # ds_mais caverna MOCA
-Ela fala. Fala do pano na feira. Da colher. Do dia em que o sal. Fala de sentir falta de ter medo do vento, porque era a hora em que você ficava embaixo da mesa. A caverna escurece aos poucos. **As escamas começam a cair.**
+Ela fala. Fala do pano na feira. Da colher. Do dia em que o sal. <<v.i1_vento?'Fala de sentir falta de ter medo do vento, porque era a hora em que você ficava embaixo da mesa. ':'Fala do vento, que ela dizia não temer. '>>A caverna escurece aos poucos. **As escamas começam a cair.**
 Chega um momento em que ela pode escolher. Você vê a escolha no rosto dela, inteira, como uma moeda em pé. O fogo é dela agora. Não manda mais em ninguém.
 — Eu queria ver lá de cima — diz <<f.nome>>. — Uma vez. E eu também queria jantar.
 > "Então vá. A sopa fica no fogo." => fim_sopa ;; nota=Final ;; se=f.lig>=6
@@ -673,7 +674,7 @@ Ela põe a mão nas suas escamas. — Você também está com medo — descobre.
 > Falar, enquanto ainda há voz => ds_fala ;; fx=A.esc(e,-4)
 
 ! sopa bom 6 dragao-07 neve | A sopa fica no fogo | Ela queria ver lá de cima. E também queria jantar.
-Ela sobe. O vale inteiro vê: uma dragoa clara, desajeitada, que bate numa árvore, pede desculpas à árvore e sobe de novo. Alguém grita. Teo grita mais alto: — **É a <<e.f.nome>>! Ela está voando! Eu falei! Não era xixi!**
+Ela sobe. O vale inteiro vê: uma dragoa clara, desajeitada, que bate numa árvore, pede desculpas à árvore e sobe de novo. Alguém grita. Teo grita mais alto: — **É a <<e.f.nome>>! Ela está voando! Eu falei!<<v.i6_teo?' Não era xixi!':''>>**
 Você desce sozinh{o|a}, põe três tigelas na mesa e espera. Anoitece. A sopa esfria, e você a esquenta de novo. O segredo é não sair de perto.
 Às nove da noite, há um baque no telhado. Depois outro. Uma telha cai. A porta se abre, e lá está ela, enrolada num lençol, descalça, com folhas no cabelo e quinze centímetros mais feliz. — Está ventando *muito* lá em cima — diz a sua filha. — Tive um pouco de medo.
 Senta-se. Prova. — Falta mel — ela reclama.
@@ -716,7 +717,7 @@ Você desce a montanha. Há três tigelas na mesa. Você lava as três. Seca. Gu
 ! recibo ruim -10 cavaleiro-08 taverna | Quinhentas moedas | Ysolde faz tudo direito. Até o recibo.
 Eles vêm de manhã. São educados. <<e.f.nome>> está à mesa, com a colher na boca. Olha para a armadura prateada, para você, para o papel em cima do armário. Sabe ler. Você insistiu para que ela aprendesse.
 Não grita. Põe a colher ao lado da tigela, bem reta. — Deixei o Teo sem resposta — ela diz. — Fala para ele que a resposta é sim.
-O dinheiro dá para um telhado novo. É ótimo, não entra vento nenhum. Você passa a noite embaixo da mesa assim mesmo. **Ninguém segura o seu dedo.**
+O dinheiro dá para um telhado novo. É ótimo, não entra vento nenhum. Você passa a noite embaixo da mesa assim mesmo. **<<v.i1_vento?'Ninguém segura o seu dedo.':'Ninguém pergunta o que você está fazendo ali.'>>**
 
 ! silencio ruim -10 fantasma-02 caverna | Uma colher na pedra | Ninguém precisava saber.
 Você faz o sexto risco no cabo da lança. Bebem ao seu nome. Haldor bebe pouco e não olha para você.

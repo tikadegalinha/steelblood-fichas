@@ -29,7 +29,7 @@ raiz.CONTAR({id:'forca',nome:'Cinco Dias até a Forca',ret:'campones-02',capa:'e
 @ POVO Mulher de Santa Aldina | campones-06
 @ RASA Moradora de Pedra Rasa | campones-05
 $ trinta Irene envenenou o pão de trinta e um soldados. Todos morreram na mesma noite.
-$ linho Um mês antes, a Terceira Companhia queimou Vale do Linho com a população trancada na igreja. Era a vila de Irene.
+$ linho Um mês antes do casamento, a Terceira Companhia queimou Vale do Linho com a população trancada na igreja. Era a vila de Irene.
 $ daniel Seu filho, Daniel, era soldado da Terceira. Ele não morreu de febre, como disseram. Morreu do pão de Irene.
 $ porta Alguém da Terceira abriu a porta dos fundos da igreja e tirou nove crianças do fogo.
 $ apito Quem abriu a porta foi Daniel, o seu filho. Ele levou as nove crianças para o mosteiro de Santa Teodora.
@@ -220,7 +220,8 @@ Ninguém fala. Otto olha para você como se esperasse que caísse. Depois estend
 
 # noite1 floresta IRENE
 Todos dormem, menos vocês dois. A corrente dela está presa ao seu tornozelo. É o regulamento, e é o que faz as noites serem longas.
-— Você tem família? — ela pergunta, baixo.
+?!v.pat_fala? — Você tem família? — ela pergunta, baixo.
+?v.pat_fala? — O soldado de quem você falou no portão — ela diz, baixo. — Ele tinha alguém além de você?
 > Não responder => n1_lobos
 > "Tive um filho." => n1_filho ;; fx=f.conf=(f.conf||0)+1;f.contou=1
 > "E você?" => n1_ela ;; fx=f.conf=(f.conf||0)+1
@@ -565,7 +566,7 @@ ato: Dia 3 · Vale do Linho
 obj: Atravessar o que restou do vale.
 sempre: f.dia=3
 fx: DORME(1); P('linho')
-Você cheira o lugar antes de vê-lo. Já faz um ano, e ainda cheira.
+Você cheira o lugar antes de vê-lo. Já faz meses, e ainda cheira.
 Restaram as chaminés. Trinta, quarenta, em pé no meio do mato, como se as casas tivessem saído e esquecido de levá-las. No centro há quatro paredes pretas sem teto. A porta da frente ainda tem **a tranca do lado de fora**.
 Irene desce da carroça. — Ali era o meu forno — ela mostra. — Ali morava o Zeca. Ali eu caí da mula. — Ela tem um molho de flores secas que escondeu na roupa desde a prisão. — Eu tinha ido vender na feira de Alqueive. Voltei às quatro da tarde.
 ?f.prom? — Dez minutos — ela lembra.
@@ -807,7 +808,7 @@ A menorzinha tem um apito na boca e não consegue soprar, de tanto que treme.
 > Largar a arma no chão => mo_apito
 
 # mo_apito templo MADRE
-A janelinha se abre de novo. Madre Teodora olha para o seu rosto por um bom tempo, comparando. — Você tem os olhos dele — ela diz. — Ele vinha todo mês. Trazia o soldo inteiro num pano. Depois parou de vir. Eu achei que ele tivesse se cansado.
+A janelinha se abre de novo. Madre Teodora olha para o seu rosto por um bom tempo, comparando. — Você tem os olhos dele — ela diz. — Ele veio toda semana, durante um mês. Trazia o que tinha, embrulhado num pano. Depois parou de vir. Eu achei que ele tivesse se cansado.
 Você conta. Ela faz o sinal da cruz e abre o portão.
 São nove. Estão no pátio, com roupas remendadas. Cada uma tem um apito pendurado no pescoço. — O Dani que fez — explica um menino. — Ele falou que, se a gente se perdesse, era para apitar que ele vinha. — E, depois de pensar: — A gente apita todo dia. **Ele está demorando.**
 > Ajoelhar-se e contar a verdade a eles => mo_verdade ;; fx=K('Você contou às crianças que Daniel morreu.',2)
@@ -870,7 +871,7 @@ Ela não pede perdão. Você sabe por quê. É um pedido que obriga o outro a re
 ato: Dia 4 · A decisão
 obj: Escolher como chegar à capital.
 sempre: if(!f.c4){ f.c4=1; e.horas=4; }
-A freira pôs na mesa uma sopa e um mapa. — O juiz vai continuar procurando — ela diz. — Enquanto aquele homem usar a toga, estas crianças são nove testemunhas. Já mudamos de lugar duas vezes.
+A freira pôs na mesa uma sopa e um mapa. — O juiz vai continuar procurando — ela diz. — Enquanto aquele homem usar a toga, estas crianças são nove testemunhas. Já escondi todas no porão duas vezes.
 ?e.horas>0? Há tempo para resolver **<<e.horas>1?e.horas+' coisas':'mais uma coisa'>>** antes de partir.
 ?!f.linoMorto? Lino espalhou o registro no chão da capela. São sessenta e quatro folhas. — Está tudo aqui — ele diz. — A tranca do lado de fora. O lacre. A carta. **Só falta alguém ouvir.**
 > Copiar o registro à noite, para existir mais de um => c4_copia ;; uma ;; custa ;; se=!f.linoMorto
@@ -957,9 +958,9 @@ Na última colina, um homem está sentado numa pedra, descascando uma maçã com
 > Entrar na cidade => capital ;; fx=f.papeis=1
 
 # ra_fala estrada RAPOSO
-— Por você? Oitocentas — ele responde, educado. — É um elogio. Pelo escrivão, quarenta. Não fique com ciúme, rapaz.
+— Por você? Oitocentas — ele responde, educado. — É um elogio.<<f.linoMorto?'':' Pelo escrivão, quarenta. Não fique com ciúme, rapaz.'>>
 ?!f.linoMorto? — Quarenta — repete Lino, ofendido.
-— Tenho uma proposta — continua Raposo. — Eu preciso levar uma cabeça e um capuz. O capuz pode estar em qualquer cabeça. Você me dá a carta e o registro, some, e eu encontro alguém do seu tamanho na próxima vila. Todo mundo sai ganhando. Menos o alguém.
+— Tenho uma proposta — continua Raposo. — Eu preciso levar uma cabeça e um capuz. O capuz pode estar em qualquer cabeça. Você me dá a carta<<f.linoMorto?'':' e o registro'>>, some, e eu encontro alguém do seu tamanho na próxima vila. Todo mundo sai ganhando. Menos o alguém.
 > Aceitar => ra_aceita ;; fx=f.vendeuTudo=1;K('Você comprou a sua vida com a de um desconhecido.',-7)
 > "Não." => ra_luta
 
@@ -1036,7 +1037,8 @@ Você conta do dia em que ele tentou libertar todas as galinhas do vizinho, porq
 # juiz salao JUIZ
 ato: Antes do amanhecer · O gabinete
 obj: Encarar o Juiz Aldemar.
-O juiz está de camisola, diante de uma bandeja de chá. Tem mãos macias. Não se assusta. — Você chegou — ele diz. — E sem a mulher. Isso é inconveniente.
+?f.soltouI? O juiz está de camisola, diante de uma bandeja de chá. Tem mãos macias. Não se assusta. — Você chegou — ele diz. — E sem a mulher. Isso é inconveniente.
+?!f.soltouI? O juiz está de camisola, diante de uma bandeja de chá. Tem mãos macias. Não se assusta. — Você chegou — ele diz. — E a mulher já está na cela. Dentro do prazo. Eu esperava menos.
 ?f.soltouI? Quando ele gritar, vão mandar cavaleiros atrás da carroça. Você precisa que ele não grite por mais algumas horas.
 — Sente-se. Eu conheci o seu filho, sabia? Assinei as cinco linhas pessoalmente. Achei que era o correto. — Ele mexe o chá. — Vale do Linho tem prata no subsolo. Com ela, eu pago três hospitais. Oitenta e sete pessoas. **Você, de todos, devia entender que às vezes alguém precisa puxar a alavanca.**
 > Matá-lo com as próprias mãos => ju_mata ;; fx=K('Você matou o Juiz Aldemar no escuro, sem testemunhas.',-3)
@@ -1141,18 +1143,20 @@ O juiz é julgado naquele mês. Pede para não haver leitura. Negam. Vale do Lin
 ! clara bom 4 campones-04 estrada | Dez passos | Às vezes a lei está certa e a pessoa está viva. Alguém precisa escolher.
 Vocês correm. Ninguém tenta impedir com muita vontade. Um guarda chega a apontar o caminho mais curto até o portão.
 Na estrada, Clara dorme com a cabeça no colo da mãe e ri de alguma coisa. Irene olha para você por cima da menina. — Eu devo uma vida a você — diz. — Não — você responde. — Você deve uma ao Daniel. Está dormindo aí.
-Elas descem perto do litoral. Você continua. Tem uma carta lacrada para queimar, um capuz para jogar no rio e, pela primeira vez em vinte anos, nenhum lugar onde precise estar ao amanhecer.
+Elas descem perto do litoral. Você continua. Tem uma carta para queimar, um capuz para jogar no rio e, pela primeira vez em vinte anos, nenhum lugar onde precise estar ao amanhecer.
 
 ! corda amargo 2 campones-02 vila | Duzentas e treze | Ela pediu. Você sabia o nome dela.
 Você põe a corda como se põe um cachecol numa criança. Ela agradece. — Deixa eu ver o seu rosto? — pede Irene. Você tira o capuz. Regra dois.
-— Conte para a Clara que eu não senti medo — ela diz. — Você sente? — você pergunta. — Muito — responde Irene. E sorri, com o dente que falta.
+?f.reuniu? — Conte para a Clara que eu não senti medo — ela diz. — Você sente? — você pergunta. — Muito — responde Irene. E sorri, com o dente que falta.
+?!f.reuniu&&f.escondeu? — Não conte para a Clara — ela pede. — Nunca. — Você sente medo? — você pergunta. — Muito — responde Irene. E sorri, com o dente que falta.
+?!f.reuniu&&!f.escondeu? — Eu vou ver a minha filha — ela diz. Você abre a boca. Ainda dava tempo de contar. — Você sente medo? — pergunta, em vez disso. — Muito — responde Irene. E sorri, com o dente que falta.
 Em dezenove anos, você sempre olhou para a alavanca. Desta vez, olha para ela até o fim.
 Você nunca mais usou o capuz. Um dia por mês, sobe uma colina com um pão torto, que ainda não aprendeu a fazer direito. São duas covas, lado a lado. Você pediu assim. Ninguém entendeu.
 
 ! lugar bom 4 cavaleiro-05 vila | O lugar vazio | Alguém tinha que estar no cadafalso quando o sol nascesse.
 Um cadafalso não pode ficar vazio. É a regra mais antiga de todas. Você a conhece melhor do que ninguém, porque era você quem a fazia cumprir.
 O carpinteiro reconhece você quando sobe. Tira o chapéu. {O aprendiz|A aprendiz} que vai puxar a alavanca tem as mãos suadas. — Corda nova — você ensina. — Não deixe que olhem para o seu rosto. — E então, porque já não importa: — A terceira regra é mentira. Converse com eles.
-A esta hora, uma carroça cheia de crianças está vendo o mar. Você tem um apito no pescoço. No último instante, antes do alçapão, sopra. É um som bobo, desafinado no meio. **De muito longe, você tem certeza de que alguém responde.**
+<<f.soltouI?'A esta hora, uma carroça cheia de crianças está vendo o mar.':'Na confusão, alguém tirou Irene dali. Você não viu quem, e não perguntou.'>> Você tem um apito no pescoço. No último instante, antes do alçapão, sopra. É um som bobo, desafinado no meio. <<f.vendeu9?'Ninguém responde. Eles sabem quem contou onde estavam.':'**De muito longe, você tem certeza de que alguém responde.**'>>
 
 ! troca ruim -2 nobre-03 vila | O corpo debaixo do capuz | Ninguém olha duas vezes para quem vai morrer.
 A alavanca desce. A praça aplaude a morte da padeira. Você deixa que aplaudam.
@@ -1162,7 +1166,7 @@ Ninguém nunca leu nada em voz alta. Vale do Linho é uma mina de prata. Você e
 ! toga ruim -3 nobre-03 telhados | A lista de dois metros | Havia outro nome embaixo da linha.
 Encontram o juiz às sete. Às nove, há outro juiz. Às dez, ele assina a ordem que estava no alto da pilha.
 Você tem uma recompensa pela cabeça e um rosto que ninguém nunca viu. Isso devia ajudar. Você passa por cartazes com um capuz desenhado.
-Anos depois, matou quatro deles. A lista não diminuiu um palmo. Numa estalagem, um rapaz conta a história do carrasco que virou vingador, e todos bebem ao seu nome, que ninguém sabe. Você paga a sua parte. Lembra-se de sessenta e quatro folhas de papel e de alguém que só queria um lugar para ler.
+Anos depois, matou quatro deles. A lista não diminuiu um palmo. Numa estalagem, um rapaz conta a história do carrasco que virou vingador, e todos bebem ao seu nome, que ninguém sabe. Você paga a sua parte. Lembra-se de <<f.linoMorto?'uma mão aberta num rio, e de uma caixa de papel que ninguém foi buscar.':'sessenta e quatro folhas de papel e de alguém que só queria um lugar para ler.'>>
 
 ! preco ruim -7 nobre-01 salao | Um soldo de volta | Oitocentas moedas. Ele até arredondou.
 É um dinheiro bonito, novo, sem nenhuma marca. Você compra uma casa com jardim. A janela da cozinha dá para uma mina de prata.
@@ -1183,13 +1187,14 @@ Você vai até o mosteiro, porque precisa ver. Há uma menina na cozinha com met
 
 ! luvas ruim -6 necromante-05 taverna | Luvas pretas | Alguém pagou para que o barulho parasse.
 Dona Celeste não consegue olhar. Paga com o rosto virado para a parede. — Ela disse alguma coisa? — pergunta. — Disse que tinha flores para deixar no vale — você responde. Ela tapa os ouvidos.
-Você manda a cabeça à capital numa caixa, com a carta ainda lacrada. O juiz abre as duas. Fica satisfeito com a primeira. Três dias depois, o mesmo homem que lhe entregou o recibo bate na sua porta. Ele tem uma maçã na mão.
+Você manda a cabeça à capital numa caixa, com a carta ainda lacrada. O juiz abre as duas. Fica satisfeito com a primeira. Três dias depois, um homem educado bate na sua porta. Ele tem uma maçã na mão.
 Você nunca passou pelo Vale do Linho. Nunca leu as placas. Morreu sem saber de que o seu filho tinha morrido e sem saber de quantas coisas ele tinha sido capaz.
 
 ! capuz ruim -7 assassino-01 estrada | Qualquer cabeça | O capuz serve em todo mundo.
 Raposo é um homem de palavra. Na vila seguinte, encontra um lenhador do seu tamanho. Tinha mulher e um cachorro.
 Você muda de nome, de barba, de reino. Fica com o ofício de entalhar brinquedos. Vende bem. Só não faz apitos. Quando as crianças pedem, você diz que não sabe.
-O registro virou cinza na lareira de alguém. Existia uma página, uma só, em que estava escrito, com letra caprichada, quem Daniel tinha sido. Você a vendeu junto com o resto. **Agora ele morreu de febre, e é verdade, porque não há mais ninguém que diga o contrário.**
+?f.linoMorto? O registro foi rio abaixo com Lino. Você era a única pessoa que ainda podia dizer quem Daniel tinha sido, e vendeu isso junto com o resto. **Agora ele morreu de febre, e é verdade, porque não há mais ninguém que diga o contrário.**
+?!f.linoMorto? O registro virou cinza na lareira de alguém. Existia uma página, uma só, em que estava escrito, com letra caprichada, quem Daniel tinha sido. Você a vendeu junto com o resto. **Agora ele morreu de febre, e é verdade, porque não há mais ninguém que diga o contrário.**
 
 ! estrada2 amargo 2 cavalo-03 estrada | Sem número | Cortar a corda foi fácil. Difícil era quem acreditasse.
 Vocês descem os treze degraus no meio da confusão. A praça ouviu, mas uma praça esquece depressa quando não há papel. Na semana seguinte, o juiz diz que foi tudo invenção de um carrasco enlouquecido pela dor, e metade das pessoas acha isso razoável.
@@ -1203,7 +1208,7 @@ A Coroa manda uma carta para a sua casa, porque é o procedimento. Tem cinco lin
 ~ f.reuniu&&f.fimk!=='x' :: **Clara** faz pão em cima de um caixote, porque ainda não alcança a mesa. Quebra os ovos do lado errado. Ninguém corrige.
 ~ f.escondeu&&!f.reuniu :: **Clara** pergunta às vezes pela moça da carroça. Madre Teodora diz que ela gostou muito do pão.
 ~ f.negou&&!f.reuniu :: **Clara** nunca mais perguntou por ninguém no portão. Quando chegam visitas, ela entra.
-~ !f.linoMorto&&e.fimk!=='capuz'&&e.fimk!=='oficio'&&e.fimk!=='toga' :: **Lino** publicou o registro com o nome de todos os que aparecem nele. A mãe engomou a capa. A moça da biblioteca pediu que ele assinasse o exemplar.
+~ !f.linoMorto&&['registro','clara','lugar','corda'].includes(e.fimk) :: **Lino** publicou o registro com o nome de todos os que aparecem nele. A mãe engomou a capa. A moça da biblioteca pediu que ele assinasse o exemplar.
 ~ !f.linoMorto&&e.fimk==='oficio' :: **Lino** foi levado para o mesmo pátio, na mesma manhã. Pediu para anotar. Deixaram. A última linha é sobre você.
 ~ f.linoMorto :: **Lino** foi encontrado por pescadores, rio abaixo. A mãe recebeu uma carta de cinco linhas.
 ~ f.avo===2 :: **O avô de Lino** agora tem uma história só. Na família, todos a contam do mesmo jeito: ele quis ver o sol.

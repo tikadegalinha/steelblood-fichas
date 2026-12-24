@@ -70,7 +70,7 @@ Pela grade, no outro lado do corredor, uma garota de uns dezesseis anos afia uma
 > Dar a sua metade à garota => i_ivo ;; fx=f.ivo=1;f.zuri=1;K('Você deu o seu pão a Zuri no primeiro dia.',1)
 
 # i_ivo masmorra IVO img=prisao
-— Aquela é a Zuri — diz Ivo. — Não fala. Mordeu três guardas. É a favorita da Cássia, e ninguém entende. — Ele se deita com as mãos na nuca. — Amanhã é a estreia dos novos. Chamam de *Jogo das Facas*. São oito pessoas e quatro facas no meio da areia. Só saem quatro.
+— Aquela é a Zuri — diz Ivo. — Não fala. Mordeu três guardas. É a favorita da Cássia, a treinadora, e ninguém entende. — Ele se deita com as mãos na nuca. — Amanhã é a estreia dos novos. Chamam de *Jogo das Facas*. São oito pessoas e quatro facas no meio da areia. Só saem quatro.
 Ele espera um pouco. — Quer um conselho de graça? O povo paga pelo que aplaude. **Se aplaudirem você, você fica mais caro.** Se tem alguém lá fora juntando moeda, é bom ser chat{o|a}.
 fx: P('preco')
 > "E se eu for chat{o|a} demais?" => i_chato
@@ -354,7 +354,7 @@ fx: f.pasta=1
 
 # iv_rouba masmorra ZURI img=biblioteca
 fx: f.pastas=1; K('Você roubou os registros da arena.',1)
-Você leva a sua e, já que está ali, mais trinta. Zuri as lê para os donos, à noite, através das grades. *"Mãe: lavadeira. Limite estimado: 200."* O silêncio de um corredor inteiro escutando é uma coisa sólida.
+Você leva a sua e, já que está ali, mais trinta. <<v.me_zuri?'Zuri as lê':'Você as lê'>> para os donos, à noite, através das grades. *"Mãe: lavadeira. Limite estimado: 200."* O silêncio de um corredor inteiro escutando é uma coisa sólida.
 > Esperar Ivo na cela => iv_conf
 
 # iv_visto masmorra GUARDA img=prisao
@@ -474,7 +474,7 @@ Bento fala da mula. Fala do vizinho. Não fala do dinheiro. As mãos dele estão
 > "Vá para casa. Me esqueça." => sp_esquece
 
 # sp_gente masmorra PAI img=prisao
-Você conta. A colher de Zuri. O dente de Ivo. Os doze. Ele ouve com a cabeça inclinada, como ouvia um sapato que rangia.
+Você conta. A colher de Zuri. <<v.iv_bate?'O dente de Ivo. ':'O chapéu de Ivo. '>>Os doze. Ele ouve com a cabeça inclinada, como ouvia um sapato que rangia.
 — Quando um sapato aperta — diz Bento —, não adianta trocar de pé. — Coça o queixo. — Faz o que você tiver que fazer, filh{o|a}. Mas eu vou continuar juntando. É o meu jeito de martelar.
 > Voltar => semana8 ;; fx=K('Você contou a verdade ao seu pai.',1)
 
@@ -522,7 +522,8 @@ Ele leva a mão ao rosto, à linha funda. — Eles iam ver — diz. — Iam ver 
 fx: f.celas=1; K('Você falou com cada lutador, cela por cela.',1)
 São duzentas celas. Você não faz discurso. Pergunta o nome e o que faziam antes. Quase ninguém ouvia isso há anos. Pedreiro. Parteira. Contador. Professor de dança.
 ?f.pastas? Você devolve a cada um a sua pasta. *Limite estimado.* As mãos se fecham no papel.
-Zuri anda atrás de você, escrevendo os nomes na parede do corredor. No fim da noite, são duzentos. — Com letra é diferente de número — ela diz. — Com letra, dá para sentir falta.
+?v.me_zuri? Zuri anda atrás de você, escrevendo os nomes na parede do corredor. No fim da noite, são duzentos. — Com letra é diferente de número — ela diz. — Com letra, dá para sentir falta.
+?!v.me_zuri? Zuri anda atrás de você e manda você escrever os nomes na parede do corredor. No fim da noite, são duzentos. — Com letra é diferente de número — ela diz. — Com letra, dá para sentir falta.
 > Voltar => semana8
 
 # s8_trai salao GOV
@@ -549,7 +550,7 @@ O escriba aparece na grade ao anoitecer. Traz uma lanterna e uma cara que você 
 
 # vs_livre masmorra ZURI img=prisao
 Ninguém comemora, porque ninguém quer estragar aquilo. Ivo tira o chapéu e o põe na sua cabeça. — Para o frio — ele diz.
-Zuri está escrevendo na parede. *Trinta e Um* está riscado, e ao lado ela pôs o seu nome, com todas as letras certas. — Tarek vai me ensinar a cair — ela conta. — Eu luto com o Santo no seu lugar. Na quinta.
+Zuri está escrevendo na parede. *Trinta e Um* está riscado, e ao lado está o seu nome<<v.me_zuri?', com todas as letras certas':', copiado letra por letra do papel do escriba'>>. — Tarek vai me ensinar a cair — ela conta. — Eu luto com o Santo no seu lugar. Na quinta.
 Ela tem dezesseis anos. O escriba espera com a chave.
 > Sair pela porta sul => fim_sapateiro ;; nota=Final
 > Devolver o papel ao escriba. "Ponha o nome dela" => vs_troca ;; fx=f.zuriLivre=1;K('Você deu a sua liberdade a Zuri.',8)
@@ -566,7 +567,8 @@ Cássia ouve as duas batidas do outro lado do pátio. Quando chega e vê o papel
 # vs_pai masmorra IVO img=prisao
 Você sacode a grade até as mãos sangrarem. Duzentas celas ouvem. Ninguém manda você calar a boca.
 ?f.ivo>=1? Ivo se senta ao seu lado. — Eu sei onde os condenados dormem — ele diz. — Levei pão para lá. — Ajeita o chapéu. — Uma vez na vida, eu queria vender a *mim* por alguém.
-?f.zuri>=2? Do outro lado do corredor, Zuri lê em voz alta, devagar, uma carta velha. *"Eu conheci pelo jeito de andar."*
+?f.zuri>=2&&!v.me_zuri? Do outro lado do corredor, Zuri diz em voz alta, devagar, um pedaço de carta que ouviu você ler. *"Eu conheci pelo jeito de andar."*
+?f.zuri>=2&&v.me_zuri? Do outro lado do corredor, Zuri lê em voz alta, devagar, uma carta velha. *"Eu conheci pelo jeito de andar."*
 > Bater duas vezes na grade, para Cássia => manha ;; fx=f.via='revolta'
 > Subir até o Governador e implorar => vp_gov
 > Ir até a cela dos condenados com Ivo, esta noite => vp_cela ;; se=f.ivo>=1
@@ -669,7 +671,7 @@ Naquela quinta, ela durou nove minutos. Um freguês contou. Disse que a menina t
 ! porta bom 6 mercenario-05 arena | Cinquenta mil pessoas na areia | Eles precisavam ver o rosto embaixo da máscara.
 A comporta range e sobe. Do outro lado há uma rua comum, com um cachorro. Ninguém sai. É uma rua, e faz muito tempo.
 Zuri é a primeira. Põe um pé na calçada, depois o outro. Conta os dois em voz alta.
-Cássia fica por último. Percorre as celas vazias, apaga as lanternas e lê os nomes na parede. Na saída, para diante de você. — E agora? — pergunta. Ninguém tinha chegado a essa parte do plano. — Tem um sapateiro na rua dos Ofícios — você diz. — Ele vai querer medir o seu pé.
+Cássia fica por último. Percorre as celas vazias, apaga as lanternas<<v.s8_celas?' e lê os nomes na parede':', uma por uma'>>. Na saída, para diante de você. — E agora? — pergunta. Ninguém tinha chegado a essa parte do plano. — Tem um sapateiro na rua dos Ofícios — você diz. — Ele vai querer medir o seu pé.
 A arena continua lá. Plantaram melancias na areia, onde é mais fofa. **Aos domingos, o povo ainda vai: senta-se nos degraus e come amendoim, olhando as crianças correrem.** De vez em quando, alguém bate palmas para uma delas, sem motivo nenhum.
 
 ! cassia amargo -1 mercenario-05 masmorra | Duas batidas na grade | Você vendeu a única pessoa que contou a verdade.

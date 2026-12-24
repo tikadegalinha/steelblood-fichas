@@ -329,7 +329,7 @@ A barca está ali.
 ~ f.farol===1 :: **A faroleira** dorme. Nenhum navio se perdeu naquela costa desde então, embora o farol continue apagado.
 ~ f.farol===2 :: **A faroleira** e mais alguém se revezam. Pescadores juram que, em certas noites, há duas sombras girando a lente.
 ~ f.bauDavi :: **O baú de Davi** está ao pé da cama da mãe. Ela terminou a carta por ele.
-~ f.culpouTome :: **Tomé** soube, não se sabe como, que você se lembrou. Nunca tocou no assunto. Cozinha com mais sal.
+~ f.culpouTome&&!['forca','fuga','troca'].includes(e.fimk) :: **Tomé** soube, não se sabe como, que você se lembrou. Nunca tocou no assunto. Cozinha com mais sal.
 `);
 LIGAR('mares','mar','barca','m_nevoa');
 { const c=AV('mares').CENAS.barca, ant=c.txt; c.txt=e=>{ const r=ant(e); if(e.f.p_mao) r.push(e.f.doisTome?'Tomé olha para as suas mãos e depois para as dele. — Você se lembrou — diz, muito baixo. Você faz que sim. Ele abre a boca para pedir perdão, e você balança a cabeça: agora não. **Agora as batidas.**':'Tomé olha para as suas mãos e depois para as dele. — Você se lembrou — diz, muito baixo. E se encolhe no banco, um homem daquele tamanho, esperando o que você vai dizer.'); return r; }; }
@@ -445,7 +445,7 @@ A cada nome, um deles para. Olha para as próprias mãos. Um rapaz com o dedo co
 ato: Terceira noite · O primeiro andar
 obj: Entender quem foi a primeira.
 O último patamar é o mais antigo. A porta é pequena, pintada de azul. Do outro lado há um quarto de criança. Tem **duas** camas.
-Numa delas está escrito *Tiago*, em letras de madeira. Na outra, as letras foram arrancadas, mas ficou a cola. A-L-I-C-E. Há dois ursos numa foto. Um deles tem riscos de lápis na barriga, um para cada noite. Só que o primeiro risco não é uma noite. É um nome.
+Numa delas está escrito *Tiago*, em letras de madeira. Na outra, as letras foram arrancadas, mas ficou a cola. A-L-I-C-E. Há dois ursos num retrato. Um deles tem riscos de lápis na barriga, um para cada noite. Só que o primeiro risco não é uma noite. É um nome.
 Uma menina de oito anos, transparente, está sentada no chão, montando um quebra-cabeça a que falta uma peça. Tem os olhos da rainha.
 — Ela pediu mais uma noite para o Tiago — diz Alice. — O moço da máscara perguntou o que ela dava em troca. Ela estava chorando tanto. Ela disse: *qualquer coisa*. — A menina procura a peça embaixo do tapete. — Eu sou *qualquer coisa*.
 fx: P('alice'); f.alice=1
@@ -470,7 +470,7 @@ Na saída, ele está encostado no batente, com as mãos cruzadas. — *Eu não c
 Abaixo de você, só há vinte e dois degraus.
 > Abrir a porta do quarto de Tiago => quarto
 
-~ f.alice :: **Alice** tem oito anos num quebra-cabeça pendurado na parede. A rainha passa a mão no vidro toda manhã e diz o nome dela em voz alta.
+~ f.alice&&!['punhal','regicida'].includes(e.fimk) :: **Alice** tem oito anos num quebra-cabeça pendurado na parede. A rainha passa a mão no vidro toda manhã e diz o nome dela em voz alta.
 ~ f.rosa===1 :: **Rosa** toca uma música para duas flautas. Toca só uma parte. Diz que a outra está *subentendida*.
 ~ f.cadeira :: **A segunda cadeira alta** nunca foi tirada da mesa.
 `.replace('Sete seis anos','São seis anos').replace(/luta=e=>0/g,"luta=L('sombras',4,'reflexo:24:Apagado reflexo:24:Apagado'+(f.apagou!=='berta'&&f.apagou!=='as duas'&&!f.matouBerta&&f.bertaSabe?' reflexo:22:Apagado armadura:26':''),f.apagou!=='berta'&&f.apagou!=='as duas'&&!f.matouBerta&&f.bertaSabe?'berta':'')"));
@@ -643,9 +643,10 @@ Há uma fila na porta do hospital. Dá a volta no quarteirão. São pessoas saud
 A panela já está no fogo. Dá para sentir o tomilho da esquina. Você está com Pulga nos braços, ardendo de febre, e uma mulher sorri para você. — Tem para todo mundo — ela diz, para tranquilizá-lo. — Ela sempre faz a mais.
 > Derrubar a panela => gf_derruba
 > Gritar que está envenenado => gf_grita ;; fx=f.mortos+=3
-> Subir num caixote e pedir que esperem => [int 9 Carismático] gf_espera | gf_derruba
+> Subir num caixote e pedir que esperem => [int 9 Carismático] gf_espera | gf_derruba ;; fx=f.esperou=1
 
 # gf_derruba templo
+?f.esperou? Ninguém espera. A fila empurra, e só há um jeito de chegar à panela antes dela.
 São trinta litros de caldo no chão de pedra. A fila inteira olha para a poça. Alguém começa a chorar de fome, em silêncio. Um homem se ajoelha e tenta recolher um pouco com a tigela.
 > Impedi-lo => gf_briga ;; fx=K('Você derrubou o caldo na frente de quem tinha fome.',1)
 
@@ -660,7 +661,7 @@ A fila vira uma debandada. Tigelas quebram. Uma velha cai e ninguém volta para 
 
 # gf_espera templo
 fx: K('Você salvou uma fila inteira sem assustar ninguém.',2)
-— O caldo de hoje queimou — você diz. É uma mentira pequena, do tamanho certo. Fazem *ah*. — A Marquesa tem pão — grita alguém. — O Cais tem chá! — A fila se vira e vai embora, resmungando, viva.
+— O caldo de hoje queimou — você diz. É uma mentira pequena, do tamanho certo. Fazem *ah*. — <<v.qm_abre?'A Marquesa':'A procissão'>> tem pão — grita alguém.<<f.caisQueimou?'':' — O Cais tem chá!'>> — A fila se vira e vai embora, resmungando, viva.
 > Entrar => gf_fim
 
 # gf_verdade templo
@@ -674,7 +675,7 @@ A porta do hospital se abre. Ela aparece com a concha na mão e um sorriso come�
 > Encará-la => d4
 
 ~ f.temCarta&&['quatro','todos'].includes(e.fimk) :: **A mãe de Lucas** pôs a carta ao papa numa moldura. Riscou "santa" e escreveu por cima, com a letra dela: "gente".
-~ f.lavou :: **O Irmão Açoite** lava as feridas dos outros. Descobriu que também demora, também cansa e também é alguma coisa.
+~ f.lavou&&['quatro','todos'].includes(e.fimk) :: **O Irmão Açoite** lava as feridas dos outros. Descobriu que também demora, também cansa e também é alguma coisa.
 `);
 LIGAR('peste','d2_fim','d3','g_lucas');
 { const C=AV('peste').CENAS, d=C.d3; const f3=d.fx, t3=d.txt; C.g_lucas.fx=(ant=>e=>{ if(!e.f._g3){ e.f._g3=1; f3(e); } ant(e); })(C.g_lucas.fx); C.g_lucas.nivel=1; C.g_lucas.virada=0; const V3=e=>typeof t3==='function'?t3(e):t3, junta=(q,filtro)=>(ant=>e=>[...V3(e).filter(filtro),...(typeof ant==='function'?ant(e):ant)])(q.txt); C.g_lucas.txt=junta(C.g_lucas,p=>/^Você acorda/.test(p)); C.d3b.txt=(ant=>e=>[...(typeof ant==='function'?ant(e):ant),...V3(e).filter(p=>/^Pulga olha para o seu lenço/.test(p)).map(p=>'Você tosse de novo. '+p)])(C.d3b.txt); delete C.d3; C.d3b.virada=1; }
@@ -830,7 +831,7 @@ Dalila é a última. — Eu queria pagar uma dívida — fala. — E dormir até
 > Mandar todos descansarem => golpe1
 
 # jv_parar telhados DALILA
-— Todo dia — ela responde. — Desde Tarso. — Olha para o rio lá embaixo, cheio de luzes. — Sabe o que é engraçado? Eu nem gosto de roubar. Eu gosto do *antes*. Desta parte. Todo mundo junto, e ainda não aconteceu nada de errado.
+— Todo dia — ela responde. — Desde <<v.pl_chok?'Tarso':'o nosso primeiro trabalho, em Tarso'>>. — Olha para o rio lá embaixo, cheio de luzes. — Sabe o que é engraçado? Eu nem gosto de roubar. Eu gosto do *antes*. Desta parte. Todo mundo junto, e ainda não aconteceu nada de errado.
 > Ficar no antes mais um pouco => golpe1 ;; fx=f.dali=(f.dali||0)+1
 
 # jv_eu telhados DALILA
@@ -920,7 +921,7 @@ Atrás dos corvos vêm os donos.
 > Lutar => deserto1 ;; luta=L('deserto',7,'jagunco:30:Caçador_de_Farid arqDes:24:Caçadora_de_Farid',A.al(e,1))
 
 ~ f.umbar :: **Em Umbar**, o poço não tem tampa. A velha oferece a primeira caneca a quem chega.
-~ f.alianca :: **Uma aliança de latão** foi posta na vitrine do museu de Qarim. A etiqueta diz: "origem desconhecida".
+~ f.alianca&&['chuva','ouvinte','doce'].includes(e.fimk) :: **Uma aliança de latão** foi posta na vitrine do museu de Qarim. A etiqueta diz: "origem desconhecida".
 `,{tem,al,n:e=>(e.f.eq||[]).length});
 LIGAR('cofre','plano','golpe1','j_vespera');
 for(const c of ['golpe2','g2_nuri','g2_reza','g2_acorda']) LIGAR('cofre',c,'golpe3','j_salao');

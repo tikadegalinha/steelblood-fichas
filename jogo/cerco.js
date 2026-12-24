@@ -328,7 +328,7 @@ Helga cobre o menino com a capa. — Você fez certo — ela diz. — Eu teria f
 
 # e6_dir vila MEDICA
 Você ouve o choro antes de ver. O padeiro segura o filho menor em cima dos ombros, com a neve no queixo. Saem todos os seis.
-Quando chegam ao outro lado, quatro soldados estão mortos, em fila, com os braços entrelaçados. Bruno está vivo. Olha para as crianças enroladas nos cobertores e depois para você. — Está certo — ele diz. — Está certo. — A segunda vez sai diferente da primeira.
+Quando chegam ao outro lado, quatro soldados estão mortos, em fila, com os braços entrelaçados. Bruno, o sargento, está vivo. Olha para as crianças enroladas nos cobertores e depois para você. — Está certo — ele diz. — Está certo. — A segunda vez sai diferente da primeira.
 > Continuar => e8 ;; fx=f.brunoRaiva=1
 
 # e6_dois vila MEDICA
@@ -439,7 +439,7 @@ O padre apaga o lampião com os dedos. — Eu entendo — ele diz. Do outro lado
 > Dormir => d3
 
 # so_ataca neve HELGA
-Ela já escolheu dez homens. — Estão cantando — diz Helga. — Nem vão ouvir. — E estão mesmo. A canção chega pelo vento. Um dos soldados começa a acompanhar baixinho e se interrompe, envergonhado.
+Helga já escolheu dez homens. — Estão cantando — ela diz. — Nem vão ouvir. — E estão mesmo. A canção chega pelo vento. Um dos soldados começa a acompanhar baixinho e se interrompe, envergonhado.
 Vocês estão a trinta passos. Os que cantam estão de mãos dadas em volta de uma fogueira de nada. Os guardas são três, e um deles usa muletas.
 > Dar o sinal => so_mata ;; fx=K('Você atacou o acampamento durante uma canção.',-7) ;; luta=L('acampamento',3,'sitiante:26 sitiante:26 sitArq:20','helga','h')
 > Fazer sinal para voltar => so_volta ;; fx=K('Você desistiu do ataque a trinta passos da fogueira.',2)
@@ -517,7 +517,7 @@ Ulfo olha. O homem do norte olha. Ulfo tira a própria capa e a põe em cima do 
 
 # ja_deita taverna JORA
 Você se deita no corredor, no chão, com a cabeça na mochila. Ninguém entende. Você fecha os olhos.
-Um tempo depois, alguém se deita do seu lado esquerdo. É Dona Jora, pelo cheiro de sopa. Outro alguém se deita do lado direito. É uma velha com uma cicatriz de flecha, e ela ronca. Pela manhã, não há mais corredor.
+Um tempo depois, alguém se deita do seu lado esquerdo. É Dona Jora, pelo cheiro de sopa. Outro alguém se deita do lado direito. É Sava, a chefe dos que vieram de fora, e ela ronca. Pela manhã, não há mais corredor.
 > Levantar-se => cap ;; fx=K('Você dormiu no meio do salão, entre os dois povos.',2)
 
 # ja_briga taverna ULFO
@@ -593,7 +593,7 @@ O carvão é de forja. Só há uma forja. Ulfo não nega.
 > "Se tocar em alguém, vai para o lado de fora do muro." => d3_ulfo ;; fx=f.ulfo=(f.ulfo||0)-1
 
 # d3_ulfo vila ULFO
-Ele fica muito tempo olhando para as próprias mãos. — Amanhã à noite — diz, por fim. — Eles vão tentar pegar o celeiro. São uns dez. O Matias vai abrir a porta. — Ele joga o carvão na neve. — Eu ia junto. Ainda não sei se vou.
+Ele fica muito tempo olhando para as próprias mãos. — Amanhã à noite — diz, por fim. — Eles vão tentar pegar o celeiro. São uns dez. O Matias, o intendente, vai abrir a porta. — Ele joga o carvão na neve. — Eu ia junto. Ainda não sei se vou.
 > Seguir => motim ;; fx=f.avisado=1
 
 # d3_apaga vila NINA
@@ -613,7 +613,7 @@ obj: Impedir o motim.
 fx: f.d=10
 O sino da capela toca três vezes. Não é hora de missa.
 O celeiro está aberto. Há dez soldados diante dele, com lanças. Matias segura a lanterna e a chave e chora sem parar. — Eles disseram que iam matar a minha filha — ele repete. — Que filha? — pergunta um dos soldados. — Você não tem filha aqui. — E Matias, muito baixo: — Ela ficou em Alqueive.
-— É simples — diz o líder deles, um sargento chamado Bruno. — A gente pega metade e tranca os de fora na capela. Não vamos machucar ninguém. Só não vamos **olhar**.
+— É simples — diz o líder deles, <<v.e6_esq||v.e6_dir?'o sargento Bruno':'um sargento chamado Bruno'>>. — A gente pega metade e tranca os de fora na capela. Não vamos machucar ninguém. Só não vamos **olhar**.
 ?f.ulfo>=2? Ulfo está parado no meio do caminho, entre você e eles, com a marreta no ombro. Vira-se devagar. **Vira-se para eles.** — Escreveram uma coisa bonita no meu portão — ele diz.
 > "Então vai ter que passar por mim." => mo_luta
 > Pôr as chaves no chão. "Quem quiser decidir quem morre, pode pegar" => [int f.moral>=6||f.leu?8:10 Carismático] mo_chaves | mo_luta
@@ -621,7 +621,7 @@ O celeiro está aberto. Há dez soldados diante dele, com lanças. Matias segura
 > Chamar os moradores e deixar que eles defendam o celeiro => mo_povo ;; se=f.moral>=5
 * protecao | Ficar na porta e aguentar => mo_chaves ;; fx=DOR(10)
 . As lanças batem no escudo que não é bem um escudo. *(Você perde 10 de vida.)* Você não devolve nenhum golpe. Só não sai da frente.
-. O mais novo deles é o primeiro a baixar a lança. — Ele nem está bravo — diz. — Por que você nem está brav{o|a}?
+. O mais novo deles é o primeiro a baixar a lança. — {Ele|Ela} nem está brav{o|a} — diz. — Por que você nem está brav{o|a}?
 
 # mo_luta masmorra
 Bruno suspira, como se você o tivesse decepcionado, e abaixa a ponta da lança.
@@ -663,12 +663,13 @@ Naquela manhã, ele procura você antes da missa. Fecha a porta. — Eu contei �
 > Pedir que ele não conte a ninguém => k_chave ;; fx=f.segCripta=1
 
 # k_chave cripta PADRE
-— Ninguém — ele diz. — Não há chave. Quem ia roubar um morto? — E então ele entende a própria pergunta. Senta-se no degrau do altar. — Meu Deus — diz o padre. — Meu Deus. A sopa de ontem tinha carne.
+?!f.segCripta? — Ninguém — ele diz. — Não há chave. Quem ia roubar um morto? — E então ele entende a própria pergunta. Senta-se no degrau do altar. — Meu Deus — diz o padre. — Meu Deus. A sopa de ontem tinha carne.
+?f.segCripta? — E eu ia contar o quê? — ele diz. — Quem ia roubar um morto? — E então ele entende a própria pergunta. Senta-se no degrau do altar. — Meu Deus — diz o padre. — Meu Deus. A sopa de ontem tinha carne.
 > Ir à cozinha => k_jora
 > Descer à cripta => k_cripta
 
 # k_jora taverna JORA
-A cozinheira está mexendo a panela. Não olha para você. — Brida trouxe um cervo — ela diz. Brida não sai há quatro dias, por causa da tempestade.
+A cozinheira está mexendo a panela. Não olha para você. — Brida trouxe um cervo — ela diz. Brida não caça nada há uma semana.
 Você espera. A colher continua girando. — O bebê parou de chorar anteontem — diz Dona Jora. — Você sabe o que isso quer dizer, quando eles param? Eu sabia. Já enterrei três. — Ela apoia a colher na borda. — Ontem ele chorou de novo. **Alto.** Eu nunca ouvi coisa mais bonita. Pode me enforcar. Só me deixe terminar a panela.
 Metade da fortaleza já comeu. Agora mesmo, no pátio, alguém ri.
 > Jogar a panela na neve e contar a todos => k_conta ;; fx=A.mor(e,-3);A.com(e,0);f.contouSopa=1;K('Você contou à fortaleza o que havia na sopa.',0)
@@ -910,8 +911,8 @@ ato: O portão
 obj: Abrir.
 fx: f.d=16; f.abriu=1
 A tranca demora a ceder. Fazia dois meses. O portão de Hadrak abre para dentro.
-Eles estão a vinte passos. Duzentas pessoas, em silêncio, enroladas no que tinham. Na frente, uma velha com uma cicatriz de flecha. Ninguém corre. Uma criança pergunta alguma coisa, e a mãe tapa a boca dela.
-?f.helgaVai&&!f.helgaMorta? Helga sai primeiro. Anda sozinha pela neve, sem espada, até parar diante de Sava. Ajoelha-se. Diz o próprio nome e o nome do lugar que queimou.
+Eles estão a vinte passos. Duzentas pessoas, em silêncio, enroladas no que tinham. Na frente, <<v.t_sava||v.pa_norte?'Sava, muito reta':'uma velha com uma cicatriz de flecha'>>. Ninguém corre. Uma criança pergunta alguma coisa, e a mãe tapa a boca dela.
+?f.helgaVai&&!f.helgaMorta? Helga sai primeiro. Anda sozinha pela neve, sem espada, até parar diante de <<v.t_sava||v.pa_norte?'Sava':'Sava, a velha que chefia todos eles'>>. Ajoelha-se. Diz o próprio nome e o nome do lugar que queimou.
 ?f.arqueiros? Em cima do muro, alguém respira fundo demais. Você ouve a corda de um arco ranger.
 > "Entrem." => po_entra
 > Descer até eles com o pão nas mãos => po_entra ;; se=f.dividiuTudo
@@ -1062,7 +1063,7 @@ Ela não vai mais atrás de você no pátio. Um dia, você descobre que ela apre
 
 ! silencio ruim -8 guarda-08 neve | A conta de subtração | Duzentas bocas a menos. Fechou certinho.
 O comboio chega e encontra Hadrak bem alimentada. Sobrou farinha. O capitão elogia a disciplina.
-Ninguém ali fala mais do que precisa. As pessoas comem de costas umas para as outras. Bruno se enforca em março. Dona Jora vai embora com o bebê nas costas, a pé, sem dizer para onde.
+Ninguém ali fala mais do que precisa. As pessoas comem de costas umas para as outras.<<f.forca||f.exilio?'':' Bruno se enforca em março.'>> Dona Jora vai embora com o bebê nas costas, a pé, sem dizer para onde.
 Uma noite, você ouve bater no portão, sempre no mesmo ritmo, com muita educação. Desce com a lanterna. Não há ninguém. Volta para a cama. **Batem de novo.** Você tem as chaves. Vai ter as chaves para sempre.
 
 ! graos ruim -9 comerciante-01 estrada | Trinta carroças | O preço do pão sobe muito no fim do inverno.
@@ -1076,21 +1077,21 @@ Alguém pega as chaves da sua cintura. É uma mão pequena. Ela sabe todos os bu
 Na primavera, os que passam por ali contam que a fortaleza de Hadrak está vazia e que o portão está aberto. Em cima do arco há uma frase. Alguém gastou muito tempo para limpá-la.
 
 ~ f.nina>=1&&!['mentira','silencio','graos'].includes(e.fimk) :: **Nina** cresceu e continuou levando recados. Diz que o mais difícil de todos foi uma meia de farinha.
-~ f.meia>=1&&f.abriu :: **Lili** aprendeu a palavra "vizinha" antes de aprender a palavra "guerra".
-~ f.sopaSegredo&&!f.contouSopa :: **Dona Jora** nunca contou. Você também não. Todo ano, no mesmo dia, ela põe um prato para o velho Tito e pede que você se sente com ela.
-~ f.contouSopa :: **Dona Jora** voltou à cozinha no dia seguinte, porque ninguém mais sabia fazer o fogo pegar. Ninguém agradeceu. Todos comeram.
-~ f.carne :: **O bebê da cozinha** cresceu forte. Ninguém conta a ele por quê. Ele pergunta por que todos os adultos ficam quietos quando ele repete o prato.
+~ f.meia>=1&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **Lili** aprendeu a palavra "vizinha" antes de aprender a palavra "guerra".
+~ f.sopaSegredo&&!f.contouSopa&&!['silencio','graos','mentira'].includes(e.fimk) :: **Dona Jora** nunca contou. Você também não. Todo ano, no mesmo dia, ela põe um prato para o velho Tito e pede que você se sente com ela.
+~ f.contouSopa&&!['silencio','graos'].includes(e.fimk) :: **Dona Jora** voltou à cozinha no dia seguinte, porque ninguém mais sabia fazer o fogo pegar. Ninguém agradeceu. Todos comeram.
+~ f.carne&&!['silencio','graos'].includes(e.fimk) :: **O bebê da cozinha** cresceu forte. Ninguém conta a ele por quê. Ele pergunta por que todos os adultos ficam quietos quando ele repete o prato.
 ~ f.tomasSolto :: **Tomás** foi visto uma vez, na primavera, sentado numa pedra ao sol. Comia framboesas. Fugiu quando chegaram perto.
 ~ f.laje :: **A laje da cripta** foi rebocada. Quando o padre reza, reza mais alto, para não ouvir.
 ~ f.forca :: **Os sete enforcados** tinham nome. Bruno era um deles. Tinha escrito uma carta à mãe explicando que o comando agora era "justo".
 ~ f.exilio :: **Os sete expulsos** bateram no acampamento do norte naquela noite. Deixaram que entrassem. Ninguém perguntou de que lado eram.
-~ f.perdao&&!f.forca :: **O sargento Bruno** se casou com uma mulher do norte. No casamento, Dona Jora remendou o ombro da camisa dele.
+~ f.perdao&&!f.forca&&!['silencio','graos','mentira'].includes(e.fimk) :: **O sargento Bruno** se casou com uma mulher do norte. No casamento, Dona Jora remendou o ombro da camisa dele.
 ~ f.quatro :: **O velho que assobiava** tinha ensinado a música ao neto. O menino a assobia sem saber de onde a conhece.
 ~ f.vendeuCarta :: **O soldo de Helga** continua embaixo de uma cama. Agora é a sua. Você nunca comprou nada com ele.
-~ f.helgaMorta :: **Helga** foi enterrada do lado de fora do muro. Sava mandou plantar cevada em cima.
+~ f.helgaMorta :: **Helga** foi enterrada do lado de fora do muro. <<['silencio','graos','mentira'].includes(e.fimk)?'Ninguém marcou o lugar.':'Sava mandou plantar cevada em cima.'>>
 ~ f.bebe&&!['silencio','graos'].includes(e.fimk) :: **<<f.nomeB||'A menina'>>** nasceu no dia 12 do cerco. Todos em Hadrak dizem que são padrinhos dela, e ninguém está mentindo.
-~ f.erikLivre&&f.abriu :: **Erik** guia trenós pelo lago. Antes de atravessar, sempre cumprimenta alguém que ninguém mais vê.
-~ f.ameixa&&f.abriu :: **A ameixeira** ao lado do portão deu fruto no sétimo ano.
-~ f.frase&&f.abriu :: **A frase do portão** foi pintada de vermelho por Ulfo. Ele diz que o avô ia gostar.
+~ f.erikLivre&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **Erik** guia trenós pelo lago. Antes de atravessar, sempre cumprimenta alguém que ninguém mais vê.
+~ f.ameixa&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **A ameixeira** ao lado do portão deu fruto no sétimo ano.
+~ f.frase&&f.abriu&&!['silencio','graos','mentira'].includes(e.fimk) :: **A frase do portão** foi pintada de vermelho por Ulfo. Ele diz que o avô ia gostar.
 `);
 })(typeof window!=='undefined'?window:globalThis);

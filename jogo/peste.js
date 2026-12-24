@@ -297,7 +297,7 @@ ato: Dia 3 · O esgoto
 obj: Seguir os homens de luvas pretas.
 fx: f.dia=3; f.mortos=(f.mortos||658)+(f.fervem?38:70); DORME(1); f.tosse=f.bebeu?1:0
 ?f.bebeu? Você acorda com um gosto de metal na boca. Tosse uma vez. Olha para o lenço. **Há um ponto vermelho.** São três dias. A conta é simples.
-?!f.bebeu? Você acorda bem. Demora para entender por que isso é uma pista: de todos os que passaram ontem pelo hospital, você é {o único|a única} que não aceitou o caldo.
+?!f.bebeu? Você acorda bem. Demora para entender por que isso é uma pista: de todos os que passaram anteontem pelo hospital, você é {o único|a única} que não aceitou o caldo.
 Pulga entra pela janela. — Tem uns homens de luva preta tirando caixas do esgoto — ela conta, sem fôlego. — São de fora. **Ninguém entra nem sai, não é? Então por onde eles entraram?**
 > Segui-los pelo esgoto => es_entra
 > Avisar a Capitã Morgana antes => es_mor ;; fx=f.mor=1
@@ -377,7 +377,7 @@ O homem de luvas volta. — O Duque agradece. Mas os barris ficam. — Sorri. �
 
 # ac_aurora taverna DUQUE
 fx: f.acusou='aurora'; K('Você deu ao Duque o nome de Aurora.',-3)
-Ele não anota. — Não — diz o homem. O rosto dele não muda, mas a mão direita, sim: some dentro do casaco. — *Esse* nome, não. Escolha outro. Esse não interessa a ninguém. — E, já na porta: — Ouvi dizer que o senhor{|a} está tossindo. Descanse.
+Ele não anota. — Não — diz o homem. O rosto dele não muda, mas a mão direita, sim: some dentro do casaco. — *Esse* nome, não. Escolha outro. Esse não interessa a ninguém.<<f.tosse>=1?' — E, já na porta: — Ouvi dizer que o senhor{|a} está tossindo. Descanse.':' — E, já na porta: — O senhor{|a} parece cansad{o|a}. Descanse.'>>
 Você tranca a porta. Ele não ficou surpreso. **Ele já sabia.**
 > Pensar nisso => d4 ;; fx=f.sabiam=1
 
@@ -430,7 +430,7 @@ Trinta doentes se levantam. Gente que não ficava de pé há uma semana. Põem-s
 > "Um orfanato numa ilha." => au_ilha
 
 # au_abraca templo AURORA
-Ela fica dura como uma tábua. Depois não fica mais. Pesa muito pouco. — Você vai morrer — diz, contra o seu ombro. — Talvez — você responde. — Já faz uns dias que eu estou desconfiad{o|a}.
+Ela fica dura como uma tábua. Depois não fica mais. Pesa muito pouco. — Você vai morrer — diz, contra o seu ombro. — Talvez — você responde. — <<f.tosse>=1?'Já faz uns dias que eu estou desconfiad{o|a}.':'Alguém tinha que fazer isso primeiro.'>>
 > "O orfanato. Era numa ilha?" => au_ilha
 
 # au_ilha templo AURORA
@@ -463,13 +463,14 @@ Tira a máscara. É a primeira vez. É um rosto comum, de professor. — O Duque
 # ta_cura lab TADEU
 fx: P('cura')
 — Está no sangue dela — diz Tadeu. — Óbvio. O corpo aprendeu. Uma gota por pessoa. — Ele faz a conta no ar, com o dedo. — Um pouco por dia, sem matá-la, cura umas trinta. Todo o sangue de uma vez, bem preparado, cura uns quatro mil. **É quase exatamente o que sobrou da cidade.** Não é bonito?
-Ele abre uma gaveta. Dentro há um pedaço de papel com a sua letra: a lista de sintomas que você tem escondido. — Você tem mais dois dias — informa. — A menina, um. Eu posso preparar as duas doses agora. Em troca, você assina um relatório dizendo que foi a água.
+?f.tosse>=1? Ele abre uma gaveta. Dentro há um pedaço de papel com a sua letra: a lista de sintomas que você tem escondido. — Você tem mais dois dias — informa. — A menina, um. Eu posso preparar as duas doses agora. Em troca, você assina um relatório dizendo que foi a água.
+?!(f.tosse>=1)? Ele abre uma gaveta e tira dois frasquinhos vazios. — Você ainda não pegou — informa, quase com pena. — Vai pegar. A menina tem um dia. Eu posso preparar as duas doses agora. Em troca, você assina um relatório dizendo que foi a água.
 > Aceitar => ta_aceita ;; nota=Salvar Pulga e a si mesm{o|a} ;; fx=f.pacto=1;K('Você aceitou a cura em troca de mentir por Tadeu.',-7)
 > Recusar => ta_luta
 > Aceitar, tomar a dose e quebrar a palavra => [int 10 Carismático] ta_engana | ta_luta
 
 # ta_aceita lab TADEU
-São duas gotas num copo de água. Têm gosto de ferro. Você respira fundo pela primeira vez em dois dias.
+São duas gotas num copo de água. Têm gosto de ferro.<<v.ho_bebe?' Você respira fundo pela primeira vez em dois dias.':''>>
 Pulga acorda. — Você trouxe comida? — ela pergunta. Tadeu lhe entrega a pena. O papel já está escrito. A letra é linda.
 fx: f.tosse=0; f.pulgaCurada=1
 > Assinar => fim_agua ;; nota=Final
@@ -486,8 +487,9 @@ Ele põe a máscara de volta, sem pressa. — Que desperdício de amostra — la
 > Lutar => ta_vence | fim_vala ;; luta=L('lab',5,'tadeuI:'+(f.morgana?104:88)+(f.morgana?' luvaPreta:24':''),f.morgana?'morganaA':'')
 
 # ta_vence lab TADEU
-fx: f.caderno=1; f.tadeu='caido'
+fx: f.caderno=1; f.tadeu='caido'; P('cura')
 Tadeu está sentado no chão, no meio dos próprios frascos quebrados. Tosse. Olha para o relógio de bolso. — Quatro e doze — diz, e procura a pena. — Anote para mim? Por favor. **Quatro e doze.** Eu nunca tinha visto do lado de dentro.
+?!v.ta_cura? — E ninguém perguntou da cura — acrescenta, quase ofendido. — Está no sangue dela. Uma gota por pessoa. Um pouco por dia, sem matá-la, cura umas trinta. Todo o sangue, de uma vez, cura uns quatro mil. **É quase exatamente o que sobrou da cidade.**
 > Anotar => tv_dec ;; fx=f.anotou=1
 > Dar a ele uma gota da cura e prendê-lo => tv_dec ;; fx=f.tadeu='preso';K('Você curou Tadeu para que ele respondesse pelo que fez.',3)
 > Pegar o caderno e fechar a porta => tv_dec ;; fx=K('Você deixou Tadeu morrer da própria doença.',-1)
@@ -614,7 +616,8 @@ Nas colinas, ninguém mais se mexe. O emissário procura uma saída e descobre q
 
 # d5_muro vila MOR img=portao-muralha
 O archote cai do lado de fora, na lama. O emissário senta-se no chão, abraçado à taça.
-?f.caderno? Você põe o caderno de Tadeu no colo dele. — Leve isto ao seu Duque — diz. — Diga que há outra cópia. — Não há. Vai haver, até de tarde.
+?f.caderno&&!f.copiou? Você põe o caderno de Tadeu no colo dele. — Leve isto ao seu Duque — diz. — Diga que há outra cópia. — Não há. Vai haver, até de tarde.
+?f.caderno&&f.copiou? Você põe o caderno de Tadeu no colo dele. — Leve isto ao seu Duque — diz. — Diga que há vinte páginas dele na parede da praça, e que quatro mil pessoas já leram.
 ?!f.caderno? Você não tem uma prova sequer. Tem quatro mil pessoas olhando do lado de dentro e umas mil do lado de fora. Vai ter que servir.
 > Abaixar os barris do muro => fim_quatro ;; nota=Final
 
@@ -638,7 +641,7 @@ Não há estátua. Discutiram durante anos e não chegaram a um acordo sobre o q
 
 ! agua ruim -7 curandeiro-02 lab | Foi a água | Uma assinatura, duas gotas, letra bonita.
 O relatório é um modelo de clareza. O Duque o lê durante o jantar.
-O fogo leva três dias. Você e Pulga olham de uma colina, com um salvo-conduto cada uma. Ela não fala. Passa a manga no rosto e, quando a tira, fica uma faixa limpa no meio da fuligem. — A gente podia ter ficado — diz ela.
+O fogo leva três dias. Você e Pulga olham de uma colina, com um salvo-conduto para cada. Ela não fala. Passa a manga no rosto e, quando a tira, fica uma faixa limpa no meio da fuligem. — A gente podia ter ficado — diz ela.
 No ano seguinte, uma cidade do norte começa a tossir. Você reconhece a descrição nos jornais. Há uma freira muito querida. Há um médico de fora, muito dedicado. **Pedem alguém com experiência para investigar.** Pagam bem.
 `.replace('com um salvo-conduto cada uma','cada um com o seu salvo-conduto').replace('Você e Pulga olham de uma colina, cada um','Você e Pulga olham de uma colina, cada qual')+`
 ! fogo ruim -8 dragao-01 vila | O sexto dia | Fogo é uma resposta para qualquer pergunta.
@@ -671,12 +674,12 @@ O portão continua pregado. Em cima do muro, alguém confere os pavios. Na pared
 ~ f.said&&!f.caisQueimou&&['quatro','todos'].includes(e.fimk) :: **Said** ensina a ferver água em escolas. Começa sempre do mesmo jeito: "Avó ensinou."
 ~ f.linchou :: **Karim** lavava pratos. Tinha vinte e dois anos. Foi enterrado perto da água.
 ~ f.caisQueimou :: **O Cais** não foi reconstruído. Na maré baixa, aparecem chaleiras.
-~ f.val :: **Valério** ferve tudo três vezes. As pessoas dizem que é mania. Ele diz que é uma conta.
+~ f.val&&['quatro','todos'].includes(e.fimk) :: **Valério** ferve tudo três vezes. As pessoas dizem que é mania. Ele diz que é uma conta.
 ~ f.marq&&['quatro','todos'].includes(e.fimk) :: **A Marquesa Leonor** abriu o jardim ao público. As rosas voltaram. Ela aprendeu o nome do jardineiro, tarde demais, e o pôs numa placa.
-~ f.tadeu==='preso' :: **O doutor Tadeu** foi julgado diante de duas mil pessoas. Pediu que anotassem a duração do julgamento.
+~ f.tadeu==='preso'&&['quatro','todos'].includes(e.fimk) :: **O doutor Tadeu** foi julgado diante de duas mil pessoas. Pediu que anotassem a duração do julgamento.
 ~ f.anotou :: **Quatro e doze** está escrito com a sua letra na última página do caderno. É a única hora que ele errou: foram quatro e quinze.
 ~ f.elixir :: **O Elixir Quirino** tinha o seu nome no rótulo. Ainda acham garrafas vazias ao lado das camas.
-~ f.abel :: **Abel** se aposentou. Deixou para a cidade um livro com setecentos nomes e uma pá muito gasta.
-~ f.trinta :: **Os trinta da primeira noite** se reúnem todo ano. Nenhum deles fala muito.
+~ f.abel&&['quatro','todos'].includes(e.fimk) :: **Abel** se aposentou. Deixou para a cidade um livro com setecentos nomes e uma pá muito gasta.
+~ f.trinta&&['quatro','todos'].includes(e.fimk) :: **Os trinta da primeira noite** se reúnem todo ano. Nenhum deles fala muito.
 `);
 })(typeof window!=='undefined'?window:globalThis);
