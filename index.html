@@ -519,7 +519,40 @@ body.comguias .mlado{top:calc(var(--gh,44px) + 8px);max-height:calc(100vh - var(
 .hart h1{color:#F7EDDC;margin:10px 0 2px;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1;text-shadow:3px 3px 0 #000,0 0 22px rgba(200,55,45,.5)}
 .hart h1::after{content:'';display:block;width:90px;height:5px;background:var(--blood);margin-top:9px;box-shadow:3px 3px 0 #000}
 .hart p{margin:8px 0 0;color:#E4D4BA;font-size:.97rem;line-height:1.42}
-.hart.sm{min-height:128px}
+.hart.sm{min-height:clamp(170px,24vw,230px)}
+.hart .fig{position:absolute;right:26px;bottom:-6px;z-index:-1;width:clamp(120px,17vw,178px);aspect-ratio:4/5;margin:0;border:4px solid #F4E9D6;box-shadow:9px 9px 0 var(--blood);transform:rotate(2.5deg);overflow:hidden;background:#222}.hart .fig img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+#climaapp{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+/* cartaz do herói na tela inicial */
+.cz{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px;align-items:center;min-height:min(58vh,480px);padding:26px 40px 26px 28px;margin:4px 0 14px;border:3px solid var(--line);box-shadow:7px 7px 0 var(--blood);color:#F4E9D6;background:#140d0b}
+.cz>.bg{position:absolute;inset:-3%;z-index:-2;background:var(--img) center/cover;animation:czkb 30s ease-out both}@keyframes czkb{from{transform:scale(1.1)}to{transform:none}}
+.cz::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(rgba(0,0,0,.45) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(90deg,rgba(12,7,6,.95) 20%,rgba(12,7,6,.62) 65%,rgba(12,7,6,.35))}
+.cz .czt{position:relative;z-index:1;display:grid;justify-items:start;gap:11px;animation:czt .4s ease-out}@keyframes czt{from{opacity:0;transform:translateY(12px)}}
+.cz h1{color:#F7EDDC;font-size:clamp(2.6rem,6.6vw,5rem);line-height:.98;text-shadow:5px 5px 0 #000;overflow-wrap:anywhere}
+.cz .con{margin:0;color:#ffd77a;font-weight:600}.cz .frs{margin:0;font-style:italic;max-width:34em}
+.czb{display:grid;gap:7px;width:min(100%,360px)}.czb div{position:relative;height:24px;border:2px solid #000;outline:1px solid rgba(244,233,214,.55);background:#33241e;overflow:hidden}.czb i{position:absolute;inset:0 auto 0 0;background:var(--blood)}.czb .pm i{background:#2b67ad}.czb b{position:relative;display:block;padding:0 9px;font-size:.88rem;line-height:20px;color:#fff;text-shadow:0 0 3px #000}
+.czm{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.95rem}.czm b{font-family:var(--display);font-weight:400;font-size:1.35rem}
+.czx{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}.czx .btn{border-color:#000;min-height:52px}.czx .btn.red{font:400 1.35rem var(--display);letter-spacing:.03em;padding:8px 30px;box-shadow:4px 4px 0 #000}.czx .btn.ghost{background:rgba(0,0,0,.72);color:#F4E9D6;border-color:#F4E9D6}
+.cz .czr{all:unset;cursor:pointer;position:relative;z-index:1;box-sizing:border-box;width:clamp(190px,24vw,300px);aspect-ratio:4/5;border:5px solid #F4E9D6;box-shadow:13px 13px 0 var(--blood);transform:rotate(2deg);overflow:hidden;background:#cbb;color:#17100d;transition:transform .2s}.cz .czr:hover{transform:none}.cz .czr:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.cz .czr img{width:100%;height:100%;object-fit:cover;display:block}.cz .czr .emblem{width:100%;height:100%;display:grid;place-items:center;font-family:var(--display);font-size:6rem}
+.czl{display:flex;gap:11px;overflow-x:auto;padding:8px 4px 14px;margin:0 -4px 6px;scrollbar-color:var(--blood) transparent}
+.czc{position:relative;flex:0 0 112px;height:140px;padding:0;overflow:hidden;border:3px solid #000;outline:2px solid var(--dash);background:#241914;color:#F4E9D6;text-align:left}.czc img,.czc .emblem{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:grid;place-items:center;font-family:var(--display);font-size:2.4rem;color:#e6d9c4}.czc::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.92))}
+.czc span{position:absolute;left:8px;right:8px;bottom:6px;z-index:1;font:400 1rem/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.czc small{position:absolute;left:0;top:7px;z-index:1;background:var(--blood);color:#fff;font:700 .7rem/1.5 var(--body);padding:0 7px}.czc:not([aria-pressed=true]):not(.nova){filter:brightness(.78)}.czc:hover{filter:none!important}.czc[aria-pressed=true]{outline:4px solid var(--blood)}
+.czc.nova{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);color:var(--ink);border-style:dashed;border-color:var(--ink);outline:0;font-weight:700;font-size:.86rem;text-align:center;line-height:1.2;padding:8px}.czc.nova::after{display:none}.czc.nova svg.i{width:28px;height:28px;color:var(--blood)}
+.dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 18px;margin:4px 0 8px}.dupla .jogob{margin:8px 0 12px}button.jogob{font:inherit;text-align:left;cursor:pointer;width:100%}.jogob.man{background:linear-gradient(90deg,rgba(15,8,6,.93) 35%,rgba(15,8,6,.35)),url(biblioteca/mapas/biblioteca.jpg) center/cover}
+.lst{margin:10px 0}.lst>summary{cursor:pointer;font:400 1.35rem var(--display);padding:8px 0;min-height:44px}.balao.solto{margin:16px 0 10px;border-color:var(--line)}
+/* topo da ficha como cena */
+.hero{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:clamp(112px,27vw,168px) minmax(0,1fr);gap:18px;align-items:center;padding:18px 18px 20px;margin-top:4px;border:3px solid var(--line);box-shadow:6px 6px 0 var(--blood);color:#F4E9D6;background:#140d0b}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--himg,none) center/cover}.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(rgba(0,0,0,.45) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(90deg,rgba(12,7,6,.5),rgba(12,7,6,.9) 60%)}
+.hero>*{z-index:1}.hero .portrait{width:100%;height:auto;aspect-ratio:4/5;border:4px solid #F4E9D6;border-radius:0;box-shadow:7px 7px 0 var(--blood);transform:rotate(-1.5deg)}
+.hero h1{color:#F7EDDC;text-shadow:4px 4px 0 #000;text-transform:none;font-size:clamp(2.2rem,9vw,3.8rem)}.hero .rule{background:var(--blood);width:90px;box-shadow:3px 3px 0 #000}.hero .sub{color:#ffd77a}.hero .frs{margin:8px 0 0;font-style:italic;color:#e6d9c4}
+.attr{border-radius:0;transition:transform .12s}.attr:hover{transform:translateY(-3px)}
+@media(min-width:1000px){.app.fichaw{max-width:1120px}.app.fichaw .duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}.app.fichaw .duas>div>.plate:first-child{margin-top:4px}}
+.hero h1.lg,.cz h1.lg{font-size:clamp(1.45rem,5.6vw,2.9rem);line-height:1.08}
+@media(min-width:700px){.hart.sm:has(.fig) .in{max-width:min(760px,calc(100% - clamp(150px,19vw,205px)))}}
+/* mesas como cartazes */
+.mcar{position:relative;display:flex;align-items:flex-end;width:100%;min-height:116px;margin:14px 0;padding:14px 18px;text-align:left;color:#F4E9D6;border:3px solid var(--line);box-shadow:6px 6px 0 var(--blood);background:linear-gradient(90deg,rgba(15,8,6,.93) 30%,rgba(15,8,6,.3)),var(--img) center/cover}.mcar:hover{box-shadow:6px 6px 0 var(--gold)}.mcar h3{font-size:1.8rem;text-shadow:3px 3px 0 #000}.mcar div{color:#e6d9c4;font-size:.92rem}.mcar b{color:#ffd77a}
+@media(max-width:699px){.cz{grid-template-columns:1fr;min-height:0;padding:16px 16px 18px}.cz::before{background:radial-gradient(rgba(0,0,0,.45) 1px,transparent 1.6px) 0 0/6px 6px,linear-gradient(rgba(12,7,6,.55),rgba(12,7,6,.94) 60%)}.cz .czr{position:absolute;right:16px;top:16px;width:124px;border-width:3px;box-shadow:6px 6px 0 var(--blood)}.cz .czk,.cz h1,.cz .con{max-width:calc(100% - 144px)}.cz h1{font-size:clamp(2rem,10vw,3rem)}.cz .con{min-height:3.4em}.czx,.czx .btn.red{width:100%}.czx .btn.ghost{flex:1}
+ .hart .fig{width:74px;right:14px;top:12px;bottom:auto;border-width:3px;box-shadow:5px 5px 0 var(--blood)}.hart.sm .in{padding-top:58px}.hart.sm h1{max-width:calc(100% - 108px)}}
+@media(prefers-reduced-motion:reduce){.cz>.bg,.cz .czt{animation:none}}
 .hart.sm h1{font-size:clamp(1.8rem,5vw,2.6rem)}
 .hart.sm .in{max-width:min(760px,82%)}
 .hart.home{min-height:270px}
@@ -727,6 +760,7 @@ details.cx .desc{white-space:pre-line;font-size:.94rem;margin-top:6px;padding:8p
   --mana:#3F86D6; --mana2:#6AA7EA; --dark:#F0705F; --ok:#4FAE6E; --blood2:#E8604D}
 :root[data-tema=escuro] .tag[class*=el-]{border-color:transparent}
 </style>
+<script src="jogo/clima.js?v=202612232225"></script>
 <script>
 /* tema claro/escuro: escolhido na barra (lua/sol) ou nos Ajustes; "auto" segue o sistema */
 var TEMA_MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false,addEventListener(){}};
@@ -1021,11 +1055,16 @@ function render(){
   else if(SCREENS[view.screen]){ tabs.hidden=true; app.innerHTML=SCREENS[view.screen](); }
   else { tabs.hidden=false; app.innerHTML=sheetScreen(); tabs.innerHTML=`<div class="in">${[['ficha','Ficha','scroll'],['habs','Poderes','book'],['itens','Equipamento','pack'],['dados','Dados','d6'],['notas','Notas','quill']].map(([k,l,i])=>`<button class="${view.tab===k?'on':''}" onclick="setTab('${k}')" aria-current="${view.tab===k?'page':'false'}">${ic(i)}${l}</button>`).join('')}</div>`; }
   addCfgBtns();
-  app.classList.toggle('wide',WIDE.includes(view.screen)); app.classList.toggle('mapaw',view.screen==='mapa');
+  app.classList.toggle('wide',WIDE.includes(view.screen)); app.classList.toggle('mapaw',view.screen==='mapa'); { const fc=!tabs.hidden&&typeof cur==='function'?cur():null; app.classList.toggle('fichaw',!!fc&&!!document.querySelector('.duas')); if(fc) app.style.setProperty('--himg',mapaBg(heroFundo(fc))); }
   document.body.classList.toggle('sub',!tabs.hidden||!!document.querySelector('#app .nowbar'));
   renderNav(); renderGuias();
   if(view.screen==='list') espreitaPreencher();
+  climaApp();
 }
+/* neve, brasas, chuva… dentro do cartaz da tela; desliga em Ajustes */
+function climaApp(){ if(!window.CLIMA||!CLIMA.em) return; const el=document.querySelector('#app .cz, #app .hart, #app .hero'); if(!el){ CLIMA.em(null); return; } const m=el.dataset.mapa||(el.classList.contains('hero')&&cur()?heroFundo(cur()):(String(el.getAttribute('style')).match(/mapas\/([\w-]+)\.jpg/)||[])[1]||'covil-dragao'); CLIMA.em(el,m,CFG.clima!==false); }
+/* tamanho da letra do app */
+function letraApp(){ const f=[16,17.6,19.2][CFG.letra||0]||16; document.documentElement.style.fontSize=f+'px'; document.body.style.fontSize=f+'px'; }
 function setTab(t){ view.tab=t; render(); window.scrollTo(0,0); }
 function credit(){ return `<p class="credit">Steel Blood © 2026 Cezar Guida de Carvalho, licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>. Este app adapta as regras do Manual Básico (textos resumidos e reorganizados). ${BIB_CREDITO}</p>`; }
 
@@ -1134,9 +1173,9 @@ function fichaTab(c,d){
   if(SIMPLES&&!view.ro) return simplesTab(c,d);
   const atks=attacks(c,d);
   return `<div class="hero"><button class="portrait" onclick="pickPortrait()" aria-label="Trocar retrato">${portraitHTML(c)}<span class="hint">${c.retrato?'Trocar':'Pôr retrato'}</span></button>
-  <div><h1>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div></div></div>
+  <div><h1${nomeLg(c.nome)}>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div>${c.frase?`<p class="frs">“${esc(c.frase)}”</p>`:''}</div></div>
   ${view.ro?'':modoSeg()}
-  <div class="xp"><span class="lvbadge">Nível ${c.nivel}</span><div class="pips" title="${c.xp} de 10 PE">${Array.from({length:10},(_,i)=>`<i class="${i<c.xp?'on':''}"></i>`).join('')}</div>
+  <div class="duas"><div><div class="xp"><span class="lvbadge">Nível ${c.nivel}</span><div class="pips" title="${c.xp} de 10 PE">${Array.from({length:10},(_,i)=>`<i class="${i<c.xp?'on':''}"></i>`).join('')}</div>
   <button class="btn ghost sm" onclick="addXP(-1)" aria-label="Remover 1 PE">−</button><button class="btn ghost sm" onclick="addXP(1)" aria-label="Somar 1 PE">+ PE</button></div>
   ${c.xp>=10&&c.nivel<10?`<button class="btn red full" style="margin-top:10px" onclick="levelUp()">${ic('up')} Subir para o nível ${c.nivel+1}</button>`:''}
   <div class="attrs">${Object.entries(ATTR).map(([k,l])=>`<button class="attr" onclick="quickTest('${k}')" aria-label="Rolar teste de ${l}"><span class="n">${ic(ATTR_ICON[k])}${l}</span><b>${d.a[k]}${d.a[k]!==d.base[k]?'<small style="font-size:1rem;color:var(--gold)"> fúria</small>':''}</b><span class="roll">${ic('d6')}</span></button>`).join('')}</div>
@@ -1144,7 +1183,7 @@ function fichaTab(c,d){
   <p class="muted small" style="margin:8px 0 0">Toque num atributo para rolar 2d6 + valor${d.testB?` (+${d.testB} de Fortalecer)`:''}. Iniciativa: 2d6 + ${d.ini}.${view.ro?'':` <button class="linkbtn" onclick="corrigirAttrs()">Corrigir atributos</button>`}</p>
   <div class="plate">${gauge('pv','Vida',c.pv,d.pvMax)}${view.ro?'':`<div class="row wrap" style="gap:6px;margin:-2px 0 12px"><button class="btn red sm" onclick="danoBox()">${ic('heart')} Levei dano</button><button class="btn ghost sm" onclick="curaBox()">${ic('potion')} Curar</button><button class="btn ghost sm" onclick="oqueFazer()">${ic('star')} O que eu faço agora?</button></div>`}${gauge('pm','Mana',c.pm,d.pmMax)}
   ${c.pv<=0?`<div class="warnbox"><b>À beira da morte.</b> Depois do combate, um aliado pode estabilizar com um teste de Inteligência (dif. 10); aí você acorda em 8 h com 1 PV. Sem isso, faça o teste de Força.${c.morto?'<br><b>Morreu.</b>':''}<div class="row wrap" style="margin-top:6px"><button class="btn red sm" onclick="deathTest()">${ic('skull')} Teste de morte (Força, dif. 10)</button><button class="btn ghost sm" onclick="cur().pv=1;cur().morto=false;save();render()">Estabilizado: 1 PV</button></div></div>`:''}
-  <div class="row wrap"><button class="btn ghost sm" onclick="rest(false)">${ic('fire')} Descansar 2 h</button><button class="btn ghost sm" onclick="rest(true)">${ic('moon')} Dormir 8 h</button>${has(c,'Construto')?`<button class="btn ghost sm" onclick="repair()">${ic('axe')} Conserto 1 h</button>`:''}</div></div>${effectsPlate(c)}
+  <div class="row wrap"><button class="btn ghost sm" onclick="rest(false)">${ic('fire')} Descansar 2 h</button><button class="btn ghost sm" onclick="rest(true)">${ic('moon')} Dormir 8 h</button>${has(c,'Construto')?`<button class="btn ghost sm" onclick="repair()">${ic('axe')} Conserto 1 h</button>`:''}</div></div>${effectsPlate(c)}</div><div>
   <div class="plate"><h2>${ic('sword')} Ataques</h2>${atks.map((a,i)=>`<div class="entry"><div class="head"><div><div class="name">${esc(a.nome)}</div><div class="small muted">Dano ${esc(dmgText(a.base,d))} · ${esc(a.tipo)} · ${esc(a.alcance)}</div>${a.prop?`<span class="tag">${esc(a.prop)}</span>`:''}${(a.enc||[]).map(e=>`<span class="tag">${ic('star')}${esc(e.nome)}</span>`).join('')}${a.pen?`<span class="tag warn">Sem o requisito: −1d6 no ataque</span>`:''}${a.item&&AMMO[a.nome]&&!hasEnc(a.item,'Munição Ilimitada')?`<span class="tag">${weaponCap(a.it)?`Carregada ${a.item.balas||0}/${weaponCap(a.it)}`:`${ammoOf(c,a)?.n||0} ${AMMO_WORD[AMMO[a.nome]]}`}</span>`:''}</div>
   <div class="row" style="flex:none"><button class="btn sm" onclick="openAttack('${a.id}')">${ic('d6')} Atacar</button></div></div></div>`).join('')}
   ${c.habs.filter(h=>h.tipo==='magia'&&MAG[h.nome]&&spellDmg(MAG[h.nome])).map(h=>`<div class="entry"><div class="head"><div><div class="name">${ic('book')}${esc(h.nome)}</div><div class="small muted">Dano ${esc(dmgText('Int + '+spellDmg(MAG[h.nome])+'d6',d))} · ${esc(MAG[h.nome].custo)}</div></div><button class="btn sm blue" onclick="openAttack(null,'${esc(h.nome)}')">${ic('d6')} Conjurar</button></div></div>`).join('')}
@@ -1152,7 +1191,7 @@ function fichaTab(c,d){
   ${equipResumoPlate(c,d)}${poderesResumoPlate(c)}
   <div class="plate"><h2>${ic('skull')} Condições${c.cond.length?` · ${c.cond.length}`:''}</h2><div class="chips">${DATA.condicoes.map(x=>`<button class="chip cond ${c.cond.includes(x.nome)?'on':''}" onclick="toggleCond('${x.nome}')" aria-pressed="${c.cond.includes(x.nome)}" title="${esc(x.desc)}">${x.nome}</button>`).join('')}</div>
   ${c.cond.map(n=>`<p class="small" style="margin:8px 0 0"><b>${n}:</b> ${esc(DATA.condicoes.find(x=>x.nome===n).desc)}</p>`).join('')}
-  <div class="row wrap" style="gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:2px dashed var(--dash)"><span class="pool coin" style="margin:0">${ic('coin','coin')}<b style="color:var(--ink)">${c.moedas}</b><span style="color:var(--ink)">moedas</span></span><span class="grow"></span>${[-10,10].map(v=>`<button class="btn ghost sm" onclick="coins(${v})">${v>0?'+':''}${v}</button>`).join('')}<button class="btn ghost sm" onclick="coinsAsk()">Outro valor</button></div></div>${credit()}`;
+  <div class="row wrap" style="gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:2px dashed var(--dash)"><span class="pool coin" style="margin:0">${ic('coin','coin')}<b style="color:var(--ink)">${c.moedas}</b><span style="color:var(--ink)">moedas</span></span><span class="grow"></span>${[-10,10].map(v=>`<button class="btn ghost sm" onclick="coins(${v})">${v>0?'+':''}${v}</button>`).join('')}<button class="btn ghost sm" onclick="coinsAsk()">Outro valor</button></div></div></div></div>${credit()}`;
 }
 /* Vida e Mana pequenas na barra do topo: ficam à vista enquanto a ficha rola */
 function vminiHTML(c,d){ const pv=d.pvMax?Math.max(0,Math.min(100,c.pv/d.pvMax*100)):0, pm=d.pmMax?Math.max(0,Math.min(100,c.pm/d.pmMax*100)):0;
@@ -1243,7 +1282,7 @@ function simplesTab(c,d){ const arma=ataquesOrdenados(c,d)[0];
   const pocoes=c.itens.map((i,k)=>[i,k]).filter(([i])=>ITEM[i.nome]&&ITEM[i.nome].cat==='Poção');
   const poderes=c.habs.filter(e=>{ const ref=e.tipo==='magia'?MAG[e.nome]:HAB[e.nome]; return ref&&habAcaoBtn(c,e,ref); }).length;
   return `<div class="hero"><button class="portrait" onclick="pickPortrait()" aria-label="Trocar retrato">${portraitHTML(c)}<span class="hint">${c.retrato?'Trocar':'Pôr retrato'}</span></button>
-  <div><h1>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div></div></div>
+  <div><h1${nomeLg(c.nome)}>${esc(c.nome||'Sem nome')}</h1><div class="rule"></div><div class="sub">${esc(c.conceito)}</div></div></div>
   ${modoSeg()}
   ${c.xp>=10&&c.nivel<10?`<button class="btn red full" style="margin-top:10px" onclick="levelUp()">${ic('up')} Subir para o nível ${c.nivel+1}</button>`:''}
   <div class="bigacts">
@@ -2087,7 +2126,7 @@ function mesasScreen(){
   return `<div class="bar"><button class="icon-btn" onclick="back()">‹ Fichas</button><div class="grow"></div></div>
   ${artBanner({cls:'sm',bg:mapaBg('taverna'),pos:'50% 45%',kick:'Mesas online',t:'Mesas',sub:'O mestre cria a mesa e passa o código. Cada jogador entra com o código e leva os próprios personagens. Todos veem as fichas da mesa ao vivo.',extra:balaoHTML()})}
   <div class="row wrap"><button class="btn red" onclick="newMesa()">${ic('plus')} Criar mesa</button><button class="btn" onclick="joinMesaAsk()">Entrar com código</button><button class="btn ghost" onclick="openCombat()">${ic('swords')} Combate avulso</button></div>
-  ${ms.length?ms.map(m=>`<button class="plate" style="display:block;width:100%;text-align:left;cursor:pointer" onclick="openMesa('${esc(m.id)}')"><h3 style="margin:0">${esc(m.nome)}</h3><div class="muted small">${m.papel==='mestre'?'Você é o mestre':'Você joga'} · código <b>${esc(m.id)}</b></div></button>`).join(''):`<div class="plate"><p class="muted" style="margin:0">Você ainda não está em nenhuma mesa.</p></div>`}${credit()}`;
+  ${ms.length?ms.map(m=>`<button class="mcar" style="--img:${mapaBg(m.papel==='mestre'?'covil-dragao':'acampamento')}" onclick="openMesa('${esc(m.id)}')"><span><h3 style="margin:0">${esc(m.nome)}</h3><div>${m.papel==='mestre'?'Você é o mestre':'Você joga'} · código <b>${esc(m.id)}</b></div></span></button>`).join(''):`<div class="plate"><p class="muted" style="margin:0">Você ainda não está em nenhuma mesa.</p></div>`}${credit()}`;
 }
 function newMesa(){ modal(`<h2>${ic('swords')} Nova mesa</h2><label class="f" for="mn">Nome da mesa</label><input class="t" id="mn" placeholder="Ex.: Campanha de sexta"><div class="row" style="margin-top:12px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><div style="flex:1"></div><button class="btn red" id="mok">Criar</button></div>`); setTimeout(()=>$('#mn')?.focus(),50);
   $('#mok').onclick=()=>{ const n=$('#mn').value.trim()||'Mesa sem nome'; $('#mok').disabled=true; netCall('criarMesa',n).then(id=>{ closeModal(); openMesa(id); toast('Mesa criada: código '+id); }).catch(e=>{ $('#mok').disabled=false; if(e) toast('Não deu para criar a mesa. Confira a internet.'); }); }; }
@@ -2102,8 +2141,7 @@ function mesaScreen(){
   const mine=store.chars.filter(c=>c.criado&&!(c.mesas||[]).includes(id));
   return `<div class="bar"><button class="icon-btn" onclick="openMesas()">‹ Mesas</button><div class="grow"></div>${m&&!mestre?`<button class="icon-btn" onclick="leaveMesa()">Sair da mesa</button>`:''}</div>
   ${!m?`<div class="plate"><p class="muted" style="margin:0">${NET.mesaErro?esc(NET.mesaErro):'Carregando a mesa…'}</p></div>`:`
-  <h1 style="font-size:2.3rem;margin-top:8px">${esc(m.nome)}</h1><div class="rule"></div>
-  <p class="muted">Mestre: ${esc(m.mestreNome||'?')}${mestre?' (você)':''}</p>
+  ${artBanner({cls:'sm',bg:mapaBg('salao-castelo'),pos:'50% 30%',kick:mestre?'Você é o mestre':'Mesa online',t:esc(m.nome),sub:`Mestre: ${esc(m.mestreNome||'?')}${mestre?' (você)':''}`})}
   <div class="plate"><div class="row between"><div><div class="small muted">Código da mesa</div><div style="font-family:Anton,sans-serif;font-size:2.2rem;letter-spacing:.12em">${esc(id)}</div></div><div class="row" style="gap:6px"><button class="btn ghost" onclick="mesaQR()" aria-label="Mostrar QR code do convite">QR code</button><button class="btn" onclick="shareMesa()">Compartilhar</button></div></div><p class="small muted" style="margin:6px 0 0">Os jogadores tocam em Mesas → Entrar com código, leem o QR code com a câmera ou abrem o link que você mandar.</p></div>
   ${cenaPlate(m,mestre)}${mestre?iniMesaPlate(m):combatePlate(m,false)}${mapaPlate(m,mestre)}
   <div class="plate"><h2>${ic('shield')} Personagens na mesa</h2>${fs.length?fs.map(f=>{ const c=f.c; let d; try{ d=derived(c); }catch(e){ d={pvMax:'?',pmMax:'?',def:'?'}; } const own=f.uid===me; return `<div class="entry"><div class="head"><button style="all:unset;cursor:pointer;flex:1;min-width:0;display:flex;gap:10px;align-items:center" onclick="viewFicha('${esc(f.id)}')"><span class="mesa-pic">${portraitHTML(c)}</span><span style="min-width:0"><span class="name" style="display:block">${esc(c.nome||'Sem nome')} <span class="muted small">Nv ${c.nivel}</span></span><span class="small muted" style="display:block">${esc(f.jogador||'')}${own?' (você)':''} · ${ic('heart')}${c.pv}/${d.pvMax} · ${ic('mana')}${c.pm}/${d.pmMax} · ${ic('shield')}${d.def} · ${c.xp||0} PE${(c.cond||[]).length?' · '+esc(c.cond.join(', ')):''}</span></span></button>${mestre&&!own?`<button class="btn sm" onclick="ajustarFicha('${esc(f.id)}')" aria-label="Ajustar ${esc(c.nome||'ficha')}">Ajustar</button>`:''}${own||mestre?`<button class="btn ghost sm" onclick="removeFicha('${esc(f.id)}')" aria-label="Tirar ${esc(c.nome||'ficha')} da mesa">✕</button>`:''}</div></div>`; }).join(''):'<p class="muted">Nenhum personagem ainda.</p>'}
@@ -2164,7 +2202,7 @@ function viewFicha(cid){ const f=NET.fichas.find(x=>x.id===cid); if(!f) return; 
 
 /* ---------- sons, vibração e voz ---------- */
 const CFG_KEY='steelblood.cfg';
-let CFG={tema:'auto',geral:80,som:true,volSom:80,vib:true,voz:true,volVoz:100,piadas:true,musica:false,volMus:35,trilha:'auto'}; try{ Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
+let CFG={tema:'auto',geral:80,som:true,volSom:80,vib:true,voz:true,volVoz:100,piadas:true,musica:false,volMus:35,trilha:'auto',letra:0,clima:true}; try{ Object.assign(CFG,JSON.parse(localStorage.getItem(CFG_KEY)||'{}')); }catch(e){}
 function saveCfg(){ try{ localStorage.setItem(CFG_KEY,JSON.stringify(CFG)); }catch(e){} }
 /* O app é só em português do Brasil. */
 document.documentElement.lang='pt-BR';
@@ -2248,9 +2286,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232219 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232225 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612232219', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612232225', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2275,7 +2313,7 @@ function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUA
   ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
 function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 /* Versão no canto inferior direito (toque para procurar atualização) */
-const APP_VERSAO='2.4'; // número da versão do site/app; troque a cada publicação importante
+const APP_VERSAO='2.5'; // número da versão do site/app; troque a cada publicação importante
 function versaoTexto(){ return 'Versão '+(window.AndroidBridge?apkVersao():APP_VERSAO); }
 function buildData(){ return /^\d{12}$/.test(APP_BUILD)?APP_BUILD.slice(6,8)+'/'+APP_BUILD.slice(4,6)+'/'+APP_BUILD.slice(0,4)+' '+APP_BUILD.slice(8,10)+':'+APP_BUILD.slice(10,12):'local'; }
 (function(){ const b=document.createElement('button'); b.id='verCanto'; b.className='vercanto'; b.type='button'; b.textContent=versaoTexto();
@@ -2300,6 +2338,7 @@ function ajustesBox(){const tr=[['auto','Automática (taverna; combate na luta)'
   modal(`<h2>${ic('gear')} Ajustes</h2>
   <div class="aj-sec"><b>Atualização</b><p class="small muted" style="margin:4px 0 8px">${window.AndroidBridge?`App para Android, versão ${esc(apkVersao())}.`:'O app se atualiza sozinho quando abre. Se ficou aberto muito tempo, confira aqui.'}</p><button class="btn full" onclick="closeModal();verAtualizacao()">${ic('down')} Procurar atualização</button></div>
   <div class="aj-sec"><b>Aparência</b><div class="seg" style="margin-top:8px" role="group" aria-label="Tema">${[['claro','sol','Claro'],['escuro','lua','Escuro'],['auto','gear','Automático']].map(([v,i,n])=>`<button class="${CFG.tema===v?'on':''}" onclick="setTema('${v}');ajustesBox()" aria-pressed="${CFG.tema===v}">${ic(i)} ${n}</button>`).join('')}</div><p class="small muted" style="margin:6px 0 0">Automático segue o tema do celular ou do computador.</p></div>
+  <div class="aj-sec"><b>Tamanho da letra</b><div class="seg" style="margin-top:8px" role="group" aria-label="Tamanho da letra">${['Normal','Grande','Maior'].map((n,v)=>`<button class="${(CFG.letra||0)===v?'on':''}" onclick="CFG.letra=${v};saveCfg();letraApp();ajustesBox()" aria-pressed="${(CFG.letra||0)===v}">${n}</button>`).join('')}</div>${togRow('clima','Clima nos cartazes','Neve, brasas, chuva e poeira no topo das telas. Desligue se o aparelho ficar lento.','climaApp()')}</div>
   <div class="aj-sec"><b>Volume geral</b>${volRow('geral','Tudo')}</div>
   <div class="aj-sec">${togRow('som','Efeitos sonoros','Dados rolando, crítico, dano, cura, moedas e subida de nível.')}${volRow('volSom','Volume')}</div>
   <div class="aj-sec">${togRow('musica','Música de fundo','Trilha tocada enquanto você usa o app.','musicaLigar()')}${volRow('volMus','Volume')}
@@ -3592,7 +3631,8 @@ function heroCard(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,de
   </div></div>`; }
 /* ---------- artes: faixas de HQ, balão do narrador e criaturas do dia ---------- */
 try{ document.documentElement.style.setProperty('--capa','url('+COVER+')'); }catch(e){}
-function artBanner(o){ return `<section class="hart ${o.cls||''}" style="--img:${o.bg};--pos:${o.pos||'center'}"><div class="bg" aria-hidden="true"></div><div class="in">${o.kick?`<span class="kickt">${o.kick}</span>`:''}<h1>${o.t}</h1>${o.sub?`<p>${o.sub}</p>`:''}${o.extra||''}</div>${o.side||''}</section>`; }
+const BFIG={taverna:'comerciante-05','covil-dragao':'dragao-04',biblioteca:'mago-07',arena:'gladiador-02','torre-mago':'mago-01','salao-castelo':'cavaleiro-06'};
+function artBanner(o){ const bm=(String(o.bg).match(/mapas\/([\w-]+)\.jpg/)||[])[1], fg=BFIG[bm]; if(fg&&!o.side) o={...o,side:`<figure class="fig" aria-hidden="true"><img src="biblioteca/ilustracoes/${fg}.jpg" alt=""></figure>`}; return `<section class="hart ${o.cls||''}" style="--img:${o.bg};--pos:${o.pos||'center'}"><div class="bg" aria-hidden="true"></div><div class="in">${o.kick?`<span class="kickt">${o.kick}</span>`:''}<h1>${o.t}</h1>${o.sub?`<p>${o.sub}</p>`:''}${o.extra||''}</div>${o.side||''}</section>`; }
 const mapaBg=n=>`url('biblioteca/mapas/${n}.jpg')`;
 const BALAO_FIXO=['Perdido no combate? Abra a ficha e toque em "O que eu faço agora?".','O modo simples deixa só os botões grandes. Ótimo para quem está começando.','Dá para abrir o Manual numa guia e continuar na mesa ao mesmo tempo.','Na aba Equipamento você encanta armas e cria itens do seu jeito.','Levou um golpe? Toque em "Levei dano" e o app desconta a armadura por você.','Todo grupo tem um mártir. Se você não sabe quem é, é você.'];
 let BALAO_I=-1;
@@ -3611,6 +3651,17 @@ function espreitaPreencher(){ if(!$('#espl')) return; bibCarregar().then(l=>{ co
 function espVer(i){ const x=ESP[i]; if(!x) return;
   modal(`<div class="espbig"><img src="biblioteca/${esc(x.arquivo)}" alt="${esc(x.desc||x.nome)}"></div><h2>${esc(x.nome)}</h2><p class="muted" style="margin:4px 0 12px">${esc(x.cat||'')}${x.desc?' · '+esc(x.desc):''}</p>
   <div style="display:grid;gap:8px"><button class="btn red full" onclick="closeModal();nav('mestre')">${ic('crown')} Usar no Mestre (fichas e encontros)</button><button class="btn full" onclick="closeModal()">Fechar</button></div>`); }
+/* cenário de fundo de cada personagem: pelo elemento da magia ou, sem magia, sempre o mesmo para a mesma ficha */
+const ELBG={Fogo:'vulcao','Água':'lago-congelado',Ar:'montanha',Terra:'canion',Luz:'templo',Trevas:'plano-sombras'}, HBG=['fortaleza-gelo','taverna','covil-dragao','ruinas','salao-castelo','masmorra','porto','floresta-sombria','ponte-abismo'];
+function nomeLg(n){ n=String(n||''); return n.length>22||n.split(/\s+/).some(p=>p.length>9)?' class="lg"':''; }
+function heroFundo(c){ const e=(c.habs||[]).find(h=>h.nome==='Elementalista'); if(e&&ELBG[e.nota]) return ELBG[e.nota]; let n=0; for(const x of String(c.id||'')) n=(n*31+x.charCodeAt(0))>>>0; return HBG[n%HBG.length]; }
+function heroCartaz(c){ let d; try{ d=derived(c); }catch(e){ d={pvMax:0,pmMax:0,def:'?',a:c.attr||{}}; } const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0, cond=c.cond||[];
+  return `<section class="cz" data-mapa="${heroFundo(c)}" style="--img:${mapaBg(heroFundo(c))}"><div class="bg" aria-hidden="true"></div><div class="czt"><span class="kickt czk">Nível ${c.nivel}${(c.mesas||[]).length?' · '+esc(mesaNome(c.mesas[0])):''}</span><h1${nomeLg(c.nome)}>${esc(c.nome||'Sem nome')}</h1><p class="con">${esc(c.conceito||'Sem conceito')}</p>${c.frase?`<p class="frs">“${esc(c.frase)}”</p>`:''}
+  ${c.criado?`<div class="czb"><div title="Vida"><i style="width:${pc(c.pv,d.pvMax)}%"></i><b>Vida ${c.pv}/${d.pvMax}</b></div><div class="pm" title="Mana"><i style="width:${pc(c.pm,d.pmMax)}%"></i><b>Mana ${c.pm}/${d.pmMax}</b></div></div>
+  <div class="czm">${Object.entries(ATTR).map(([k,l])=>`<span><b>${d.a[k]}</b> ${l}</span>`).join('')}<span><b>${d.def}</b> Defesa</span><span><b>${c.moedas||0}</b> moedas</span></div>${cond.length?`<div>${cond.map(x=>`<span class="tag warn">${esc(x)}</span>`).join('')}</div>`:''}`:'<p class="frs">A ficha ainda não está pronta.</p>'}
+  <div class="czx"><button class="btn red" onclick="openChar('${c.id}')">${c.criado?'Abrir ficha':'Continuar criação'}</button><button class="btn ghost" onclick="heroMenu('${c.id}')">Opções</button></div></div>
+  <button class="czr" onclick="openChar('${c.id}')" aria-label="Abrir ${esc(c.nome||'ficha')}">${portraitHTML(c)}</button></section>`; }
+function heroSel(id){ UI.sel=id; saveUI(); const x=(document.querySelector('.czl')||{}).scrollLeft||0; render(); const l=document.querySelector('.czl'); if(l) l.scrollLeft=x; const b=document.querySelector('.czc[aria-pressed=true]'); if(b) b.focus({preventScroll:true}); }
 function listScreen(){
   const all=store.chars, cs=heroFiltered();
   /* só o que é desta tela: mesas, compêndio, manual, dados, gerador e mapa ficam na barra de navegação */
@@ -3618,18 +3669,19 @@ function listScreen(){
   const niveis=[...new Set(all.map(c=>c.nivel))].sort((a,b)=>a-b);
   const mesas=[...new Set(all.flatMap(c=>c.mesas||[]))];
   return `${topBar()}
-  ${artBanner({cls:'home',bg:'var(--capa)',pos:'50% 34%',kick:'Steel Blood · Manual Básico',t:'Seus heróis',
+  ${all.length?(()=>{ const s=all.find(c=>c.id===UI.sel)||[...all].sort((a,b)=>(b.upd||0)-(a.upd||0))[0]; return `${heroCartaz(s)}<div class="czl" role="group" aria-label="Suas fichas">${[...all].sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,24).map(c=>`<button class="czc" aria-pressed="${c===s}" onclick="heroSel('${c.id}')" aria-label="${esc(c.nome||'Sem nome')}, nível ${c.nivel}">${portraitHTML(c)}<small>Nv ${c.nivel}</small><span>${esc(c.nome||'Sem nome')}</span></button>`).join('')}<button class="czc nova" onclick="newChar()">${ic('plus')}Novo personagem</button><button class="czc nova" onclick="prontosBox()">${ic('star')}Personagem pronto</button><button class="czc nova" onclick="importChar()">${ic('export')}Importar ficha</button></div>`; })():artBanner({cls:'home',bg:'var(--capa)',pos:'50% 34%',kick:'Steel Blood · Manual Básico',t:'Seus heróis',
     sub:all.length?`${all.length} ${all.length>1?'fichas guardadas':'ficha guardada'}${NET.user?' na sua conta':' neste aparelho'}.`:'Nenhuma ficha ainda. Comece criando seu primeiro personagem.',
     extra:balaoHTML(),
     side:`<button class="cover capabtn" onclick="nav('compendio')" title="Abrir o Manual" aria-label="Abrir o Manual: habilidades, magias, itens e regras"><img src="${COVER}" alt=""><span class="capatag">Abrir o Manual</span></button>`})}
-  <div class="quick" role="group" aria-label="Atalhos rápidos">${quick.map(([i,l,f,red])=>`<button class="qbtn ${red?'red':''}" onclick="${f}">${ic(i)}${l}</button>`).join('')}</div>
-  <a class="jogob" href="jogo/index.html"><img src="biblioteca/ilustracoes/cavaleiro-morte-01.jpg" alt=""><span><small>Aventuras solo, sem mestre</small><b>Jogar Steel Blood RPG</b><i>9 aventuras de até 1 hora, 93 finais: que tipo de pessoa você vai ser?</i></span></a>
-  ${all.length?`<div class="filters"><div class="srch">${ic('search')}<input class="t" id="hq" placeholder="Buscar por nome ou conceito" value="${esc(UI.q)}" oninput="UI.q=this.value;heroRefresh()" aria-label="Buscar personagem"></div>
+  ${all.length?'':`<div class="quick" role="group" aria-label="Atalhos rápidos">${quick.map(([i,l,f,red])=>`<button class="qbtn ${red?'red':''}" onclick="${f}">${ic(i)}${l}</button>`).join('')}</div>`}
+  <div class="dupla"><a class="jogob" href="jogo/index.html"><img src="biblioteca/ilustracoes/cavaleiro-morte-01.jpg" alt=""><span><small>Aventuras solo, sem mestre</small><b>Jogar Steel Blood RPG</b><i>9 aventuras de até 1 hora, 93 finais: que tipo de pessoa você vai ser?</i></span></a>${all.length?`<button class="jogob man" onclick="nav('compendio')"><img src="${COVER}" alt=""><span><small>Regras, magias, itens e criaturas</small><b>Abrir o Manual</b><i>Manual Básico, de Cezar Guida de Carvalho</i></span></button>`:''}</div>
+  ${all.length?balaoHTML().replace('class="balao"','class="balao solto"'):''}
+  ${all.length?`<details class="lst" ${(UI.lista??all.length>6)?'open':''} ontoggle="UI.lista=this.open;saveUI()"><summary>Todas as fichas (${all.length}): buscar e filtrar</summary><div class="filters"><div class="srch">${ic('search')}<input class="t" id="hq" placeholder="Buscar por nome ou conceito" value="${esc(UI.q)}" oninput="UI.q=this.value;heroRefresh()" aria-label="Buscar personagem"></div>
   <div class="vtog" role="group" aria-label="Visualização"><button class="${UI.view==='lista'?'on':''}" onclick="UI.view='lista';saveUI();render()" aria-label="Lista" aria-pressed="${UI.view==='lista'}">${ic('list')}</button><button class="${UI.view==='grade'?'on':''}" onclick="UI.view='grade';saveUI();render()" aria-label="Grade" aria-pressed="${UI.view==='grade'}">${ic('grid')}</button></div>
   <div class="sel"><select class="t" aria-label="Filtrar por nível" onchange="UI.nivel=this.value;saveUI();heroRefresh()"><option value="">Todos os níveis</option>${niveis.map(n=>`<option value="${n}" ${UI.nivel==String(n)?'selected':''}>Nível ${n}</option>`).join('')}</select>
   <select class="t" aria-label="Filtrar por mesa" onchange="UI.mesa=this.value;saveUI();heroRefresh()"><option value="">Todas as mesas</option><option value="_sem" ${UI.mesa==='_sem'?'selected':''}>Sem mesa</option>${mesas.map(m=>`<option value="${esc(m)}" ${UI.mesa===m?'selected':''}>${esc(mesaNome(m))}</option>`).join('')}</select>
   <select class="t" aria-label="Ordenar" onchange="UI.ord=this.value;saveUI();heroRefresh()">${[['recentes','Mais recentes'],['nome','Nome (A–Z)'],['nivel','Maior nível'],['status','Em criação primeiro']].map(([v,l])=>`<option value="${v}" ${UI.ord===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-  <div id="hlist">${heroListHTML(cs)}</div>`
+  <div id="hlist">${heroListHTML(cs)}</div></details>`
   :`<div class="plate empty-state">${ic('d6')}<h2 style="justify-content:center">Uma nova aventura vai começar</h2><p class="intro">Monte seu personagem em quatro passos. O app faz as contas de vida, mana e defesa, e rola os dados por você.</p><button class="btn red full" onclick="newChar()">${ic('plus')} Criar primeiro personagem</button><button class="btn full" style="margin-top:10px" onclick="prontosBox()">${ic('star')} Pegar um personagem pronto</button><button class="btn ghost full" style="margin-top:10px" onclick="importChar()">Importar uma ficha</button></div>`}
   ${espreitaHTML()}
   ${credit()}`;
@@ -4722,7 +4774,7 @@ window.sbBack=function(){ if($('#modal').innerHTML){ closeModal(); return true; 
   if(['compendio','dados','mestre','mesas'].includes(view.screen)){ nav('herois'); return true; }
   if(view.screen!=='list'){ back(); return true; } return false; };
 migrate();
-render();
+letraApp(); render();
 setTimeout(()=>{ let seen=true; try{ seen=!!localStorage.getItem('steelblood.tut'); }catch(e){} if(!seen&&!window.PENDING_MESA&&!$('#modal').innerHTML) tutorial(0); },500);
 </script>
 <script type="module">
