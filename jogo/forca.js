@@ -27,11 +27,12 @@ raiz.CONTAR({id:'forca',nome:'Cinco Dias até a Forca',ret:'campones-02',capa:'e
 @ RAPOSO Raposo | assassino-01
 @ JUIZ Juiz Aldemar | nobre-03
 @ POVO Mulher de Santa Aldina | campones-06
-$ trinta Irene envenenou o pão de um casamento. Trinta e um soldados da Terceira Companhia morreram na mesma noite.
-$ linho Um mês antes, a Terceira Companhia queimou Vale do Linho com a população trancada na igreja. A filha de Irene, Clara, estava lá.
+@ RASA Moradora de Pedra Rasa | campones-05
+$ trinta Irene envenenou o pão de trinta e um soldados. Todos morreram na mesma noite.
+$ linho Um mês antes, a Terceira Companhia queimou Vale do Linho com a população trancada na igreja. Era a vila de Irene.
 $ daniel Seu filho, Daniel, era soldado da Terceira. Ele não morreu de febre, como disseram. Morreu do pão de Irene.
 $ porta Alguém da Terceira abriu a porta dos fundos da igreja e tirou nove crianças do fogo.
-$ apito Quem abriu a porta foi Daniel. As crianças guardam o apito de madeira que ele entalhou, do jeito que você ensinou.
+$ apito Quem abriu a porta foi Daniel, o seu filho. Ele levou as nove crianças para o mosteiro de Santa Teodora.
 $ clara Clara, a filha de Irene, está viva. Irene matou trinta e um homens para vingar uma filha que não tinha morrido. Um deles foi quem a salvou.
 $ carta A carta lacrada manda enforcar também quem trouxer a condenada, e o escrivão. O juiz quer calar todos os que passaram por Vale do Linho.
 $ juiz Foi o Juiz Aldemar quem assinou a ordem de queimar Vale do Linho. O registro de Lino é a única prova.
@@ -369,7 +370,7 @@ Irene viu a conversa de longe. — Ele perguntou de mim? — quer saber. — Dis
 — Todo condenado tem uma história — ele responde, e boceja. — Você ia saber disso, se conversasse com eles.
 > Seguir => ald
 
-# ald vila POVO
+# ald vila RASA
 ato: Dia 2 · Pedra Rasa
 obj: Atravessar o povoado de Pedra Rasa.
 O povoado tem doze casas e um poço. Quando veem o capuz, as pessoas não fogem. Correm **na sua direção**. Uma velha beija a sua mão. — Graças a Deus — ela diz. — A gente escreveu para a capital faz três meses.
@@ -380,13 +381,13 @@ O garoto tem uma marca roxa em volta do pescoço. Olha para o seu capuz com alí
 > Ensinar o nó ao chefe e seguir viagem => al_no ;; fx=f.no=1;K('Você ensinou um povoado inteiro a dar o nó da forca.',-5)
 > Cobrar pelo serviço, como manda a tabela => al_cobra ;; nota=+60 moedas
 
-# al_lei vila POVO
+# al_lei vila RASA
 — Então o senhor{|a} assina — diz o chefe, estendendo uma pena. Fala a sério. Todos falam a sério. Para eles, você é o mais perto da lei que já passou por aquela rua.
 Irene assiste da carroça, com os braços apoiados nos joelhos. — Eles não são maus — ela comenta. — Estão com fome. É pior. Gente má a gente sabe onde mora.
 > Perguntar ao garoto por que ele roubou => al_garoto
 > Escrever no papel: "Inocente" => al_escreve
 
-# al_escreve vila POVO
+# al_escreve vila RASA
 O chefe lê devagar, movendo os lábios. — Mas ele roubou — diz. — Está escrito — você responde. Eles se olham. Um papel é um papel.
 Um homem grande, com o braço enfaixado, não se conforma. — A minha mulher está comendo casca de árvore — ele diz. — Eu não sei ler. — E puxa um machado do cepo. Outros dois vão atrás dele.
 > Segurá-los => al_fim ;; luta=L('vila',3,'aldeao:26:Homem_do_machado aldeao:20 aldeao:20')
@@ -404,7 +405,7 @@ O chefe do povoado põe a mão no bolso, e o bolso faz barulho.
 . O poste sai com raiz e tudo. Você o parte no joelho e joga os pedaços ao lado do poço. — Lenha — diz. — Vocês estavam precisando.
 . Ninguém respira. Depois uma criança pega um dos pedaços e o leva para casa. É como se alguém tivesse aberto uma janela.
 
-# al_conta vila POVO
+# al_conta vila RASA
 — Doze sacos — diz a velha. — E achamos um punhado. — Ela ouve o que acabou de dizer. — Um *punhado* — repete, mais alto.
 As cabeças se viram para o chefe, uma por uma. Ele começa a explicar. Fala de reservas, de precaução, do inverno que vem. A cada frase, dá um passo para trás. Doze sacos estão embaixo da cama dele.
 Alguém já está desamarrando o garoto. E alguém, com a mesma corda na mão, já está olhando para o chefe.
@@ -415,7 +416,7 @@ Alguém já está desamarrando o garoto. E alguém, com a mesma corda na mão, j
 As palavras não bastam. Eles estão há três meses esperando que alguém resolvesse aquilo. Um homem grande, de braço enfaixado, puxa um machado do cepo.
 > Lutar para tirar o garoto dali => al_fim ;; luta=L('vila',3,'aldeao:26:Homem_do_machado aldeao:20 aldeao:20')
 
-# al_fim vila POVO
+# al_fim vila RASA
 fx: f.miguel=1; K('Você tirou Miguel da forca à força.',2)
 Você podia ter matado os três. Não matou. O homem do machado está sentado no chão, respirando pela boca, e o garoto, solto, faz uma coisa estranha: vai até o poço, enche uma caneca e a leva para ele.
 — A sua mulher está na cama? — pergunta Miguel. — A minha irmã ficou assim no fim. Tem que dar água com sal. Aos pouquinhos. — O homem segura a caneca com as duas mãos.
@@ -438,7 +439,7 @@ Você já está na carroça quando acontece. Não vira a cabeça. É a primeira 
 — Agora eles sabem — diz Irene. — O próximo vai ser mais fácil. — Ela espera um pouco. — Você sabia que ele tinha uma marca de corda no pescoço e *sorriu* quando viu o seu capuz?
 > Seguir para a estalagem => est ;; fx=f.conf=(f.conf||0)-2
 
-# al_cobra vila POVO
+# al_cobra vila RASA
 A tabela diz: sessenta moedas, mais a corda. Eles juntam o dinheiro de casa em casa. Uma mulher paga com uma galinha.
 O garoto não luta. — É rápido, com você? — ele pergunta. — É — você responde. É a primeira vez que alguém lhe pergunta isso, e a primeira vez que você responde.
 Falta só pôr a mão no poste.
@@ -453,7 +454,7 @@ fx: f.conf=(f.conf||0)-3; f.lino=(f.lino||0)-1
 Atrás de vocês, a velha acena, agradecida.
 > Seguir para a estalagem => est
 
-# al_cobra2 vila POVO
+# al_cobra2 vila RASA
 Ele paga sem discutir, com moedas que cheiram a farinha. — O senhor{|a} entende — diz. — Alguém precisa pensar no inverno.
 Você volta para a praça. O garoto ainda está amarrado. Olha para as suas mãos, para a bolsa nova, e entende tudo. Não diz nada. Já desistiu de ser ouvido.
 > Soltá-lo e levá-lo embora => al_sai ;; fx=f.miguel=1
@@ -605,7 +606,7 @@ fx: P('daniel'); f.sabe=1
 As placas são simples: nome, posto, idade. Você vai lendo porque não sabe passar por uma cova sem ler. *Capitão Ernesto Lobo, 34. Cabo Vito Sales, 28.* Um rapaz de dezenove. Outro de vinte.
 A vigésima terceira está um pouco torta. Você a endireita antes de ler.
 ***Daniel***. *Soldado. 21 anos.* E o seu sobrenome.
-Você lê de novo. É a letra da Coroa, a mesma das cinco linhas que diziam *febre*. Embaixo do morro, Irene está ajoelhada, arrumando as flores. Ela tem mãos firmes. **Você comeu do pão que elas fazem.**
+Você lê de novo. É a letra da Coroa, a mesma da carta que chegou à sua casa na primavera. Eram cinco linhas. Diziam *febre*. Embaixo do morro, Irene está ajoelhada, arrumando as flores. Ela tem mãos firmes. **Você comeu do pão que elas fazem.**
 ?!f.comeu? Não. Você não comeu. Mas quase.
 > Descer o morro com a arma na mão => p_arma
 > Ficar ali até conseguir respirar => p_respira
@@ -944,7 +945,7 @@ A estrada é larga e bem cuidada. Há flores plantadas dos dois lados. Alguém a
 ?f.soltouI? O banco ao seu lado está vazio. Você continua desviando dos buracos do lado dela.
 ?!f.soltouI? Irene vai no banco ao seu lado. De vez em quando, alguém na estrada reconhece o capuz e puxa as crianças para trás.
 ?f.apitoNovo? O apito bate no seu peito a cada solavanco.
-Na última colina, um homem está sentado numa pedra, descascando uma maçã com uma faca comprida. Usa roupa boa, sem brasão. Há mais dois atrás das árvores. — Bom dia — ele diz. — Eu sou o Raposo. Os de ontem eram amadores. Peço desculpas por eles.
+Na última colina, um homem está sentado numa pedra, descascando uma maçã com uma faca comprida. Usa roupa boa, sem brasão. Há mais dois atrás das árvores. — Bom dia — ele diz. — Eu sou o Raposo. Os do desfiladeiro eram amadores. Peço desculpas por eles.
 > "Quanto o juiz pagou?" => ra_fala
 > Atacar sem conversa => ra_luta
 * genio mente | Perguntar o que o juiz faz com quem termina o serviço para ele => ra_pensa ;; fx=f.raposoFora=1;K('Você convenceu Raposo de que ele era o próximo da lista.',2)

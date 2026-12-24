@@ -60,7 +60,7 @@ Depois abre as asas, para esconder o que está atrás dela.
 Ela solta um som que você nunca ouviu um dragão fazer. Parece um nome.
 
 # pr_fim caverna VESP
-A dragoa cai de lado, com cuidado, até o fim com cuidado, para não esmagar o que estava embaixo dela. Move a cabeça até ficar perto da sua. A voz é de mulher.
+A dragoa cai de lado, com cuidado, até o fim com cuidado, para não esmagar o que estava embaixo dela. Move a cabeça até ficar perto da sua. A voz é de mulher. — Véspera — ela diz, como quem se apresenta a uma visita.
 — Ela não gosta de cenoura — diz a dragoa. — Tem medo do vento, mas diz que não tem. Se tossir à noite, é só mel. — A luz dos olhos vai embora aos poucos. — **No décimo segundo inverno.** Não deixe que ela esteja sozinha no décimo segundo inv...
 Do lado de fora, Haldor grita, perguntando se acabou.
 Embaixo da asa há um ninho de cobertores, uma panela de sopa e uma menina de uns três anos, com uma colher na mão. Ela olha para você. Olha para a dragoa. Põe a mãozinha no focinho dela. — Acorda — pede.
@@ -336,7 +336,7 @@ fx: f.viuHal=1
 > Servir a sopa e fazer de conta que nada aconteceu => ip_sopa
 
 # ip_fala taverna HAL
-— Hoje — responde Haldor. — Agora. — Olha para a boneca. — Eu queimei a roupa dele. Os desenhos. Achei que passava. — Ele se levanta depressa demais. — Um dragão o levou. Eu matei sessenta. Sabe quantos deles eram *aquele*? — Põe o elmo. — Não sei. Nunca vou saber. Eu parei de perguntar.
+— Hoje — responde Haldor. — Agora. — Olha para a boneca. — Eu queimei a roupa dele. Os desenhos. Achei que passava. — Ele se levanta depressa demais. — Um dragão o levou. Eu matei sessenta. Sabe quantos deles eram *aquele*? — Põe o elmo. — Não sei. Nunca vou saber. Eu parei de perguntar. — E, já na porta, sem se virar: — Faltam seis invernos.
 > Deixá-lo ir => ip_fim
 
 # ip_sai taverna HAL

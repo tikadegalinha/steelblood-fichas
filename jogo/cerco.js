@@ -33,7 +33,7 @@ $ carta O comandante Aldo recebeu uma carta no dia em que morreu. Ela não estav
 $ celeiro Os números do celeiro não batem. Alguém tirou seis sacos de farinha nas últimas duas semanas.
 $ criancas Os sitiantes têm crianças no acampamento. Exércitos não trazem crianças.
 $ fome Do lado de fora também há fome. Eles não estão cercando a fortaleza. Estão presos do lado dela.
-$ paz A guerra acabou há vinte dias. A ordem era abrir os portões e acolher quem estivesse no passo. Alguém escondeu essa ordem.
+$ paz A guerra já tinha acabado quando você recebeu as chaves. A ordem era abrir os portões e acolher quem estivesse no passo. Alguém escondeu essa ordem.
 $ preco A paz tinha uma condição: entregar quem mandou incendiar os celeiros do norte. Foi alguém desta fortaleza.
 $ montanha Alguma coisa desce da montanha quando o inverno é longo demais. Os antigos deixavam comida para ela do lado de fora do muro.
 $ tunel Há um túnel de gelo entre o poço da fortaleza e a encosta sul. Por ele passa uma pessoa de cada vez.
@@ -188,9 +188,9 @@ obj: Resolver o que der. Não vai dar para tudo.
 > Falar com o prisioneiro => h_pres ;; uma ;; custa ;; se=f.pres===1
 > Vigiar o celeiro à noite e pegar o ladrão => h_ladrao ;; uma ;; custa
 > Sair com Brida para caçar => h_caca ;; uma ;; custa
-> Ajudar Ulfo a reforçar o portão => h_portao ;; uma ;; custa
+> Ajudar Ulfo, o ferreiro, a reforçar o portão => h_portao ;; uma ;; custa
 > Ir à enfermaria => h_enf ;; uma ;; custa
-> Procurar a carta azul nas coisas do comandante => h_carta ;; uma ;; custa
+> <<T('carta')?'Procurar a carta azul nas coisas do comandante':'Mexer nas gavetas do comandante'>> => h_carta ;; uma ;; custa
 > Fechar a fila e ir dormir => e6 ;; se=e.horas<=1
 
 # h_pres masmorra PRES img=prisao
@@ -291,7 +291,7 @@ Ela come devagar. Diz que está ótimo. É água com sal.
 # h_carta biblioteca HELGA
 Você está com a gaveta do comandante aberta quando percebe que não está {sozinho|sozinha}. Helga está na porta. Não pergunta o que você procura.
 — Aldo me ensinou a ler — ela diz. — Eu tinha quinze anos e assinava com um xis. — Ela anda até a janela. — Se você achasse uma coisa que acabasse com tudo pelo que lutou, mostraria a alguém?
-Embaixo da escrivaninha há um pedaço de cera azul, partida. O resto da carta não está em lugar nenhum.
+Embaixo da escrivaninha há um pedaço de cera azul, partida. Azul é a cor dos correios do rei. A carta que ela fechava não está em lugar nenhum.
 > Mostrar a cera a ela => [int 9 Carismático,Sentidos Aguçados] hk_sabe | hk_nega
 > Guardar a cera e fingir que não viu nada => hub2 ;; fx=P('carta');f.cera=1
 
@@ -498,7 +498,7 @@ Todos querem ver. Passam em fila. Até Bruno. Até Matias, que toca o pé dela c
 > "A mãe escolhe. Ou ela mesma, quando crescer." => d4 ;; fx=f.nomeB='a menina sem nome'
 
 # e17 taverna ULFO nivel
-ato: Dia 17 · Duzentas e sessenta pessoas
+ato: Duzentas e sessenta pessoas
 obj: Fazer caber todo mundo.
 fx: f.d=17
 Na primeira noite, ninguém dorme. São pessoas demais e medo demais. Os de Hadrak se deitam de um lado do salão. Os do norte, do outro. No meio há um corredor vazio, da largura de uma pessoa, e ninguém o atravessa.
@@ -527,7 +527,7 @@ Mais tarde, acham o machado e o cobertor embaixo da escada. Eram sete crianças 
 > Pôr gelo no olho => cap
 
 # cap vila BRIDA
-ato: Dia 18 · Os cavalos
+ato: Os cavalos
 obj: Defender o portão de quem abandonou os outros.
 fx: f.d=18
 Brida ouve primeiro. São cascos. Sava empalidece quando vê os estandartes. — São os nossos capitães — ela diz. — Os que levaram os cavalos e a comida no primeiro mês e nos deixaram aqui.
@@ -559,7 +559,7 @@ Nas bolsas das selas há pão branco, linguiça, uma torta. **Uma torta inteira.
 > Dividir a torta => vespmon
 
 # cap_m vila HELGA
-ato: Dia 19 · Os cavalos
+ato: Os cavalos
 obj: Defender o que restou.
 fx: f.d=19
 No dia seguinte chegam cavaleiros. São vinte, bem alimentados, com capas de urso. Param entre os montinhos de neve, do lado de fora do muro, e tiram as luvas com calma.
@@ -752,8 +752,8 @@ Metade é suficiente.
 ato: Dia 14 · A carta
 obj: Decidir o que fazer com a verdade.
 fx: P('paz','carta')
-*"Ao comandante de Hadrak. A guerra terminou no solstício. Suspenda toda hostilidade. As famílias do norte que ficaram presas no passo estão sob proteção do Rei. **Abra os portões, divida o que tiver e aguarde.** Um comboio de grãos sobe pelo passo velho e chega em trinta dias."*
-Está datada de vinte dias antes da morte de Aldo. Vocês poderiam ter aberto o portão no primeiro dia.
+*"Ao comandante de Hadrak. A guerra terminou. Suspenda toda hostilidade. As famílias do norte que ficaram presas no passo estão sob proteção do Rei. **Abra os portões, divida o que tiver e aguarde.** Um comboio de grãos sobe pelo passo velho e chega em trinta dias."*
+Está datada de seis dias antes da morte de Aldo. Vocês poderiam ter aberto o portão no primeiro dia.
 — Leia o resto — diz Helga. Ela está encostada na parede, muito reta. *"Condição da paz: será entregue ao norte quem ordenou o incêndio dos celeiros de Varn, em que morreram trezentas pessoas de fome."*
 — Fui eu — ela diz. — Era uma ordem. Eu tinha vinte e seis anos e uma tocha. **Eu fiz esse inverno.** Aldo leu a carta, olhou para mim e o coração dele parou. Eu estava segurando a mão dele.
 > "Você deixou pessoas morrerem para não ser entregue." => c_acusa
@@ -802,7 +802,7 @@ Olham para Helga. Ela não se escondeu. Está ao pé da escada, sem armadura, de
 # xl_frente vila HELGA
 fx: f.helga=3; f.helgaVai=1; K('Você impediu que enforcassem Helga no pátio.',2)
 — Quem aqui nunca obedeceu a uma ordem ruim? — você pergunta. Ninguém baixa a corda, mas ninguém dá mais um passo.
-Quem fala é Helga. — Eu vou — ela diz. — Amanhã. Quando vocês abrirem, eu saio primeiro. Sozinha. Devia ter saído há trinta dias. — E pede a Dona Jora um pente.
+Quem fala é Helga. — Eu vou — ela diz. — Amanhã. Quando vocês abrirem, eu saio primeiro. Sozinha. Devia ter saído há duas semanas. — E pede a Dona Jora um pente.
 > Preparar a abertura => p_vespera
 
 # xl_entrega vila HELGA
@@ -816,7 +816,7 @@ Nina recolhe o elmo dela do chão. Ele é grande demais. Ela o carrega abraçado
 > Preparar a abertura => p_vespera
 
 # p_vespera vila ULFO nivel loja
-ato: Dia 15 · Véspera
+ato: A véspera
 obj: Preparar a abertura do portão.
 fx: f.d=15; DORME(1)
 sempre: if(!f.pv){ f.pv=1; e.horas=3; }
@@ -881,7 +881,7 @@ Ela olha para você por um bom tempo. — Você veio — responde Sava. — Os o
 > Voltar com ela até o portão => p_vespera
 
 # m_muro vila HELGA nivel virada
-ato: Dia 18 · O muro
+ato: O muro
 obj: Aguentar até o comboio.
 fx: f.d=18; A.dia(e); A.dia(e); DORME(1); A.mor(e,-1)
 Você espera. É só isso: esperar. Do lado de fora, as fogueiras diminuem. Quarenta. Trinta e duas. Helga conta em voz alta, ao seu lado, e ninguém diz o que o número significa.
@@ -906,7 +906,7 @@ Naquela noite, o chão treme. Os mortos do lado de fora são muitos, e alguma co
 > Lutar no portão => monstro
 
 # portao vila SAVA virada
-ato: Dia 16 · O portão
+ato: O portão
 obj: Abrir.
 fx: f.d=16; f.abriu=1
 A tranca demora a ceder. Fazia dois meses. O portão de Hadrak abre para dentro.
@@ -929,7 +929,7 @@ Entram devagar, limpando os pés, como quem entra na casa dos outros. Uma mulher
 > Fechar o portão antes que a neve entre => e17
 
 # vespmon neve BRIDA nivel loja
-ato: Dia 20 · Dentro, todos
+ato: Dentro, todos
 obj: Aguentar até o comboio chegar.
 fx: f.d=20; DORME(1); f.com=Math.max(1,f.com-4)
 Há duzentas e tantas pessoas dormindo no chão, umas em cima das outras. É a primeira vez em meses que ninguém morre de frio. De fome é outra história. O pão acabou ontem.
@@ -1013,7 +1013,7 @@ Nina está ao seu lado, com o elmo na cabeça.
 ato: O julgamento
 obj: Dizer o que você sabe de Helga.
 Fazem o julgamento ali mesmo, no salão, porque ninguém quer esperar a primavera. De um lado se senta o norte. Do outro, Hadrak. Helga está de pé no meio, sem algemas.
-Ela confessa tudo antes que perguntem. Os celeiros. A carta. Os trinta dias. Sava ouve com o queixo apoiado na bengala. — Alguém fala por ela? — pergunta o capitão. **O silêncio é comprido.**
+Ela confessa tudo antes que perguntem. Os celeiros. A carta. Os dias de silêncio. Sava ouve com o queixo apoiado na bengala. — Alguém fala por ela? — pergunta o capitão. **O silêncio é comprido.**
 > Falar das dezessete viagens carregando gente, e da noite no portão => ju_fala ;; se=f.abriu
 > Dizer só a verdade: "Ela fez um inverno. Depois segurou o muro." => ju_fala
 > Não falar nada => ju_nada

@@ -489,7 +489,7 @@ Ele olha para o lado. Nunca soube mentir. — Pouco — responde. — Falta pouc
 # s8_perde arena
 fx: A.fama(e,-4); f.vergonha=1; if(f.desconto) f.preco=Math.max(300,f.preco-200)
 Você tropeça na própria espada. Perde as calças. Foge de um anão com uma frigideira. A arquibancada ri até ter dor de barriga, e depois começa a ir embora mais cedo.
-A criança que gritava o seu número no primeiro dia está muito séria. Tira o bonequinho do bolso, olha e o deixa no banco.
+A criança do bonequinho, a da grade do banho, está na primeira fila, muito séria. Tira o bonequinho do bolso, olha e o deixa no banco.
 > Sair, com areia na boca => semana8
 
 # s8_brilha arena
@@ -600,7 +600,7 @@ Ele percebe antes dos outros. Não recua. Ajeita o paletó. — Está tudo bem �
 > Soltar a espada => ma_pai ;; fx=K('Você não conseguiu.',10)
 
 # ma_pai arena PAI
-Você corta a corda. As mãos dele estão frias. — Você está usando as palmilhas? — ele pergunta. É a primeira coisa que diz.
+Você corta a corda. As mãos dele estão frias. — <<f.palmilha?'Você está usando as palmilhas?':'Você comeu hoje?'>> — ele pergunta. É a primeira coisa que diz.
 O Governador se levanta no camarote. Já não acha graça em nada. Faz um gesto com dois dedos. A grade dourada sobe, e o Santo entra na areia.
 — Atrás de mim, pai — você diz. — Eu sei, eu sei — responde Bento. Tirou um sapato e o segura pelo bico, como um martelo.
 > Enfrentar o Santo => ma_santo

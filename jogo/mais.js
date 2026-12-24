@@ -137,7 +137,7 @@ Ao lado, uma anotação sublinhada: *"O feitiço quer quem venha por vontade pr�
 
 # s_diario salao img=biblioteca
 fx: f.isca=1; P('edran','vontade')
-Há um diário do avô, encadernado em couro. *"Edran dormia. Pensei: ele é bom, vai entender. Não o acordei para perguntar."* E, muitas páginas adiante, com letra de velho: *"Se eu tivesse perguntado, ele teria dito que sim. **Era desse tipo de homem. Ele teria ficado. Bastava perguntar.**"*
+Há um diário do avô, encadernado em couro. *"O feitiço pedia um guardião que ficasse por vontade própria. Devia ter sido eu. Mandei no meu lugar um hóspede, Sir Edran de Valmor, com um punhal nas costas. Ele dormia. Pensei: ele é bom, vai entender. Não o acordei para perguntar."* E, muitas páginas adiante, com letra de velho: *"Se eu tivesse perguntado, ele teria dito que sim. **Era desse tipo de homem. Ele teria ficado. Bastava perguntar.**"*
 Embaixo, com a letra do Barão, uma linha só, recente: *"Também não perguntei à menina Marta. Votei antes de ela falar."*
 > Fechar o diário => s_vigia
 
@@ -178,7 +178,7 @@ for(const c of ['cela','marta_sabe']) LIGAR('sino',c,'antessala','s_baixo');
 { const s=AV('sino').CENAS.sino, ant=s.txt; s.txt=e=>{ const r=ant(e); if(e.f.p_isca&&!e.f.baraoFeito) r.push('— A carta — você diz. — Foi você. — Ele não nega. — Eu procurei durante vinte anos alguém que *quisesse* — responde o Barão. — Achei que, se fosse por amor, talvez contasse. — A voz falha. — Eu lhe peço desculpas. Não por ter escrito. **Por ter torcido para você vir.**'); return r; }; }
 
 /* ==================== TRÊS MARÉS ==================== */
-{ const t=AV('mares').CENAS.tarde; t.fx=e=>{ if(e.horas==null||!e.f.tardeOk){ e.horas=3; e.f.tardeOk=1; } }; const ant=t.txt; t.txt=e=>{ const r=ant(e); if(e.horas>0) r[0]=`A maré está baixa. Dá tempo de procurar **${e.horas===1?'mais uma resposta':e.horas+' respostas'}** antes de ela subir.`; return r; }; LIGAR('mares','tarde','sonho','m_velorio'); }
+{ const t=AV('mares').CENAS.tarde; t.fx=e=>{ if(e.horas==null||!e.f.tardeOk){ e.horas=3; e.f.tardeOk=1; } }; const ant=t.txt; t.txt=e=>{ const r=ant(e); if(e.horas>0) r[0]=`A maré está baixa. Dá tempo de procurar **${e.horas===1?'mais uma resposta':e.horas+' respostas'}** antes de ela subir.`; if(e.horas===3) r.splice(1,0,'Você conhece este porto, de tantas paradas. O doutor Anselmo já costurou metade da tripulação. Isaura é capitã de outro navio e casada com Bento, que estava no seu.'); return r; }; LIGAR('mares','tarde','sonho','m_velorio'); }
 MAIS('mares',`
 @ QUIT Quitéria, mãe de Severino | pirata-04
 @ TOME Tomé | comerciante-05
@@ -247,7 +247,7 @@ Uma ilha aparece onde não havia ilha. Nela há um farol. A luz está apagada, m
 As mãos dela estão em carne viva, se é que ainda há carne.
 > "Eu vi. De muito longe. Está linda." => nf_mente ;; fx=f.farol=1;K('Você deixou a faroleira descansar com uma mentira.',2)
 > "Está apagada. Sente-se. Eu giro um pouco." => nf_gira ;; fx=f.farol=2;K('Você girou o farol no lugar dela.',3)
-> "Dez minutos? Eu tive três." => nf_tres ;; fx=f.farol=2
+> "Dez minutos? Eu tive três." => nf_tres ;; se=T('tempo') ;; fx=f.farol=2
 
 # nf_mente praia FAROL
 Ela solta um suspiro que apaga todas as luzes embaixo da água, uma por uma. — Ah — diz. — Então deu. — Senta-se no chão, encosta a cabeça na lente e dorme antes de terminar a frase seguinte.
@@ -291,7 +291,7 @@ Quando você volta ao barco, há alguém sentado na borda. É Lúcia, que cuidav
 > "Que dois?" => n_lucia
 
 # n_mao navio TOME virada
-ato: Terceira maré · Os três minutos
+ato: Terceira maré · A mão em cima da sua
 obj: Lembrar até o fim.
 fx: P('mao')
 O convés. A água parou de subir. As batidas embaixo da tampa. Você já tinha as duas mãos na barra e já a estava *levantando*.
@@ -445,7 +445,7 @@ A cada nome, um deles para. Olha para as próprias mãos. Um rapaz com o dedo co
 ato: Terceira noite · O primeiro andar
 obj: Entender quem foi a primeira.
 O último patamar é o mais antigo. A porta é pequena, pintada de azul. Do outro lado há um quarto de criança. Tem **duas** camas.
-Numa delas está escrito *Tiago*, em letras de madeira. Na outra, as letras foram arrancadas, mas ficou a cola. A-L-I-C-E. Há dois ursos numa foto. Um deles é o urso dos risquinhos. O primeiro risco não é uma noite. É um nome.
+Numa delas está escrito *Tiago*, em letras de madeira. Na outra, as letras foram arrancadas, mas ficou a cola. A-L-I-C-E. Há dois ursos numa foto. Um deles tem riscos de lápis na barriga, um para cada noite. Só que o primeiro risco não é uma noite. É um nome.
 Uma menina de oito anos, transparente, está sentada no chão, montando um quebra-cabeça a que falta uma peça. Tem os olhos da rainha.
 — Ela pediu mais uma noite para o Tiago — diz Alice. — O moço da máscara perguntou o que ela dava em troca. Ela estava chorando tanto. Ela disse: *qualquer coisa*. — A menina procura a peça embaixo do tapete. — Eu sou *qualquer coisa*.
 fx: P('alice'); f.alice=1
@@ -501,11 +501,11 @@ MAIS('cerco',`
 @ SAVA Sava, chefe dos sitiantes | druida-02
 
 # w_silencio vila PADRE
-ato: Dia 15 · O segredo
+ato: O segredo
 obj: Fazer com que ninguém descubra a carta.
 fx: f.d=15
 Queimar é fácil. Difícil é o dia seguinte. Você dá bom-dia às pessoas e ouve a própria voz.
-No café, uma mulher pergunta quando o senhor acha que a guerra acaba. O marido dela está na muralha. — Na primavera, talvez — você responde. **Acabou há vinte e quatro dias.** Ela agradece.
+No café, uma mulher pergunta quando o senhor acha que a guerra acaba. O marido dela está na muralha. — Na primavera, talvez — você responde. **Acabou há três semanas.** Ela agradece.
 O padre não olha mais para você. Pôs um lençol sobre o crucifixo. — É só até eu achar o que dizer — explica.
 > Pedir o silêncio do padre => ws_padre
 > Mandar Helga vigiá-lo => ws_padre ;; fx=f.vigiaPadre=1;K('Você pôs um soldado na porta do padre.',-2)
@@ -517,7 +517,7 @@ O padre não olha mais para você. Pôs um lençol sobre o crucifixo. — É só
 > Sair => ws_marido
 
 # ws_marido vila NINA
-ato: Dia 16 · A muralha
+ato: A muralha
 O marido da mulher do café desce da muralha numa maca. Você vê a mulher largar a colher.
 Nina está sentada na escada, com o elmo no colo. — O recado que a gente queimou — ela pergunta — era para ele também?
 > "Era." => ws_nina ;; fx=f.disseNina=1
@@ -605,7 +605,7 @@ fx: P('imune'); f.cartaLucas=1
 # g_proc vila PENI img=mercado
 ato: Dia 3 · A procissão
 obj: Atravessar a praça.
-Entre você e o esgoto está a procissão. São duzentas pessoas de camisola, descalças, batendo nas próprias costas com cordas de nós. Quem vai na frente é um monge enorme que todos chamam de Irmão Açoite. — **A culpa sara!** — ele grita. — **A culpa sara!** — A cada dez passos, alguém cai. Os outros passam por cima.
+No caminho de volta, a praça está tomada pela procissão. São duzentas pessoas de camisola, descalças, batendo nas próprias costas com cordas de nós. Quem vai na frente é um monge enorme que todos chamam de Irmão Açoite. — **A culpa sara!** — ele grita. — **A culpa sara!** — A cada dez passos, alguém cai. Os outros passam por cima.
 No meio deles há uma menina de uns sete anos, com uma corda pequena, feita sob medida.
 > Tirar a corda da mão da menina => gp_menina
 > "A culpa não sara nada! Fervam a água!" => [int 9 Carismático] gp_ouvem | gp_menina
@@ -621,16 +621,18 @@ A menina segura a corda com força. — É minha — diz ela. O monge se vira. V
 # gp_vence vila PENI img=mercado
 fx: K('Você parou a procissão dos açoites.',1)
 O monge está sentado na lama, com a corda no pescoço, como um menino de castigo. — Eu tinha cinco filhos — ele diz, com uma voz completamente comum. — Eu tinha que ter feito *alguma coisa*. — A menina se senta ao lado dele e põe a cordinha no colo, bem enrolada.
-> Seguir para o esgoto => d3b
+> Atravessar a praça => d3b
 
 # gp_ouvem vila PENI img=mercado
 fx: f.fervem=Math.max(1,f.fervem||0); K('Você fez a procissão ir ferver água.',3)
 Um homem para com o braço no ar. — Ferver? — repete. — Demora? — Três bolhas grandes — você responde. Ele olha para a corda, para as costas dos outros. — Dá menos trabalho — conclui.
 A procissão se desfaz em grupinhos, que discutem quem tem panela.
-> Seguir para o esgoto => d3b
+> Atravessar a praça => d3b
 
 # d3b vila PULGA img=beco
-Pulga está sentada num muro, balançando as pernas. — Eles entraram por ali — diz, apontando para uma grade aberta. — Os de luva preta. São três. Um deles assobia.
+ato: Dia 3 · O esgoto
+obj: Seguir os homens de luvas pretas.
+Pulga está sentada num muro, balançando as pernas. — Tem uns homens de luva preta tirando caixas do esgoto — ela conta. — São de fora. **Ninguém entra nem sai, não é? Então por onde eles entraram?** — Aponta para uma grade aberta. — São três. Um deles assobia.
 > Descer atrás deles => es_entra
 > Avisar a Capitã Morgana antes => es_mor ;; fx=f.mor=1
 
@@ -675,7 +677,7 @@ A porta do hospital se abre. Ela aparece com a concha na mão e um sorriso come�
 ~ f.lavou :: **O Irmão Açoite** lava as feridas dos outros. Descobriu que também demora, também cansa e também é alguma coisa.
 `);
 LIGAR('peste','d2_fim','d3','g_lucas');
-{ const C=AV('peste').CENAS, d=C.d3; const f3=d.fx, t3=d.txt; C.g_lucas.fx=(ant=>e=>{ if(!e.f._g3){ e.f._g3=1; f3(e); } ant(e); })(C.g_lucas.fx); C.g_lucas.nivel=1; C.g_lucas.virada=0; C.d3b.txt=(ant=>e=>[...(typeof t3==='function'?t3(e):t3).filter(p=>!/Pulga entra pela janela/.test(p)),...(typeof ant==='function'?ant(e):ant)])(C.d3b.txt); delete C.d3; C.d3b.virada=1; }
+{ const C=AV('peste').CENAS, d=C.d3; const f3=d.fx, t3=d.txt; C.g_lucas.fx=(ant=>e=>{ if(!e.f._g3){ e.f._g3=1; f3(e); } ant(e); })(C.g_lucas.fx); C.g_lucas.nivel=1; C.g_lucas.virada=0; const V3=e=>typeof t3==='function'?t3(e):t3, junta=(q,filtro)=>(ant=>e=>[...V3(e).filter(filtro),...(typeof ant==='function'?ant(e):ant)])(q.txt); C.g_lucas.txt=junta(C.g_lucas,p=>/^Você acorda/.test(p)); C.d3b.txt=(ant=>e=>[...(typeof ant==='function'?ant(e):ant),...V3(e).filter(p=>/^Pulga olha para o seu lenço/.test(p)).map(p=>'Você tosse de novo. '+p)])(C.d3b.txt); delete C.d3; C.d3b.virada=1; }
 for(const c of ['ac_cais','ac_qui','ac_aurora','ac_nada','ac_vence']) LIGAR('peste',c,'d4','g_fila');
 
 /* ==================== SANGUE NA AREIA ==================== */
@@ -898,7 +900,7 @@ Ela segura os odres como quem segura um recém-nascido. — O senhor{|a} vai mor
 Ninguém chama você de volta. A velha acena. É só educação. Durante horas, você sente os quatro odres baterem, cheios, no lado da sela.
 > Continuar => oa_noite
 
-# oa_noite deserto CAP
+# oa_noite deserto
 ato: Terceiro dia · O frio
 obj: Aguentar a noite.
 À noite, o deserto esfria até doer. Vocês fazem uma fogueira de nada. Ninguém tem saliva para falar.

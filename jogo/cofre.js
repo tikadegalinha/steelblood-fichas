@@ -67,7 +67,7 @@ Ele ri e põe na mesa cento e vinte. — Pela falta de curiosidade — diz. — 
 
 # i_aceita vila img=mercado
 Você caminha por Qarim no fim da tarde. São trinta mil pessoas e um rio. O rio passa no meio de tudo: das hortas, das lavadeiras, dos meninos que pulam da ponte. As pessoas tocam na água e depois na testa, sem perceber que fazem isso.
-Uma aguadeira de véu colorido enche um copo e o estende. — De graça — ela diz. — Água aqui é de graça. O deus morreu para isso. — Chama-se Amira. O filho dela está dentro do rio até a cintura, tentando pegar um peixe com um chapéu.
+Uma aguadeira de véu colorido enche um copo e o estende. — De graça — ela diz. — Água aqui é de graça. Hamun, o nosso deus, morreu para isso. — Chama-se Amira. O filho dela está dentro do rio até a cintura, tentando pegar um peixe com um chapéu.
 Você bebe. É a melhor água da sua vida.
 > "Como foi que o deus morreu?" => i_lenda
 > Agradecer e ir montar a equipe => equipe
@@ -380,13 +380,13 @@ Farid está numa varanda, com um copo de água na mão. Bebe um gole, devagar, e
 ?!f.levou? A pedra já não está no seu casaco. Você só percebe quando a vê: está em cima da mesa dele. Ao lado, de vestido verde, sem olhar para você, está Dalila.
 ?f.levou? A pedra está em cima da mesa. Ao lado, de vestido verde, sem olhar para você, está Dalila.
 — Comprei quarenta e um poços por uma mixaria — diz ele. — Hoje cada balde vale dez. Amanhã, trinta. Depois de amanhã, eles me dão as casas. — Os olhos brancos estão na sua direção. — Eu não quero água. Quero uma *cidade*. Foi ela que me falou de você, aliás. Há um mês. Disse que você era a única pessoa capaz.
-Dalila está muito pálida. — Você prometeu que ia embora — ela diz a você.
+Dalila está muito pálida. — <<v.g6_foge?'Você prometeu que ia embora':'Eu pedi para a gente ir embora'>> — ela diz a você.
 > "Quanto ele lhe pagou?" => ff_paga
 > Avançar para a pedra => ff_luta
 > "Eu quero a minha parte dos poços." => ff_socio ;; nota=Ficar do lado de quem tem água
 
 # ff_paga salao DALILA
-— Ele não me pagou — ela responde. — Ele me *comprou*. Faz seis anos. Lembra de Tarso? A dívida não era da carteira. — A voz dela é um fio. — Eu achei que era só uma pedra. Juro. Eu descobri quando você achou o livro. E aí já...
+— Ele não me pagou — ela responde. — Ele me *comprou*. Faz seis anos. Lembra de Tarso, do nosso primeiro trabalho, da carteira que a gente devolveu? Eu fiquei devendo a ele, e a dívida não era da carteira. — A voz dela é um fio. — Eu achei que era só uma pedra. Juro. Eu só entendi lá embaixo, com a mão na tranca. E aí já...
 — E aí já não dava mais — completa Farid. — É assim com todo mundo. — E estala os dedos.
 > Lutar para sair => ff_luta ;; fx=f.daliPerg=1
 
@@ -401,7 +401,7 @@ Os corvos cegos caem todos de uma vez do teto. Os homens dele fecham a porta.
 
 # ff_fim salao DALILA
 Quando a última pena baixa, Farid não está mais lá. Nem a pedra. Pela janela, você vê uma caravana saindo pelo portão sul: vinte camelos e uma caixa de chumbo.
-Dalila está sentada no chão, com a mão na barriga. Ficou na frente de uma lâmina que era para você. — Ele vai para as Ruínas do Sal — ela diz. — Tem um navio. Se a pedra atravessar o mar, acabou. — Tosse. — Não me olhe assim. Eu disse para você não voltar.
+Dalila está sentada no chão, com a mão na barriga. Ficou na frente de uma lâmina que era para você. — Ele vai para as Ruínas do Sal — ela diz. — Tem um navio. Se a pedra atravessar o mar, acabou. — Tosse. — Não me olhe assim. <<v.g6_foge?'Eu disse para você não voltar.':'Eu pedi para a gente ir embora.'>>
 > Carregá-la e levá-la a um médico => sede1 ;; fx=f.daliViva=1;f.dali=(f.dali||0)+1;K('Você carregou quem traiu você.',3)
 > Dar a ela a sua última poção => sede1 ;; se=(e.h.po['Poção de Cura']||0)>0 ;; fx=e.h.po['Poção de Cura']--;if(!e.h.po['Poção de Cura'])delete e.h.po['Poção de Cura'];f.daliViva=2;K('Você gastou uma poção com Dalila.',3)
 > Deixá-la ali => sede1 ;; fx=f.daliViva=0;K('Você deixou Dalila sangrando no chão.',-3)
@@ -418,10 +418,10 @@ Trinta mil pessoas com sede não gritam. Ficam sentadas na sombra, economizando.
 Você tem um dia até a sua montaria ficar pronta.
 ?e.horas>0? Dá para fazer **<<e.horas===1?'mais uma coisa':e.horas+' coisas'>>**.
 > Atacar um poço de Farid e abri-lo para todos => sd_poco ;; uma ;; custa
-> Contar a verdade a Idris, o Ouvinte => sd_idris ;; uma ;; custa
+> Contar a verdade a Idris, o sacerdote que vigiava o cofre => sd_idris ;; uma ;; custa
 > Falar com a equipe, um por um => sd_eq ;; uma ;; custa
 > Sentar-se com Amira e o filho => sd_amira ;; uma ;; custa
-> Entregar-se ao Capitão Rashid => sd_rashid ;; uma ;; custa
+> Entregar-se ao Capitão Rashid, da guarda do templo => sd_rashid ;; uma ;; custa
 > Vender o seu ouro em troca de água para uma rua inteira => sd_ouro ;; uma ;; custa ;; nota=−200 moedas ;; se=e.h.moedas>=200
 > Partir atrás da caravana => deserto1 ;; se=e.horas<=0
 

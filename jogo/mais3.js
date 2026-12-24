@@ -113,7 +113,7 @@ raiz.AMPLIAR('mares',`
 ato: Primeira maré · As portas
 obj: Levar a notícia às casas.
 sempre: if(!f.ep){ f.ep=1; e.horas=3; }
-Nem todas as famílias foram ao cais. Algumas ficaram em casa, com a luz acesa, porque ir até lá seria admitir. Alguém tem que bater nessas portas. Você conhecia os homens. **É você.**
+Nem todas as famílias foram ao cais. Algumas ficaram em casa, com a luz acesa, porque ir até lá seria admitir. Alguém tem que bater nessas portas. Você conhecia os homens. Amaro, que nunca passava reto por um bar. Davi, de treze anos, na primeira viagem. Elias, que ia se casar. **É você.**
 ?e.horas>0? A noite dá para **<<e.horas===1?'mais uma porta':e.horas+' portas'>>**.
 > A casa azul, da mulher de Amaro => ep_amara ;; uma ;; custa
 > A casa do avô de Davi => ep_avo ;; uma ;; custa
@@ -181,7 +181,7 @@ Antes da barca há um poste, no meio da água, e em cima dele um pássaro preto 
 Ela consulta uma lista. — Primeira. **O que você trouxe?**
 > "Uma moeda." => pd_dois
 > "Catorze nomes." => pd_dois ;; se=T('nomes') ;; fx=f.pdn=1
-> "Três minutos." => pd_dois ;; fx=f.pdt=1
+> "Três minutos." => pd_dois ;; se=T('tempo')||T('mao') ;; fx=f.pdt=1
 
 # pd_dois ponte GAIVOTA
 ?f.pdn? Ela risca alguma coisa. — Excesso de bagagem — comenta. — Mas é daqui mesmo.
@@ -432,7 +432,7 @@ Ela conta tudo: pastel, pastel, sopa no domingo. Pergunta se dói. Pergunta o se
 > Acenar quando o pai dela a chama => wg_fim ;; fx=f.nomeC=1
 
 # wg_fim masmorra IVO img=caverna
-A água esfria. O sino toca. Um por um, eles se levantam, vestem o couro ainda duro de suor e voltam a ser o que eram. Ivo é o último. Olha para as encomendas na parede. O vapor já as está apagando.
+A água esfria. O sino toca. Um por um, eles se levantam, vestem o couro ainda duro de suor e voltam a ser o que eram. Ivo é o último. Alguém tinha desenhado um violino no vapor da parede. Já está se apagando.
 > Voltar para a cela => med
 
 ~ f.nomeC&&['porta','cassia','polegar','areia'].includes(e.fimk) :: **Uma criança de seis anos** corrigia todo mundo na arquibancada. "Não é Trinta e Um", dizia. E dizia o seu nome.

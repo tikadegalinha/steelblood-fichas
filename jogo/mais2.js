@@ -30,6 +30,7 @@ CA('mares',`
 # k_quarto taverna MOCO
 ato: Primeira maré · O quarto de Tomé
 obj: Ver o que Tomé deixou.
+?!T('tome')? A moeda que estava na sua boca tem um nome riscado: Tomé. Era o cozinheiro do *Andorinha*. Encontrou você num barril de maçãs, aos doze anos, e convenceu o capitão a não jogar você no mar. Foi o mais perto de um pai que você teve. Ele estava a bordo.
 O moço da estalagem reconhece você. — O Tomé alugava o quarto do fundo, para quando o navio parava — ele diz. — Deixou pago até o verão. — Hesita com a chave na mão. — Ele falava que era para quando {o menino|a menina} dele quisesse largar o mar.
 O quarto tem duas camas. Uma está usada. A outra tem um cobertor novo, ainda com a etiqueta da loja, dobrado com muito cuidado. **É do seu tamanho.** Na parede, um calendário de cinco anos atrás.
 > Abrir a gaveta => k_gaveta
@@ -70,7 +71,7 @@ As suas mãos são transparentes. As deles, não.
 > Subir ao mastro, onde está Bento => fv_bento ;; uma ;; custa
 > Jogar dados com Severino => fv_sev ;; uma ;; custa
 > Ensinar um nó a Davi => fv_davi ;; uma ;; custa
-> Ajudar Lúcia com as velas => fv_lucia ;; uma ;; custa
+> Ajudar a moça das velas => fv_lucia ;; uma ;; custa
 > Ir à cozinha, ver Tomé => fv_tome ;; uma ;; custa
 > Falar com o capitão sobre o casco => fv_cap ;; uma ;; custa
 > Olhar para a parede escura => fv_onda ;; se=e.horas<=0
@@ -142,7 +143,7 @@ obj: Viver aquilo de novo.
 É igual. O grito, a inclinação, o frio. Trinta e uma pessoas correndo num chão que não para quieto. Você sabe o que vem, minuto por minuto, e não serve para nada.
 A onda se ergue em cima da proa. Tem quase um rosto.
 > Lutar pelo leme => fv_salvo ;; luta=L('navio',5,'onda:'+(f.isauraVai||f.nerissa>=2?64:50))
-> Amarrar-se ao mastro com o nó de Davi => fv_salvo ;; fx=DOR(8)
+> Amarrar-se ao mastro com o nó de Davi => fv_salvo ;; se=v.fv_davi ;; fx=DOR(8)
 > Correr para a escotilha, antes que tudo aconteça => fv_escot
 
 # fv_escot navio DAVI
@@ -206,7 +207,7 @@ A valsa acaba. As pessoas aplaudem. Ela já está de costas para você, com o ro
 ato: Entre as noites · O salão parado
 obj: Andar entre os que pararam.
 sempre: if(!f.pp){ f.pp=1; e.horas=3; }
-Ninguém tem pressa. Continua sentado no trono, de pernas cruzadas, e deixa você andar.
+Quem está no trono não tem pressa. Usa uma máscara branca. Continua sentado, de pernas cruzadas, e deixa você andar.
 Trezentas pessoas estão imóveis no meio de um gesto. Uma gota de vinho está parada no ar. Você nunca tinha podido olhar para elas assim, sem que elas olhassem de volta.
 ?e.horas>0? Você olha para **<<e.horas===1?'mais uma':'algumas'>>** delas.
 > Um casal de costas um para o outro => pp_casal ;; uma ;; custa
@@ -293,7 +294,7 @@ A rainha passa por você no corredor, sozinha, levando um copo de leite. Não ch
 ~ f.general :: **O velho general** diz que, no baile, sentiu gosto de remédio na boca e depois ficou bem. Aposentou-se. Cria coelhos.
 ~ f.riscou :: **Na madeira diante da porta** há dois nomes riscados. Um tem quatro letras. O outro é o seu.
 `);
-{ const C=AV('baile').CENAS, n=C.noite3; C.noite3b={mapa:n.mapa,ato:n.ato,obj:n.obj,txt:e=>{ const r=(typeof n.txt==='function'?n.txt(e):n.txt); return [r[r.length-1]]; },ops:n.ops,loja:1}; n.ops=[{t:'Fazer a última ronda',vai:'t_ultima'}]; }
+{ const C=AV('baile').CENAS, n=C.noite3, t3=n.txt; C.noite3b={mapa:n.mapa,ato:n.ato,obj:n.obj,txt:e=>t3(e).slice(-1),ops:n.ops,loja:1}; n.txt=e=>t3(e).slice(0,-1); n.ops=[{t:'Fazer a última ronda',vai:'t_ultima'}]; }
 LIGAR('baile','noite2','hub','c_danca');
 LIGAR('baile',['impede','deixa'],'escolha','p_parado');
 LIGAR('baile',['escolha','escolha_eu','escolha_duas','escolha_fim'],'noite3','l_vinte');
@@ -542,7 +543,7 @@ CA('peste',`
 # r_tabuas vila TEC img=beco
 ato: Dia 2 · Ao entardecer
 obj: Decidir o que fazer com uma porta pregada.
-A caminho do Cais, você ouve batidas. Uma casa da rua dos tecelões foi pregada por fora, com tábuas novas. Há três riscos na porta e, embaixo, uma palavra: *DOENTES*.
+No fim da tarde, vem do Cais, o bairro dos estrangeiros, um barulho de multidão. Você vai ver o que é. No caminho, ouve batidas. Uma casa da rua dos tecelões foi pregada por fora, com tábuas novas. Há três riscos na porta e, embaixo, uma palavra: *DOENTES*.
 — Ainda estamos aqui! — diz uma voz de homem, lá dentro. — Somos dois! Eu e a menina! A gente não está mais com febre! **A gente não está mais com febre!** — Ele deve estar repetindo isso há dias. A rua inteira ouve. A rua inteira fechou as janelas.
 Quatro vizinhos sentados na calçada em frente guardam a porta. Têm porretes. Um deles é uma senhora com um terço.
 > Arrancar as tábuas => rt_vizinhos
@@ -684,7 +685,7 @@ Zuri fala pela primeira vez no dia. — Eu contei os degraus — ela informa. �
 > Continuar => xm_noite
 
 # xm_noite masmorra TAREK img=arena
-Naquela noite, Mestre Tarek está sentado no pátio, no escuro, com o saquinho de dentes. — Me contaram das minas — ele diz. — Quer saber por que eu fui o segundo durante quarenta anos? — Escolhe um dente pequeno, de leite. — Este não é meu. É de um garoto que lutou comigo na primeira final. Ele tinha onze anos. Eu também. Se eu ganhasse, ele morria. **Descobri naquele dia que era possível perder com muita habilidade.**
+Naquela noite, Mestre Tarek está sentado no pátio, no escuro, com um saquinho de couro no colo, cheio de dentes. — Me contaram das minas — ele diz. — Quer saber por que eu fui o segundo durante quarenta anos? — Escolhe um dente pequeno, de leite. — Este não é meu. É de um garoto que lutou comigo na primeira final. Ele tinha onze anos. Eu também. Se eu ganhasse, ele morria. **Descobri naquele dia que era possível perder com muita habilidade.**
 Guarda o dente. — Ele abriu uma loja de queijos — conta o velho. — Mandou um queijo todo ano, até morrer.
 > Ficar mais um pouco => fe_carta ;; fx=f.tarek=2
 > Dormir => fe_carta
@@ -705,7 +706,7 @@ CA('cofre',`
 @ CART O dono da carteira | nobre-07
 
 # z_rio vila KARIM img=mercado
-ato: Sete dias para o Festival
+ato: Dez dias para o Festival
 obj: Fazer o reconhecimento da cidade.
 Você passa um dia fingindo ser turista. É a melhor maneira de aprender uma cidade: perguntar a quem gosta dela. O filho de Amira, Karim, se oferece como guia por duas moedas. — Uma para mim e uma para o peixe — explica. — Que peixe? — O que eu ainda vou pegar.
 Ele mostra tudo. A ponte de onde se pula. A pedra que parece um camelo. A escadaria em que as lavadeiras cantam, cada degrau uma voz. No fim da tarde, para diante do templo e baixa a voz: — Aqui dentro mora o coração do deus. **A gente não faz barulho, porque ele está dormindo.**
@@ -746,7 +747,7 @@ Dalila senta-se na ponta e observa um por um, com uma expressão que você só v
 > Deixar para depois => plano
 
 # zr_dal2 taverna DALILA
-Por um instante, ela vai dizer. Você vê a frase inteira chegar até a boca dela. Então Vaga-lume cai do armário, todo mundo grita, e, quando você olha de novo, ela já está rindo com os outros.
+Por um instante, ela vai dizer. Você vê a frase inteira chegar até a boca dela. Então alguém derruba o vinho, todo mundo grita, e, quando você olha de novo, ela já está rindo com os outros.
 > Continuar => plano ;; fx=f.quaseD=1
 
 # z_tarso taverna CART
@@ -832,7 +833,7 @@ Naquela noite, venta. Ela não diz que tem medo. Só aparece do lado da sua cama
 
 # vd_pergunta taverna MENINA
 No escuro, muito depois, quando você acha que ela já dormiu, a voz pergunta: — Ela era sopa?
-Você demora. A dragoa. A panela no fundo da caverna. O pente. — Era — responde. — Acho que ela era muito sopa.
+Você demora. A dragoa. A panela de sopa no fundo da caverna. — Era — responde. — Acho que ela era muito sopa.
 A menina suspira, satisfeita por alguém finalmente concordar com ela.
 > Dormir => inv3 ;; fx=A.esc(e,-1)
 

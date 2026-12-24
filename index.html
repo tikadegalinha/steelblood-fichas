@@ -760,7 +760,7 @@ details.cx .desc{white-space:pre-line;font-size:.94rem;margin-top:6px;padding:8p
   --mana:#3F86D6; --mana2:#6AA7EA; --dark:#F0705F; --ok:#4FAE6E; --blood2:#E8604D}
 :root[data-tema=escuro] .tag[class*=el-]{border-color:transparent}
 </style>
-<script src="jogo/clima.js?v=202612232225"></script>
+<script src="jogo/clima.js?v=202612232257"></script>
 <script>
 /* tema claro/escuro: escolhido na barra (lua/sol) ou nos Ajustes; "auto" segue o sistema */
 var TEMA_MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):{matches:false,addEventListener(){}};
@@ -2286,9 +2286,9 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 function togRow(k,l,desc,extra=''){ return `<label class="checkrow" style="align-items:flex-start;gap:10px"><input type="checkbox" ${CFG[k]?'checked':''} onchange="CFG['${k}']=this.checked;saveCfg();${extra||`if(this.checked)sfx('${k==='voz'?'aviso':'dado'}')`}"> <span><b>${l}</b><br><span class="small muted">${desc}</span></span></label>`; }
 function volRow(k,l){ return `<div class="vol-row"><span class="small muted">${l}</span><input type="range" min="0" max="100" step="5" value="${CFG[k]}" oninput="CFG['${k}']=+this.value;this.nextElementSibling.textContent=this.value+'%';aplicarVolumes()" onchange="saveCfg();${k==='volVoz'?"fala('abrir',1,true)":k==='volMus'?'':"sfx('moeda')"}"><b class="small">${CFG[k]}%</b></div>`; }
 const DL_URL='https://tikadegalinha.github.io/steelblood-fichas/baixar/';
-/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232225 pela data do build.
+/* Atualizações: o build do site grava versao.json ({build, apk}) e troca 202612232257 pela data do build.
    Site e programa do Windows: recarregam a versão nova. App Android: compara com o APK publicado e abre a página de download. */
-const APP_BUILD='202612232225', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
+const APP_BUILD='202612232257', VER_URL='https://tikadegalinha.github.io/steelblood-fichas/versao.json';
 function apkVersao(){ try{ return (AndroidBridge.versao&&AndroidBridge.versao())||'1.4'; }catch(e){ return '1.4'; } }
 function verMaior(a,b){ const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0; } return false; }
 async function verAtualizacao(quieto){ let v; try{ v=await (await fetch(VER_URL+'?t='+Date.now(),{cache:'no-store'})).json(); }catch(e){ if(!quieto) toast('Sem internet: não deu para procurar atualização'); return; }
@@ -2313,7 +2313,7 @@ function atualAviso(){ if(document.getElementById('atualAviso')||Date.now()-ATUA
   ATUAL_T=setInterval(()=>{ if(document.hidden){ atualAplicar(); return; } if(!atualOcupado()){ s--; if(s<=0){ clearInterval(ATUAL_T); atualAplicar(); return; } } else s=Math.max(s,5); pinta(); },1000); }
 function atualDepois(){ clearInterval(ATUAL_T); ATUAL_ADIADO=Date.now(); const d=document.getElementById('atualAviso'); if(d) d.remove(); toast('Tudo bem. A atualização fica para depois.'); }
 /* Versão no canto inferior direito (toque para procurar atualização) */
-const APP_VERSAO='2.5'; // número da versão do site/app; troque a cada publicação importante
+const APP_VERSAO='2.6'; // número da versão do site/app; troque a cada publicação importante
 function versaoTexto(){ return 'Versão '+(window.AndroidBridge?apkVersao():APP_VERSAO); }
 function buildData(){ return /^\d{12}$/.test(APP_BUILD)?APP_BUILD.slice(6,8)+'/'+APP_BUILD.slice(4,6)+'/'+APP_BUILD.slice(0,4)+' '+APP_BUILD.slice(8,10)+':'+APP_BUILD.slice(10,12):'local'; }
 (function(){ const b=document.createElement('button'); b.id='verCanto'; b.className='vercanto'; b.type='button'; b.textContent=versaoTexto();

@@ -34,7 +34,7 @@ $ cais Os estrangeiros do Cais adoecem menos porque fervem a água e não aceita
 $ caldo Todas as casas atingidas têm uma coisa em comum: receberam visita e caldo do Hospital da Luz.
 $ imune Irmã Aurora cuida de doentes há quarenta dias sem luva nem máscara e nunca teve um espirro.
 $ duque Há caixas com o selo do Duque no esgoto. Dentro havia frascos iguais aos do doutor Tadeu.
-$ sabe Aurora sabe que é ela. Descobriu no décimo segundo dia e não conseguiu parar.
+$ sabe É Aurora quem leva a peste, no caldo e nas mãos. Ela sabe e não conseguiu parar.
 $ cura O sangue de Aurora cura. Um pouco por dia salva poucos. Todo ele salvaria a cidade.
 $ autor Foi Tadeu quem pôs a peste em Aurora, a mando do Duque. O fogo é para apagar a prova.
 
@@ -185,7 +185,7 @@ fx: P('zero')
 
 # q_abel cemiterio ABEL
 Abel tem setenta e três anos e enterrou seiscentas pessoas em quarenta dias. Não tosse. — Ninguém vem falar comigo — ele diz. — O senhor{|a} é a terceira pessoa. O outro investigador veio. E o doutor de bico, que vem todas as noites.
-— O que ele quer? — Sangue — responde Abel. — Um frasquinho de cada um. Anota a hora em que morreram. Fica bravo quando eu não sei a hora. — Ele se apoia na pá. — Quer saber por que eu não pego? Eu também quis saber. **Não como nada dos outros.** Mania de viúvo. Trago o meu pão de casa.
+— O que ele quer? — Sangue — responde Abel. — Um frasquinho de cada um. Anota a hora em que morreram. Fica bravo quando eu não sei a hora. — Ele se apoia na pá. — Quer saber por que eu não pego? Eu também quis saber. **Não como nada dos outros.** Mania de viúvo. Trago o meu pão de casa. E toda casa em que eu busco gente tem uma tigela do hospital na mesa. Eu reparo nas mesas.
 fx: P('caldo')
 > Ajudá-lo a cavar => hub_p ;; fx=f.abel=1;K('Você ajudou Abel a enterrar os mortos.',2)
 > "O doutor Tadeu anota a hora?" => hub_p ;; fx=f.anota=1
@@ -297,7 +297,7 @@ ato: Dia 3 · O esgoto
 obj: Seguir os homens de luvas pretas.
 fx: f.dia=3; f.mortos=(f.mortos||658)+(f.fervem?38:70); DORME(1); f.tosse=f.bebeu?1:0
 ?f.bebeu? Você acorda com um gosto de metal na boca. Tosse uma vez. Olha para o lenço. **Há um ponto vermelho.** São três dias. A conta é simples.
-?!f.bebeu? Você acorda bem. Demora para entender por que isso é uma pista: dos que entraram na cidade com a capitã, você é o único que não aceitou o caldo.
+?!f.bebeu? Você acorda bem. Demora para entender por que isso é uma pista: de todos os que passaram ontem pelo hospital, você é {o único|a única} que não aceitou o caldo.
 Pulga entra pela janela. — Tem uns homens de luva preta tirando caixas do esgoto — ela conta, sem fôlego. — São de fora. **Ninguém entra nem sai, não é? Então por onde eles entraram?**
 > Segui-los pelo esgoto => es_entra
 > Avisar a Capitã Morgana antes => es_mor ;; fx=f.mor=1

@@ -6,7 +6,7 @@ const G=(nome,ret)=>({nome,ret});
 const QUIT=G('Quitéria, mãe de Severino','pirata-04'), ISA=G('Capitã Isaura','pirata-03'), ANS=G('Doutor Anselmo','curandeiro-02'), NER=G('Nerissa','sereia-01'), SALG=G('Capitão Salgueiro','pirata-fantasma-01'), BARQ=G('O Barqueiro','ceifador-01'), TOME=G('Tomé','comerciante-05'), JONAS=G('Jonas, o pescador','campones-05'), MORTO=G('Marujo do Andorinha','zumbi-02');
 const PISTAS={
  regra:'O Barqueiro aceita uma vida no lugar de outra. Quem volta tem três marés. Depois disso, a troca fica definitiva.',
- tome:'Foi Tomé quem pagou a sua volta. Ele se entregou ao Barqueiro no seu lugar.',
+ tome:'A moeda era de Tomé. Foi ele quem pagou a sua volta, com a própria vida.',
  porta:'Você trancou a escotilha do porão durante o naufrágio. Havia catorze pessoas lá dentro.',
  ordem:'A ordem foi do Capitão Salgueiro: fechar a escotilha para o navio não encher de água. Você obedeceu.',
  tempo:'Depois da ordem, houve três minutos. Dava tempo de abrir. Você ouviu as batidas e não abriu.',
